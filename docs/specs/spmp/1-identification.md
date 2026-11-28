@@ -28,6 +28,6 @@ kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한�
 | 상위 카테고리 | 4개 (cs-fundamentals, dev, hackathon, side-projects) |
 | 용어사전 | `data/glossary/*.jsonl` 2,801줄 |
 | 이미지 | `public/static/images` 파일 571개, 32 MB. 본문 이미지 참조는 전부 `/static/images/...` 루트 경로 |
-| 리다이렉트 | `data/redirects.js` 규칙 30개 |
+| 리다이렉트 | `data/redirects.js` 규칙 176개 (2026-11-29 변경. 이전에는 30개라고 적었다. `source:`가 적힌 줄만 센 값이었고, 내보내는 규칙을 세면 176개다) |
 | 사이트맵 | URL 279개, 무작위 25개 전부 200 (2026-11-29 측정) |
 | 앱 코드 | `app`, `components`, `layouts`, `lib`, `scripts`의 ts·tsx·js·mjs 5,061줄 |
