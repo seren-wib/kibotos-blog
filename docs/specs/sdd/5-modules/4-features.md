@@ -51,13 +51,13 @@
 | `Toc` | 목차, 스크롤, 지금 섹션 강조 | FR-59 ~ FR-61 |
 | `CopyButton` | 코드 복사 | FR-63 |
 | `TermPopover` | 용어 링크 클릭을 받아 팝업을 띄운다 | FR-68 ~ FR-70 |
-| `Comments` | giscus를 댓글 자리가 보일 때 넣고 테마를 맞춘다 | FR-72, FR-73, FR-111 |
+| `Comments` | 댓글 자리가 보일 때 `@giscus/react` 컴포넌트를 그리고 테마를 맞춘다. 창마다 하나 | FR-72, FR-73, FR-111 |
 | `mdxComponents` | mdx에서 쓰는 컴포넌트 표: `SortVisualizer`, `SqlPlayground`, `img`, `pre`, `table` | FR-65 ~ FR-67, FR-157 |
 
 ##### giscusTerm
 
 - 시그니처: `giscusTerm(postPath: string): string` (`post/giscus.ts`)
-- 반환·예외: 글 주소에서 맨 앞 `/`를 뗀 문자열. giscus의 pathname mapping이 만드는 낱말과 같다.
+- 반환·예외: 글 주소에서 맨 앞 `/`를 뗀 문자열. giscus `client.js`의 pathname mapping이 만드는 낱말(`location.pathname.substring(1)`에서 확장자를 지운 값)과 같다.
 - 요구사항: FR-72
 
 #### 5.4.5 `glossary/`
@@ -70,21 +70,21 @@
 
 ##### loadNames
 
-- 시그니처: `loadNames(): Promise<[slug: string, term: string][]>` (`glossaryStore.ts`)
+- 시그니처: `loadNames(): Promise<[slug: string, term: string, letter: string][]>` (`glossaryStore.ts`)
 - 반환·예외: 모든 용어의 slug와 이름.
 - 요구사항: FR-79, FR-86
 
 ##### findTerms
 
-- 시그니처: `findTerms(names: [string, string][], query: string): [string, string][]` (`glossaryStore.ts`)
+- 시그니처: `findTerms(names: [string, string, string][], query: string): [string, string, string][]` (`glossaryStore.ts`)
 - 반환·예외: 이름에 `query`가 든 용어. 대소문자를 가리지 않는다.
 - 요구사항: FR-79, FR-86
 
-##### letterOfSlug
+##### letterOf
 
-- 시그니처: `letterOfSlug(slug: string): string` (`glossaryStore.ts`)
-- 반환·예외: 그 slug의 용어가 든 글자 섹션.
-- 요구사항: FR-80
+- 시그니처: `letterOf(names: [string, string, string][], slug: string): string | null` (`glossaryStore.ts`)
+- 반환·예외: `names.json`에서 찾은 그 slug의 글자 섹션. 없는 slug면 `null`. 글자를 slug에서 계산하지 않는다 (4.4.1). (2026-11-29 변경. 이전에는 `letterOfSlug`가 slug의 첫 글자로 계산했다)
+- 요구사항: FR-80, FR-88
 
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |

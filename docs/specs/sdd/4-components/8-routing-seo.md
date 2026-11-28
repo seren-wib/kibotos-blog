@@ -21,7 +21,8 @@
 | 6 | `proxy.ts` | 언어 접두사가 없거나 끝 슬래시가 없는 주소. 파일 확장자가 있는 주소와 `/_next/`는 건드리지 않는다 | 둘을 한 번에 고친 주소로 308 (FR-164) |
 | 7 | Next.js `public/` | 파일이 있는 주소 (`/feed.xml`, `/data/...`, `/static/...`, `/sitemap.xml`, `/robots.txt`, `/ads.txt`) | 파일 |
 | 8 | Next.js | 빌드 때 만든 페이지 | 200 |
-| 9 | Next.js | 그 밖 | 404 (FR-114) |
+| 9 | Next.js `[locale]/[...rest]` | `/<locale>/` 아래 그 밖 | 404, 셸 안 오류 대화상자 (FR-114) |
+| 10 | Next.js `global-not-found` | 어느 layout에도 안 맞는 주소 | 404, 셸 없는 오류 대화상자 |
 
 `next.config.ts`의 주소 관련 설정은 세 개다.
 
@@ -40,7 +41,7 @@ const config: NextConfig = {
 
 - 경로: 홈, 상위 카테고리, 카테고리, 글, client 창 주소.
 - 입력: 콘텐츠 파이프라인의 글과 트리.
-- 처리: `generateStaticParams`가 낸 값마다 HTML과 RSC payload를 빌드 때 만든다. 글과 폴더 route는 직접 진입용 페이지와 가로챈 route 두 벌이 만들어진다 (3.1).
+- 처리: `generateStaticParams`가 낸 값마다 HTML과 RSC payload를 빌드 때 만든다. 글과 폴더 route는 직접 진입용 페이지와 가로챈 route 두 벌이 만들어진다 (3.1. 카테고리 route는 2026-11-29 추가 check로 확인했다. 상위 카테고리 route는 같은 방식이라 따로 확인하지 않았다).
 - 응답: 200. `Cache-Control: s-maxage=31536000`.
 - 오류: 없는 주소는 404.
 
@@ -98,7 +99,7 @@ SRS가 SDD에 넘긴 결정이다.
 
 - 경로: `/`.
 - 입력: `Accept-Language` 헤더.
-- 처리: 헤더를 `,`로 나눈 언어 중 `ko`이거나 `ko-`로 시작하는 것이 하나라도 있으면 `/kr/`, 없거나 헤더가 없으면 `/en/`이다. 이 규칙이 두 곳에 있다. Cloudflare edge의 Single Redirect 규칙(배포와 edge 부품)이 서버 없이 답하고, `src/proxy.ts`가 edge 규칙이 없는 환경에서 같은 답을 한다.
+- 처리: 규칙이 두 곳에 있다. `src/proxy.ts`는 헤더를 `,`로 나눈 언어 중 `ko`이거나 `ko-`로 시작하는 것이 하나라도 있으면 `/kr/`, 없거나 헤더가 없으면 `/en/`이다. Cloudflare edge의 Single Redirect 규칙(배포와 edge 부품)은 헤더 값에 `ko`가 들어 있는지만 본다(`contains "ko"`). edge 규칙이 더 느슨하다. 다른 언어 코드에 `ko`가 들어 있는 경우가 드물어 차이를 감수한다 (3.2). `ko;q=0`(한국어 거부)은 둘 다 한국어로 본다. 서버가 켜져 있으면 edge 규칙이 먼저 답하므로 실제 방문자에게는 edge 규칙이 쓰인다. (2026-11-29 변경. 이전에는 두 곳이 같은 규칙이라고 적었다)
 - 응답: 307 한 번. 응답이 방문자마다 달라서 cache하지 않는다(`Cache-Control: no-store`).
 - 오류: 해당 없음.
 

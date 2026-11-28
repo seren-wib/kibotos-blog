@@ -32,7 +32,7 @@
 
 - 경로: 바탕화면 아이콘, 작업 표시줄, `/<locale>/playground/`, `/<locale>/playground/<lang>/`.
 - 입력: 언어, 편집기의 코드.
-- 처리: 언어를 고르면 편집기 내용을 `src/data/playground.ts`의 그 언어 예시 코드로 바꾸고 주소를 `history.replaceState`로 `/<locale>/playground/<lang>/`로 맞춘다 (FR-97, FR-159). "실행"은 언어별 실행기를 부른다 (FR-98). "초기화"는 예시 코드로 되돌린다 (FR-99).
+- 처리: 언어를 고르면 편집기 내용을 `src/data/playground.ts`의 그 언어 예시 코드로 바꾸고 플레이그라운드 창이 지금 주소의 주인이면 주소를 `history.replaceState`로 `/<locale>/playground/<lang>/`로 맞춘다. 주인이 아니면 주소를 건드리지 않는다 (FR-97, FR-159, 4.1.2의 주소 규칙. 2026-11-29 변경). "실행"은 언어별 실행기를 부른다 (FR-98). "초기화"는 예시 코드로 되돌린다 (FR-99).
 - 응답: 결과 칸에 출력이나 오류 글자를 보여준다. C나 C++을 고르면 "코드가 Compiler Explorer(godbolt.org)로 전송됩니다" 안내를 편집기 위에 보여준다 (FR-161).
 - 오류: 실행기가 던진 오류와 Compiler Explorer의 실패 응답은 결과 칸에 글자로 보여준다. 10초 넘게 도는 실행은 멈춘다.
 

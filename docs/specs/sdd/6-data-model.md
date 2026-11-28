@@ -97,7 +97,7 @@ SRS 6.2가 SDD에 넘긴 결정이다. 전부 `GET`으로 받는 JSON 파일이�
 | `/data/<locale>/posts.json` | `PostMeta[]`. 그 언어 발행 글 전부, 발행일 내림차순 | 최신 글 창을 50개 넘게 내릴 때, 글 목록 창을 열 때 | FR-38, FR-42 |
 | `/data/<locale>/search.json` | `{ posts: { path, title, summary, text }[], vocab: string[] }` | 검색을 처음 제출할 때 | FR-83, FR-91 |
 | `/data/glossary/<letter>.json` | `{ slug, term, categories, ko, en }[]` | 글자 섹션을 펼칠 때, 용어 팝업을 띄울 때 | FR-76, FR-69 |
-| `/data/glossary/names.json` | `[slug, term][]` | 용어를 처음 찾을 때 | FR-79, FR-86 |
+| `/data/glossary/names.json` | `[slug, term, letter][]` | 용어를 처음 찾을 때, 용어 주소로 들어왔을 때 | FR-79, FR-80, FR-86 |
 
 "다음 글 50개"는 50개씩 나눈 파일이 아니라 `posts.json` 한 파일이다. 글 목록 창이 거르기와 정렬 때문에 어차피 전부 필요하고, 글 209편 기준으로 한 파일이 작다. 근거와 다시 볼 신호는 12.1에 있다.
 

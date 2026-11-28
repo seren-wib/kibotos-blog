@@ -6,10 +6,12 @@
 kibotos-blog/
   src/
     app/
+      global-not-found.tsx              # [locale] 밖 주소(점이 든 경로)의 404
       [locale]/
         layout.tsx                      # 셸. children과 @window 슬롯을 창 관리자에 넘긴다
         page.tsx                        # 홈
         not-found.tsx                   # 404 오류 대화상자 (FR-114)
+        [...rest]/page.tsx              # 어느 route에도 안 맞는 주소에서 notFound()를 부른다
         blog/[parent]/page.tsx                        # 상위 카테고리 주소로 직접 들어왔을 때
         blog/[parent]/[category]/page.tsx             # 카테고리 주소로 직접 들어왔을 때
         blog/[parent]/[category]/[slug]/page.tsx      # 글 주소로 직접 들어왔을 때

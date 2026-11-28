@@ -117,7 +117,7 @@ npm run check
 | 61 | Forward reopens it, still with no request | pass |
 | 62 | The tool window URL is also a real page for direct entry (200) | pass |
 
-Values the checks printed: the RSC requests in check 43 were 5 in the first run and 7 after the folder checks were added; the prerendered page header was `s-maxage=31536000`. Click to body visible was 49, 77 and 79 ms in three runs on localhost with the link prefetched. That is not a measurement of NFR-2 (no CDN, two tiny posts); it only shows the path has no built-in delay.
+Values the checks printed: the RSC requests in check 43 were 5 in the first run and 7 after the folder checks were added; the prerendered page header was `s-maxage=31536000`. Click to body visible was 65, 79, 49, 77, 49, 53 and 79 ms in the seven runs whose output was read on localhost with the link prefetched. That is not a measurement of NFR-2 (no CDN, two tiny posts); it only shows the path has no built-in delay.
 
 ## Not covered
 

@@ -20,7 +20,7 @@ Read on 2026-11-29 from developers.cloudflare.com.
 
 ## Steps
 
-Each step changes something outside this repository. Names and addresses are filled in when the step is run and are never committed.
+Each step changes something outside this repository. The test hostname is a public DNS name and appears below; tunnel IDs, account IDs, the server's host name and its addresses are never committed.
 
 | # | Step | Check |
 | --- | --- | --- |
@@ -55,11 +55,13 @@ Measured on 2026-11-29 with `curl` from another machine; every request went to t
 | 4 | App and `cloudflared` stopped: 3 warmed URLs 200 HIT with the body; an uncached URL 530 | pass |
 | 5 | `/` at the edge: 307 to `/kr/` for `ko-KR`, to `/en/` for `en-US` and for no header, in all three server states (9 of 9) | pass |
 | 6 | The 307 an RSC request gets without `_rsc` is `BYPASS`, and the next plain request is 200 HTML | pass |
-| 7 | Still 200 HIT after 1, 6 and 24 hours with everything stopped | running |
+| 7 | Once HTML is cached for a URL, a request with only the `rsc: 1` header gets that HTML (200 HIT) | pass (recorded) |
+| 8 | Still 200 HIT after 1, 6 and 24 hours with everything stopped | running |
 
-Two things to keep in mind for the real setup:
+Three things to keep in mind for the real setup:
 
-- Once HTML is cached for a URL, a request with the `rsc` header and no `_rsc` query gets that HTML, because the edge does not vary on `rsc`. Next's client always adds `_rsc`, so real navigations use a separate cache entry. Do not strip `_rsc` from the cache key.
+- Check 7: once HTML is cached for a URL, a request with the `rsc` header and no `_rsc` query gets that HTML, because the edge does not vary on `rsc`. Next's client always adds `_rsc`, so real navigations use a separate cache entry. Do not strip `_rsc` from the cache key.
 - `contains "ko"` is looser than the origin rule in `proxy.ts` (language code equal to `ko` or starting with `ko-`).
+- The account's Browser Cache TTL was the default: a cached page whose origin sent only `s-maxage=31536000` came back as `max-age=14400, s-maxage=31536000`. The real zone sets Browser Cache TTL to "Respect Existing Headers".
 
-The test hostname, the three rules and the tunnel are removed when check 7 finishes.
+The test hostname, the three rules and the tunnel are removed when check 8 finishes.

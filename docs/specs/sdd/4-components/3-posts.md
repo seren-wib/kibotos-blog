@@ -80,7 +80,7 @@ type PostMeta = {
 
 - 경로: 본문의 용어 링크 클릭.
 - 입력: 링크의 `data-term` (용어 slug).
-- 처리: 빌드가 용어 링크를 `<a class="gl" data-term="<slug>" href="/<locale>/glossary/#<slug>">`로 만든다 (FR-68, FR-138). 글 창의 client component `TermPopover`가 본문의 클릭을 한 곳에서 받아(event delegation) 기본 이동을 막고, 그 용어의 글자 파일(`/data/glossary/<letter>.json`)을 받아 팝업을 그린다 (FR-69).
+- 처리: 빌드가 용어 링크를 `<a class="gl" data-term="<slug>" data-letter="<letter>" href="/<locale>/glossary/#<slug>">`로 만든다 (FR-68, FR-138). 글 창의 client component `TermPopover`가 본문의 클릭을 한 곳에서 받아(event delegation) 기본 이동을 막고, `data-letter`의 글자 파일(`/data/glossary/<letter>.json`)을 받아 팝업을 그린다 (FR-69). (2026-11-29 변경. `data-letter`를 더했다)
 - 응답: 팝업은 용어 이름, 현재 언어 설명, 카테고리, "사전에서 보기"를 보여준다. "사전에서 보기"는 용어사전 창을 `#<slug>` 위치로 연다 (FR-70).
 - 오류: 글자 파일을 못 받으면 팝업 없이 링크의 원래 동작(용어사전 주소로 이동)을 그대로 둔다. JavaScript가 꺼져 있어도 링크는 용어사전 주소로 간다.
 
@@ -88,7 +88,8 @@ type PostMeta = {
 
 - 경로: 글 창을 댓글 자리까지 스크롤.
 - 입력: 글 주소, 화면 모드.
-- 처리: 댓글 자리가 `IntersectionObserver`에 걸리면 그때 giscus script를 넣는다 (FR-73). 설정은 옛 레포의 Discussions, 글 주소에서 맨 앞 `/`를 뗀 문자열을 찾는 낱말로 준다. giscus의 pathname mapping이 만드는 낱말과 같아서 기존 댓글이 그대로 붙는다 (FR-72). `location.pathname`이 아니라 그 창의 글 주소를 쓰는 이유는 창이 여러 개일 때 주소가 다른 창을 가리킬 수 있기 때문이다 (12.1).
+- 처리: 댓글 자리가 `IntersectionObserver`에 걸리면 그때 giscus를 그린다 (FR-73). giscus는 `client.js` script가 아니라 npm `@giscus/react` 컴포넌트로 그린다. 창마다 컴포넌트 하나가 자기 자리에 iframe을 하나 만든다. `client.js`는 문서에서 첫 `.giscus` 요소를 찾아 iframe을 붙이므로(`document.querySelector(".giscus")`, 2026-11-29 `giscus.app/client.js`를 읽어 확인) 글 창이 둘 열리면 둘째 댓글이 첫 창에 붙는다. 설정은 옛 레포의 Discussions, 찾는 낱말은 그 창의 글 주소에서 맨 앞 `/`를 뗀 문자열이다. `client.js`의 pathname mapping도 `location.pathname`에서 맨 앞 `/`를 떼고 확장자만 지운 값을 쓰므로 낱말이 같고 기존 댓글이 그대로 붙는다 (FR-72). (2026-11-29 변경. 이전에는 giscus script를 넣는다고 적었다)
+- 댓글을 쓰려고 GitHub에 로그인한 방문자는 giscus가 이 사이트의 localStorage에 `giscus-session`을 남긴다(`client.js`에서 확인. `@giscus/react`도 같은 세션을 쓰는지는 확인 전이다). DR-12와 어긋나므로 12.2에 미결로 둔다.
 - 응답: 화면 모드가 바뀌면 giscus iframe에 `postMessage`로 테마를 보낸다 (FR-111).
 - 오류: giscus가 뜨지 않으면 댓글 자리는 비어 있고 글은 그대로 읽힌다.
 

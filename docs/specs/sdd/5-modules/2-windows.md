@@ -69,9 +69,9 @@
 | --- | --- | --- |
 | `WindowManager` | reducer와 창 저장소(창 id → 서버가 그린 본문)를 갖는 provider. `usePathname()`으로 첫 상태를 만들고, `popstate`와 화면 폭 변화를 듣고, 창을 `WindowFrame`으로 그린다. `@window` 슬롯을 받아 그대로 그린다(슬롯 안의 `RouteWindow`는 아무것도 그리지 않는다) | FR-21 ~ FR-35, FR-151, FR-152 |
 | `WindowFrame` | 제목 막대(아이콘, 제목), 최소화·최대화·닫기 버튼, 본문 영역. 끌기와 더블클릭을 받는다. `status: 'loading'`이면 로딩 화면을 그린다 | FR-21 ~ FR-28, FR-112 |
-| `RouteWindow` | route 페이지가 쓴다. `entry`면 창 틀과 본문을 그 자리에 그리고, 가로챈 route면 본문을 창 저장소에 넘기고 아무것도 그리지 않는다 (3.1) | FR-33, FR-35, FR-119 |
+| `RouteWindow` | route 페이지가 쓴다. `entry`면 창 틀과 본문을 그 자리에 그리고, 가로챈 route면 본문과 `meta`(번역 여부)를 창 저장소에 넘기고 아무것도 그리지 않는다 (3.1) | FR-33, FR-35, FR-104, FR-119 |
 | `WindowLink` | route 창을 여는 링크. `href`를 가진 `a`라서 JavaScript 없이도 이동한다. 클릭하면 로딩 창을 먼저 열고 `router.push`를 부른다. `pointerenter`에서 미리 받는다 | FR-32, FR-33, FR-41, FR-47, NFR-2, NFR-19 |
-| `ClientWindowRoute` | client 창 주소의 페이지가 쓴다. 서버 HTML에는 빈 창 틀만 남기고, 창 내용은 창 관리자가 그린다 | FR-101, FR-152 |
+| `ClientWindowRoute` | client 창 주소의 페이지가 쓴다. 그 창의 첫 상태(데이터 파일 없이 그릴 수 있는 것)를 서버 HTML에 그리고, 브라우저에서는 창 관리자가 같은 컴포넌트로 이어받는다 (4.1.3) | FR-101, FR-152 |
 
 ##### useWindows
 

@@ -12,7 +12,7 @@
 | Next.js 프로세스 | 노트북 서버, loopback 주소 | `next start`로 뜬 Node.js 프로세스. 빌드 때 만든 HTML과 정적 파일을 준다. 요청을 받아 계산하는 것은 `/`의 redirect와 옛 주소 redirect뿐이다 | FR-117 ~ FR-134, NFR-13 |
 | 배포 명령 | 노트북 서버 | 콘텐츠 검사, 빌드, 프로세스 전환, cache 비우기를 한 번에 한다 | FR-141, NFR-6 |
 | Cloudflare Web Analytics | Cloudflare | 브라우저가 보낸 beacon을 받아 조회 수와 유입 경로를 집계한다 | FR-175, NFR-30 |
-| rclone | 노트북 서버 | 콘텐츠 폴더를 Google Drive로 동기화한다. 서버 구축 작업이 맡고 이 문서는 대상 폴더만 정한다 | NFR-27 |
+| rclone | 노트북 서버 | 콘텐츠 폴더(`CONTENT_DIR`) 하나를 Google Drive로 보낸다. release 디렉터리, 레포 clone, `node_modules`는 보내지 않는다. 보내는 방식(삭제까지 따라가는 `sync`인지, 지운 파일을 따로 두는 방식인지), 주기, 마지막 성공을 확인하는 방법은 서버 구축 작업이 정한다 (12.2) | NFR-27 |
 
 DB는 없다. 서버가 받는 쓰기 요청도 없다.
 

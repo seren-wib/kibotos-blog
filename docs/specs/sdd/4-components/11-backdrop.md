@@ -15,10 +15,10 @@
 
 | 층 | 무엇 | 크기를 맞추는 방법 |
 | --- | --- | --- |
-| 그림 | 160×90 도트 PNG 두 장(낮, 밤) | CSS `object-fit: cover`, `object-position: 50% 30%`, `image-rendering: pixelated` |
-| 빛 효과 | 내부 해상도 160×90인 `canvas` | 그림과 같은 CSS. 그래서 그림과 같은 비율로 확대되고 같은 자리가 잘린다 |
+| 그림 | 160×90 도트 PNG 두 장(낮, 밤)을 `div`의 배경 그림으로 | `background-size: cover`, `background-position: 50% 30%`, `image-rendering: pixelated` |
+| 빛 효과 | 내부 해상도 160×90인 `canvas` | `object-fit: cover`, `object-position: 50% 30%`, `image-rendering: pixelated`. `canvas`는 replaced element라 `object-fit`이 걸리고, 같은 퍼센트 값의 `cover`라 그림과 같은 비율로 확대되고 같은 자리가 잘린다 |
 
-- 낮과 밤은 `<html data-theme>`을 따른다 (FR-178). 그림은 CSS 선택자(`[data-theme="dark"]`)로 바꿔서 브라우저가 지금 모드의 한 장만 받는다. System 모드는 셸이 `data-theme`을 `light`나 `dark`로 풀어 주므로 이 부품은 그 값만 본다.
+- 낮과 밤은 `<html data-theme>`을 따른다 (FR-178). 그림은 배경 그림이라 CSS 선택자(`[data-theme="dark"]`)로 바꿀 수 있고, 브라우저는 지금 모드의 한 장만 받는다. `<img>`를 두 장 두고 숨기면 두 장 다 받는다. 배경 그림의 `image-rendering: pixelated`가 WebKit에서 먹는지는 화면 테스트(NFR-18)에서 본다. (2026-11-29 변경. 이전에는 그림 층도 `object-fit`으로 맞춘다고 적어 방식이 섞여 있었다) System 모드는 셸이 `data-theme`을 `light`나 `dark`로 풀어 주므로 이 부품은 그 값만 본다.
 - 그리는 것은 Canvas 2D API만 쓴다. 3D나 픽셀 그래픽 라이브러리를 쓰지 않는다 (12.1).
 - 그릴 내용과 그리는 일을 나눈다. `sceneAt(theme, t, view)`가 시각 `t`(ms)의 장면을 값으로 돌려주고, `draw(ctx, scene)`이 그 값을 그대로 그린다. 시계를 읽는 곳은 `Backdrop`의 반복 한 군데뿐이다.
 
