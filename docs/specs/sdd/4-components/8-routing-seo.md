@@ -56,10 +56,11 @@ const config: NextConfig = {
 | `<title>`, description | 글은 제목과 `summary`, 그 밖은 화면 이름과 사이트 설명 | 전부 | FR-133 |
 | canonical | 자기 주소(절대 주소, 끝 `/`) 하나 | 전부 | FR-121 |
 | hreflang `ko`, `en`, `x-default`(영어 주소) | 번역 짝의 주소 | 홈, 상위 카테고리, 카테고리, `hasTranslation`인 글 | FR-122 |
-| Open Graph `og:title`, `og:description`, `og:url`, `og:image` | 이미지는 사이트 공용 그림 한 장 | 전부 | FR-134 |
+| Open Graph `og:title`, `og:description`, `og:url`, `og:image` | 이미지는 글이면 그 글의 공유 카드(4.10.8), 그 밖은 사이트 공용 그림 한 장 (2026-11-29 변경. 이전에는 전부 공용 그림이었다) | 전부 | FR-134, FR-148 |
+| `twitter:card` (2026-11-29 추가) | `summary_large_image` | 글 | FR-226 |
 | JSON-LD `BlogPosting` | 제목, 발행일, 수정일(`lastmod`, 없으면 `date`), 주소 | 글 | FR-167 |
 | RSS autodiscovery | 현재 언어 전체 피드 | 전부 | FR-168 |
-| robots `noindex` | | 검색 결과 주소만 | DR-11 |
+| robots `noindex` | | 검색 결과 주소와 공지사항 주소 (2026-11-29 변경. 공지사항 주소를 더했다) | DR-11 |
 
 - 응답: `<head>`의 태그.
 - 오류: 해당 없음.

@@ -17,7 +17,7 @@ contentlayer 같은 콘텐츠 계층을 두지 않는다. Node.js의 `fs`로 파
 npm run build
   1. check:content   # 4.7.6. 실패하면 0이 아닌 코드로 끝난다
   2. link-images     # public/static/images -> <CONTENT_DIR>/images (symlink, Windows는 junction)
-  3. generate        # public/data/**, public/feed.xml, public/en/feed.xml, public/tags/**, public/en/tags/**, public/sitemap.xml
+  3. generate        # public/data/**, public/feed.xml, public/en/feed.xml, public/tags/**, public/en/tags/**, public/sitemap.xml, public/og/**
   4. next build      # 페이지 prerender. 같은 src/content 함수를 쓴다
 ```
 
@@ -36,6 +36,7 @@ mdx 플러그인은 옛 블로그의 목록을 옮긴다. 옛 글이 같은 모�
 | rehype | `rehype-katex` | KaTeX 마크업 (FR-64) |
 | rehype | `rehype-prism-plus` | 구문 강조 (FR-62) |
 | rehype | 표 감싸기 (직접 구현) | `table`을 가로 스크롤 상자로 (FR-65) |
+| rehype | `rehypeAdSlot` (직접 구현, 2026-11-29 추가) | h2가 3개 이상이면 둘째 h2 앞에 광고 자리 요소를 넣는다 (FR-227, 4.10.9) |
 
 옛 블로그가 `pliny`에서 가져다 쓰던 것(`remarkCodeTitles`, `remarkImgToJsx`, `remarkExtractFrontmatter`) 중 코드 제목만 직접 구현하고 나머지는 쓰지 않는다. 이미지는 `next/image`로 바꾸지 않고 `<img>` 그대로 낸다 (FR-66).
 
@@ -88,6 +89,7 @@ mdx 플러그인은 옛 블로그의 목록을 옮긴다. 옛 글이 같은 모�
 | `level`이 1, 2, 3 중 하나인지 | 파일 이름, 값 | DR-7 |
 | 본문의 사이트 안 링크(`/kr/...`, `/en/...`)가 빌드될 주소나 옛 주소 redirect의 source인지 (2026-11-29 추가) | 파일 이름, 링크 | NFR-20 |
 | 본문의 이미지 참조 `/static/images/...`가 콘텐츠 폴더 `images/`에 있는지 (2026-11-29 추가) | 파일 이름, 경로 | FR-66, NFR-20 |
+| 공지 frontmatter의 필수 값(`title`, `date`, `type`), `type` 값, `start`와 `end`의 짝과 순서 (2026-11-29 추가) | 파일 이름, 틀린 키 | FR-205 |
 
 - 응답: 오류가 없으면 글 수와 용어 수를 한 줄로 찍고 0으로 끝난다.
 - 오류: 하나라도 있으면 0이 아닌 코드로 끝난다.
@@ -95,7 +97,7 @@ mdx 플러그인은 옛 블로그의 목록을 옮긴다. 옛 글이 같은 모�
 #### 4.7.7 정적 데이터 파일 생성
 
 - 경로: `npm run generate`.
-- 입력: `getPosts`, `getGlossary`, `getTree`의 결과.
+- 입력: `getPosts`, `getGlossary`, `getTree`, `getNotices`의 결과. (2026-11-29 변경. `getNotices`를 더했다)
 - 처리: 아래 파일을 `public/` 아래에 쓴다. 형식은 6절에 있다.
 
 | 파일 | 쓰는 부품 |
@@ -105,6 +107,8 @@ mdx 플러그인은 옛 블로그의 목록을 옮긴다. 옛 글이 같은 모�
 | `data/glossary/<letter>.json`, `data/glossary/names.json` | 용어사전 |
 | `feed.xml`, `en/feed.xml`, `tags/<tag>/feed.xml`, `en/tags/<tag>/feed.xml` | 주소와 검색 색인 |
 | `sitemap.xml` | 주소와 검색 색인 |
+| `data/<locale>/notices.json` (2026-11-29 추가) | 부가 화면 (4.10.2) |
+| `og/<locale>/<slug>-<hash>.png` (2026-11-29 추가) | 부가 화면 (4.10.8). cache 폴더에 있는 것은 복사한다 |
 
 - 응답: 쓴 파일 수.
 - 오류: 쓰기 실패는 빌드 실패다.

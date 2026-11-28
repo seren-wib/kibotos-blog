@@ -2,6 +2,8 @@
 
 ![시스템 아키텍처: 방문자의 요청이 Cloudflare edge를 거쳐 Tunnel로 노트북 서버의 cloudflared, nginx, Next.js에 닿고, 운영자의 배포 명령이 콘텐츠 폴더를 읽어 새 빌드를 만든 뒤 nginx를 전환하고 Cloudflare cache를 비운다](../../images/system-architecture.drawio.svg)
 
+(2026-11-29 추가) 위 그림에는 같은 날 더한 점검 화면 Worker와 Google Cloud 노드가 아직 없다. 그림은 따로 고친다 (12.2).
+
 ### 1.1 배포 단위
 
 | 단위 | 어디서 도는가 | 하는 일 | 관련 요구사항 |
@@ -13,6 +15,8 @@
 | 배포 명령 | 노트북 서버 | 콘텐츠 검사, 빌드, 프로세스 전환, cache 비우기를 한 번에 한다 | FR-141, NFR-6 |
 | Cloudflare Web Analytics | Cloudflare | 브라우저가 보낸 beacon을 받아 조회 수와 유입 경로를 집계한다 | FR-175, NFR-30 |
 | rclone | 노트북 서버 | 콘텐츠 폴더(`CONTENT_DIR`) 하나를 Google Drive로 보낸다. release 디렉터리, 레포 clone, `node_modules`는 보내지 않는다. 보내는 방식(삭제까지 따라가는 `sync`인지, 지운 파일을 따로 두는 방식인지), 주기, 마지막 성공을 확인하는 방법은 서버 구축 작업이 정한다 (12.2) | NFR-27 |
+| 점검 화면 Worker (2026-11-29 추가) | Cloudflare (Workers 무료 플랜) | `kibotos.dev/*` 요청을 원래 경로로 넘기고, 서버에 닿지 못한 응답만 503 점검 화면으로 바꾼다 (4.12) | FR-232 ~ FR-237, NFR-33 |
+| 추가 노드 (2026-11-29 추가) | Google Cloud VM. 평소에는 없다 | 노트북 서버의 자원이 모자랄 때 같은 release의 Next.js 프로세스, nginx, `cloudflared`를 하나 더 돌린다 (4.9.6) | FR-238 ~ FR-241, NFR-36, NFR-37 |
 
 DB는 없다. 서버가 받는 쓰기 요청도 없다.
 
@@ -25,7 +29,10 @@ DB는 없다. 서버가 받는 쓰기 요청도 없다.
 5. 브라우저에서 셸(상단바, 바탕화면 아이콘, 작업 표시줄, 바탕 장면)이 뜬 뒤로는 창을 열 때 문서를 다시 받지 않는다. 글과 카테고리 창은 Next.js의 client-side navigation으로 그 주소의 RSC payload만 받고, 나머지 창은 서버 요청 없이 열리거나 정적 데이터 파일을 받는다 (FR-32, FR-151).
 6. `/`는 edge의 redirect 규칙이 `Accept-Language`를 보고 `/kr/`이나 `/en/`으로 307을 준다. 서버까지 오지 않는다 (FR-129, FR-172). 서버의 `proxy.ts`가 같은 규칙을 한 벌 더 갖고 있어 edge 규칙이 없는 환경(로컬, CI)에서도 같은 응답이 나온다.
 
-브라우저가 서버를 거치지 않고 직접 부르는 외부 서비스는 giscus(댓글), Compiler Explorer(플레이그라운드의 C, C++), Cloudflare Web Analytics(beacon) 셋이다.
+7. (2026-11-29 추가) 2 ~ 3단계 앞에 점검 화면 Worker가 있다. Worker는 요청을 그대로 넘기고, 돌아온 응답이 서버에 닿지 못했다는 뜻(Tunnel 끊김, 프로세스 없음)이면 503 점검 화면을 준다 (4.12).
+8. (2026-11-29 추가) 추가 노드가 붙어 있으면 3단계의 Tunnel 요청은 노트북 서버나 추가 노드 중 한 곳의 `cloudflared`로 간다. 어느 노드든 같은 release를 내므로 응답이 같다 (DR-16).
+
+브라우저가 서버를 거치지 않고 직접 부르는 외부 서비스는 giscus(댓글), Compiler Explorer(플레이그라운드의 C, C++), Cloudflare Web Analytics(beacon) 셋이고, 광고 설정 값이 있는 빌드에서는 글 창이 Google AdSense를 부른다 (2026-11-29 변경. AdSense를 더했다).
 
 ### 1.3 데이터가 있는 곳
 
@@ -40,6 +47,9 @@ DB는 없다. 서버가 받는 쓰기 요청도 없다.
 | 화면 설정과 화면 상태 | 방문자 브라우저의 localStorage, sessionStorage | 브라우저 | 브라우저 (DR-12) |
 | 조회 집계 | Cloudflare Web Analytics | beacon | 운영자 |
 | 콘텐츠 백업 | Google Drive | rclone | 운영자 (복구 때) |
+| 공지 mdx (2026-11-29 추가) | 서버의 콘텐츠 폴더 `notices/` | 운영자 | 빌드 |
+| 공유 카드 이미지 (2026-11-29 추가) | 서버의 release 디렉터리 `public/og/`, cache 폴더 | 빌드 | 메신저와 SNS의 링크 미리보기 |
+| 노드 목록 (2026-11-29 추가) | 노트북 서버의 배포 루트 | 배포 명령 | 배포 명령 |
 
 ### 1.4 바깥에서 보이는 것
 

@@ -19,6 +19,7 @@ type ShellData = {
   totalPosts: number;
   glossaryCounts: Record<string, number>;   // 글자별 용어 수 (FR-74, FR-75)
   feeds: FeedRef[];              // 전체 피드와 카테고리별 피드 주소 (FR-92)
+  notices: NoticeRef[];          // 최신 공지 20개의 id, 제목, 발행일 (FR-143, FR-197. 2026-11-29 추가)
 };
 ```
 
@@ -27,6 +28,7 @@ type ShellData = {
 ```tsx
 <html lang data-theme>            // 화면 모드 표시 (FR-108)
   <body>
+    <BootScreen />                // 부팅 화면. 기본은 숨김이고 <head>의 inline script가 보이게 한다 (4.10.5, 2026-11-29 추가)
     <Backdrop />                  // 바탕 장면: 낮·밤 그림과 Canvas. aria-hidden (NFR-15). 바탕 장면 부품
     <ShellProvider data>
       <WindowManager windowSlot={window}>
@@ -62,6 +64,7 @@ type ShellData = {
 - (2026-11-29 추가) 폭이 줄어도 상단바와 작업 표시줄은 한 줄이다. 둘 다 `flex-wrap: nowrap`이고, 작업 표시줄 버튼은 기본 폭 140px에서 44px까지(`flex: 0 1 140px; min-width: 44px`), 상단바 검색칸은 60px까지 줄어든다. 검색칸이 먼저 줄도록 `flex-shrink`를 버튼보다 크게 준다 (FR-176). 버튼 글자는 말줄임하고 `title`에 전체 이름을 넣는다 (FR-177).
 - 오류: 해당 없음.
 - 트레이의 날짜와 시각은 브라우저에서만 그린다. 서버 HTML에는 빈 자리(`suppressHydrationWarning`)만 있고, 뜬 뒤 `Date`로 `YYYY-MM-DD`와 `HH:MM`을 채운다. 다음 분이 시작될 때 timer로 다시 그린다 (FR-14, FR-15, DR-10). 빌드 시각이 화면에 박히지 않는다.
+- (2026-11-29 추가) 주 메뉴 버튼 6개 뒤에 "공지사항" 버튼을 하나 더 그리고(FR-191, FR-192), 트레이의 날짜 왼쪽에 종 버튼을, 트레이 위에 알림 말풍선을 그린다(FR-143, FR-194, FR-197). 시작 메뉴에는 RSS 구독 뒤에 "공지사항" 항목이 붙는다(FR-193). 동작은 부가 화면 부품(4.10.4)에 있다. 바탕화면 영역의 우클릭 메뉴는 4.10.6에 있다.
 
 #### 4.2.4 시작 메뉴 (FR-16 ~ FR-19, FR-150)
 

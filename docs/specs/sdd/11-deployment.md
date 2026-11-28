@@ -27,6 +27,8 @@ preview 환경은 두지 않는다. 서버가 한 대이고, 새 빌드는 전�
 | `cloudflared` | 노트북 서버 | systemd. Cloudflare로 나가는 연결만 연다 |
 | 콘텐츠 폴더 | 노트북 서버 | 글쓴이가 파일을 넣는다. rclone이 Google Drive로 동기화한다 (NFR-27) |
 | edge 규칙 (cache, redirect, HTTPS) | Cloudflare | 대시보드에서 한 번 넣는다. 값은 `deploy/cloudflare.md` |
+| 점검 화면 Worker (2026-11-29 추가) | Cloudflare Workers | 운영자가 개발 기기에서 `npm run deploy:worker`. route는 `kibotos.dev/*` |
+| 추가 노드 (2026-11-29 추가) | Google Cloud VM. 평소에는 없다 | 운영자가 기본 노드에서 `deploy node add <이름>`. 배치는 노트북 서버와 같고 콘텐츠 폴더와 레포 clone이 없다 (4.9.6) |
 
 ### 11.4 전환
 
@@ -36,5 +38,7 @@ kibotos.dev를 옛 블로그에서 이 서버로 옮기는 날의 순서다. 각
 2. 옛 블로그에 `archive.kibotos.dev`를 붙이고 noindex를 건다 (NFR-28). noindex는 요청 host가 `archive.kibotos.dev`일 때만 붙게 건다(옛 레포 `next.config.js` `headers()`의 `has` host 조건으로 `X-Robots-Tag: noindex`). 옛 배포 하나가 이 단계부터 3단계까지 두 host를 같이 내보내기 때문이다. host 조건 없이 걸면 그 사이 `kibotos.dev`도 noindex가 된다. 확인: `kibotos.dev` 응답에 noindex가 없고 `archive.kibotos.dev` 응답에는 있다. (2026-11-29 변경. 이전에는 모든 화면에 noindex를 건다고만 적었다)
 3. `kibotos.dev`를 Tunnel에 붙인다. DNS 변경이라 의뢰인이 한다. 확인: 바뀐 뒤 `kibotos.dev` 응답에 noindex가 없다.
 4. Search Console에 사이트맵을 다시 낸다.
+
+(2026-11-29 추가) 점검 화면 Worker는 1단계에서 시험용 hostname의 route로 먼저 확인하고, 3단계에서 `kibotos.dev`를 Tunnel에 붙인 뒤 `kibotos.dev/*` route를 붙인다. 확인: 서버가 떠 있을 때 표본 주소의 응답이 Worker를 붙이기 전과 같다 (FR-237).
 
 되돌리기는 `kibotos.dev`의 DNS 레코드를 옛 값으로 돌리는 것이다.

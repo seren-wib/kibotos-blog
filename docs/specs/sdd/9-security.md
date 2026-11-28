@@ -2,7 +2,7 @@
 
 - 해시: 해당 없음. 계정과 비밀번호가 없다.
 - 암호화: 방문자와 Cloudflare 사이는 HTTPS다. HTTP 요청은 edge가 HTTPS로 301을 준다 (NFR-8). Cloudflare와 서버 사이는 `cloudflared`가 연 Tunnel 연결(암호화됨) 안으로 지나간다. 서버 안에서 `cloudflared`, nginx, Next.js 사이는 loopback의 HTTP다.
-- 시크릿: 레포에는 시크릿, 토큰, 내부 호스트 이름, 내부 주소가 없다 (NFR-11). 서버의 시크릿은 Cloudflare API token(cache 비우기 권한만)과 Tunnel 자격 증명 둘이고, 서버의 환경 변수 파일과 `cloudflared` 설정 폴더에만 있다 (10절). `NEXT_PUBLIC_`으로 시작하는 값은 브라우저에 나가는 공개 값이다. CI는 secret scan과 사설 주소 대역 패턴 검사를 돌린다.
+- 시크릿: 레포에는 시크릿, 토큰, 내부 호스트 이름, 내부 주소가 없다 (NFR-11). 서버의 시크릿은 Cloudflare API token(cache 비우기 권한만)과 Tunnel 자격 증명 둘이고, 서버의 환경 변수 파일과 `cloudflared` 설정 폴더에만 있다 (10절). (2026-11-29 추가) 추가 노드가 있으면 노드로 가는 SSH 키가 기본 노드에, 같은 Tunnel 자격 증명이 추가 노드에 하나 더 있다. Worker를 배포하는 Cloudflare token은 서버가 아니라 운영자의 개발 기기에만 있다. `NEXT_PUBLIC_`으로 시작하는 값은 브라우저에 나가는 공개 값이다. CI는 secret scan과 사설 주소 대역 패턴 검사를 돌린다.
 - 로그 규칙: 서버는 방문자 데이터를 쌓지 않는다 (DR-12). nginx의 access log는 끈다. Next.js 프로세스의 출력은 systemd journal로 가고 요청 단위 기록을 남기지 않는다. 배포 명령의 출력에는 환경 변수 값을 찍지 않는다.
 - CSP: 아래 표에서 만든 값 하나를 모든 응답에 붙인다 (NFR-10).
 
@@ -21,7 +21,8 @@
 | `frame-ancestors` | `'none'` | 다른 사이트가 이 사이트를 iframe에 넣지 못한다 |
 | `base-uri`, `form-action` | `'self'` | |
 
-- 허용하는 외부 출처는 giscus, Compiler Explorer, Cloudflare Web Analytics 셋이다. NFR-10이 허용한 Google Fonts는 쓰지 않는다. DotGothic16을 자체 호스팅하기 때문이다 (12.1). 2차에 AdSense 출처를 더한다 (FR-149).
+- 허용하는 외부 출처는 giscus, Compiler Explorer, Cloudflare Web Analytics 셋이다. NFR-10이 허용한 Google Fonts는 쓰지 않는다. DotGothic16을 자체 호스팅하기 때문이다 (12.1). (2026-11-29 변경. 이전에는 "2차에 AdSense 출처를 더한다"고 적었다) 광고 설정 값(`NEXT_PUBLIC_ADSENSE_CLIENT`)이 있는 빌드에서는 `contentSecurityPolicy()`가 위 표에 AdSense 출처를 더한다. 값이 없는 빌드의 CSP는 위 표 그대로다 (FR-229). 더하는 지시문은 `script-src`, `frame-src`, `img-src`, `connect-src`이고, 출처 목록은 사이트 승인 뒤 실제 요청을 보고 정한다 (12.2). 지금 아는 것은 script가 `https://pagead2.googlesyndication.com`에서 온다는 것까지다.
+- 점검 화면(4.12)은 이 서버의 응답이 아니라 Worker의 응답이다. script와 외부 파일이 없는 HTML이고, Worker가 `default-src 'none'; style-src 'unsafe-inline'; img-src data:` CSP를 붙인다. (2026-11-29 추가)
 - `'unsafe-inline'`을 nonce로 바꾸지 않는다. nonce는 요청마다 HTML을 새로 그려야 하는데, 이 설계는 HTML을 빌드 때 만들어 edge에 cache한다 (12.1). 방문자가 쓴 글자를 HTML로 그리는 자리가 없다. 댓글은 giscus의 iframe 안에 있고, 플레이그라운드 코드는 `sandbox` iframe과 Web Worker 안에서 돈다.
 - 플레이그라운드의 `iframe`은 `sandbox="allow-scripts"`이고 `allow-same-origin`을 주지 않는다. 그 안의 코드는 이 사이트의 저장소와 쿠키에 닿지 못한다 (NFR-12).
 
@@ -42,6 +43,7 @@
 - 서버는 쿠키를 굽지 않는다 (NFR-13). 요청마다 그리는 페이지가 없어 `Set-Cookie`를 붙일 코드 자체가 없다.
 - 방문 분석은 Cloudflare Web Analytics다. 쿠키와 브라우저 저장소를 쓰지 않고 개인을 식별하지 않는 집계만 한다 (NFR-30, DR-12).
 - 브라우저 저장소에는 6.5의 키만 둔다.
+- (2026-11-29 추가) 광고 단위를 켜면 AdSense script가 방문자 브라우저에 쿠키를 쓸 수 있다. 이것은 DR-12와 부딪치고, 요구사항을 어떻게 고칠지는 SRS 7.2 미결이다. 광고 설정 값이 없는 동안에는 script가 나가지 않는다.
 - 플레이그라운드에서 C나 C++을 실행하면 편집기의 코드가 Compiler Explorer로 나간다. 화면이 그 사실을 알린다 (FR-161).
 - 댓글을 쓰는 방문자의 GitHub 계정 정보는 giscus와 GitHub이 다루고 이 서버를 지나지 않는다.
 
@@ -50,3 +52,5 @@
 - 공유기에 들어오는 포트를 열지 않는다 (NFR-9). 서버의 nginx와 Next.js는 loopback 주소에만 붙는다.
 - 서버에는 임의 코드를 실행하는 경로가 없다. 플레이그라운드는 전부 브라우저나 Compiler Explorer에서 돈다.
 - 콘텐츠 폴더의 mdx는 빌드 때 코드로 실행된다(mdx는 JavaScript 표현식을 담을 수 있다). 콘텐츠 폴더에 쓸 수 있는 사람은 글쓴이뿐이고, 글쓴이는 운영자와 같은 사람이다. 다른 사람의 글을 받게 되면 mdx를 그대로 빌드하지 않도록 다시 설계한다.
+- (2026-11-29 추가) 공지의 본문은 빌드 때 HTML 문자열이 되어 브라우저에서 그대로 그려진다. 공지를 쓸 수 있는 사람이 운영자뿐이라 거르지 않는다. 위 mdx와 같은 조건이다.
+- (2026-11-29 추가) 추가 노드(Google Cloud VM)도 들어오는 포트를 열지 않는다. `cloudflared`가 나가는 연결만 열고, 운영 접속은 서버 구축 작업이 만든 원격 접속 경로로만 한다. 노드에는 콘텐츠 폴더 원본, 레포 clone, Cloudflare API token을 두지 않는다.

@@ -1,9 +1,9 @@
-### 4.9 배포와 edge (FR-141, FR-172)
+### 4.9 배포와 edge (FR-141, FR-172, FR-238 ~ FR-241)
 
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 콘텐츠와 코드의 변경을 명령 하나로 사이트에 반영한다. 실패하면 이전 빌드가 계속 나가게 하고, 반영 중에도 요청이 실패하지 않게 한다. Cloudflare edge의 cache와 redirect 규칙을 정한다 |
-| 제공 인터페이스 | 서버 명령 `deploy`, `deploy rollback`. Cloudflare 설정 표. FR-141, FR-172, NFR-4 ~ NFR-9. 사용사례: UC-9, UC-10 |
+| 제공 인터페이스 | 서버 명령 `deploy`, `deploy rollback`, `deploy node add`, `deploy node remove`, `deploy status`. Cloudflare 설정 표. FR-141, FR-172, FR-238 ~ FR-241, NFR-4 ~ NFR-9, NFR-36, NFR-37. 사용사례: UC-9, UC-10, UC-14 (2026-11-29 변경. 노드 명령 셋과 그 요구사항을 더했다) |
 | 의존 | 콘텐츠 파이프라인(검사, 빌드), 주소와 검색 색인(redirect 규칙, 응답 헤더) |
 | 구현 모듈 | `deploy/deploy.sh`, `deploy/kibotos-blog@.service`, `deploy/nginx.conf`, `deploy/cloudflare.md`(규칙 값. 계정 정보 없음) |
 
@@ -62,6 +62,7 @@ cloudflared ──> nginx (loopback) ──> kibotos-blog@blue  (loopback, 포�
 | Single Redirect 2 | path가 `/`이면(1에 안 걸린 나머지) `/en/`으로 307 | FR-129, FR-172 |
 | Web Analytics | 사이트 등록. 자동 주입은 끔 | FR-175 |
 | Browser Cache TTL | Respect Existing Headers. 기본값이면 edge가 `max-age`가 없는 응답에 `max-age=14400`을 붙인다(3.2에서 잰 값). 그러면 브라우저가 옛 HTML과 데이터 파일을 4시간 쓴다 (2026-11-29 추가) | NFR-5, 8절 |
+| Worker route (2026-11-29 추가. 3.3 스파이크 전) | `kibotos.dev/*` → 점검 화면 Worker. 실패 처리는 Fail open (4.12) | FR-232 ~ FR-237 |
 
 서버가 붙이는 `Cache-Control`은 다음과 같다. edge가 이 값을 따른다.
 
@@ -70,7 +71,7 @@ cloudflared ──> nginx (loopback) ──> kibotos-blog@blue  (loopback, 포�
 | prerender된 HTML과 RSC payload | `s-maxage=31536000` (Next.js 기본값, 3.1) | 배포 때 전부 비우므로 길게 둔다 |
 | `/data/**`, 피드, `sitemap.xml`, `robots.txt`, `ads.txt` | `public, max-age=0, s-maxage=31536000` | edge에는 남기고 브라우저는 매번 확인한다 |
 | `/_next/static/**` | `public, max-age=31536000, immutable` (Next.js 기본값) | 파일 이름에 hash가 있다 |
-| 그림 전부: `/static/images/**`, 바탕 장면 그림, 로고, 커서, favicon, 공용 OG 그림 | `public, max-age=31536000, immutable` | NFR-4. 바꿀 때는 파일 이름을 바꾼다 |
+| 그림 전부: `/static/images/**`, 바탕 장면 그림, 로고, 커서, favicon, 공용 OG 그림, 글마다 공유 카드 `/og/**` (2026-11-29 추가) | `public, max-age=31536000, immutable` | NFR-4. 바꿀 때는 파일 이름을 바꾼다 |
 | 글꼴 | `public, max-age=31536000, immutable` | NFR-4. 파일 이름에 버전을 넣는다(`galmuri11-2.40.3-400.woff2`) |
 | 플레이그라운드 엔진 `/static/playground/<엔진>-<버전>/**` (sql.js, Pyodide) | `public, max-age=31536000, immutable` | 폴더 이름에 버전이 있다. 서버가 꺼져도 edge에 남는다 |
 | giscus 사용자 정의 테마 CSS `/static/giscus/*.css` | `public, max-age=86400, s-maxage=31536000` | 이름이 고정돼 있어 브라우저에는 하루만 둔다 |
@@ -84,7 +85,7 @@ cloudflared ──> nginx (loopback) ──> kibotos-blog@blue  (loopback, 포�
 
 SRS가 SDD에 넘긴 결정이다.
 
-- edge에 cache가 남아 있는 주소는 200을 준다. `/`는 edge 규칙이 307을 준다. 서버가 필요한 것은 cache에 없는 주소뿐이고, 그 주소는 Cloudflare의 오류 화면(1033)이 나간다.
+- edge에 cache가 남아 있는 주소는 200을 준다. `/`는 edge 규칙이 307을 준다. 서버가 필요한 것은 cache에 없는 주소뿐이고, 그 주소는 점검 화면 Worker가 503 점검 화면을 준다 (4.12). (2026-11-29 변경. 이전에는 Cloudflare의 오류 화면(1033)이 나간다고 적었다. Worker가 없거나 건너뛰어지면 지금도 그 화면이 나간다)
 - 버티는 시간은 "다음 배포가 cache를 비울 때까지, edge가 그 주소를 보존하고 있는 한"이다. edge TTL은 1년이지만 Cloudflare는 보존을 보장하지 않는다. 그래서 숫자는 약속하지 않고 목표와 측정으로 둔다.
 - 목표: 배포 직후 채운 사이트맵 주소에서 뽑은 표본 20개가, 서버 프로세스를 내린 지 24시간 뒤에도 전부 200이다. 측정 전이다 (12.2).
 - 댓글(giscus), Compiler Explorer, 방문 분석은 서버와 무관하게 동작한다. 검색과 용어사전은 그 데이터 파일이 edge에 남아 있으면 동작한다.
@@ -117,3 +118,38 @@ sequenceDiagram
     D-->>O: 끝, 반영된 글 수
   end
 ```
+
+#### 4.9.6 노드 (FR-238 ~ FR-241, NFR-36, NFR-37, DR-16)
+
+2026-11-29 추가. 스파이크로 확인하기 전이다 (3.4). 노트북 서버의 하드웨어 자원(CPU, 메모리, 디스크)이 모자랄 때 Google Cloud VM을 노드로 더 붙이는 구조다 (SPMP 8.1). VM을 만들고 접속을 여는 일은 서버 구축 작업이 맡는다.
+
+- 평소 노드는 노트북 서버 하나다. 이것을 기본 노드라 부른다. 빌드와 배포 명령은 언제나 기본 노드에서 돈다.
+- 추가 노드는 기본 노드와 같은 배치를 갖는다: `releases/`, `current`, 환경 변수 파일, systemd unit, nginx, `cloudflared`. 콘텐츠 폴더와 레포 clone은 없다.
+- 추가 노드의 `cloudflared`는 기본 노드와 같은 Tunnel에 붙는다. Cloudflare는 한 Tunnel에 붙은 `cloudflared` 여럿 중 한 곳으로 요청을 보낸다. public hostname 설정은 그대로다.
+- 노드 목록은 기본 노드의 `<배포 루트>/nodes` 파일이다. 한 줄에 추가 노드의 SSH 접속 이름 하나다. 레포에 없다 (NFR-11).
+- 기본 노드는 추가 노드에 SSH로 닿는다. 그 경로와 키는 서버 구축 작업이 만든다.
+
+노드 목록이 비어 있지 않으면 배포 명령(4.9.2)의 순서가 이렇게 바뀐다 (FR-238).
+
+| 4.9.2의 순서 | 달라지는 것 |
+| --- | --- |
+| 4 뒤 | 4a. 추가 노드마다 새 release 디렉터리(`node_modules` 제외)와 콘텐츠 폴더의 `images/`를 `rsync`로 보내고, 그 노드에서 `npm ci --omit=dev`를 돌린다. 실패하면 모든 노드에서 그 release 폴더를 지우고 끝낸다 |
+| 5, 6 | 모든 노드에서 쉬는 색을 새 release로 띄우고 상태 확인을 한다. 한 노드라도 실패하면 모든 노드의 새 프로세스를 내리고 끝낸다. 어느 노드도 전환하지 않는다 |
+| 7 ~ 9 | 추가 노드부터 하나씩 전환하고 기본 노드를 마지막에 전환한다. 도중에 실패하면 이미 전환한 노드를 되돌린다 |
+| 10 ~ 12 | 한 번만 한다 |
+| 끝 | 모든 노드의 `current`가 같은 release인지 본다. 다르면 0이 아닌 코드로 끝난다 (NFR-37) |
+
+7 ~ 9단계 사이 몇 초 동안은 노드마다 다른 release가 나간다. 새 release에 옛 chunk를 복사해 두었으므로(4단계) 그 사이 옛 HTML이 부르는 chunk가 404가 되지 않는다.
+
+| 명령 | 순서 |
+| --- | --- |
+| `deploy node add <이름>` (FR-239) | 1. SSH로 닿는지, 배치와 Node.js 버전이 맞는지 본다. 2. `current` release와 `images/`를 보내고 `npm ci --omit=dev`. 3. 프로세스를 띄우고 그 노드에 직접 상태 확인. 4. 그 노드의 `cloudflared`를 띄운다. 이때부터 요청을 받는다. 5. 노드 목록에 이름을 더한다. 3까지 실패하면 요청을 받기 전이라 방문자가 보는 것은 바뀌지 않는다 |
+| `deploy node remove <이름>` (FR-240) | 1. 노드 목록에서 이름을 뺀다. 2. 그 노드의 `cloudflared`를 멈춘다. `cloudflared`는 멈출 때 진행 중이던 요청을 끝까지 처리한다. 3. 30초 뒤 Next.js 프로세스와 nginx를 내린다 |
+| `deploy status` (FR-241) | 기본 노드와 목록의 노드마다 이름, `current`가 가리키는 release 이름, 프로세스 상태(`active`, `failed`, `unreachable`)를 한 줄씩 찍는다 |
+
+한계와 아직 모르는 것.
+
+- Cloudflare가 `cloudflared` 여럿 사이에 요청을 어떻게 나누는지는 3.4에서 본다. Cloudflare 문서는 이 구성을 가용성을 위한 것이라고 적고, 부하를 보고 나눈다고 적지 않는다. 한 노드로 몰리면 이 구조로는 자원 부족을 덜 수 없다.
+- 덜어지는 것은 cache에 없는 요청을 받는 일뿐이다. 빌드는 기본 노드에서만 도므로 빌드 때의 메모리 부족은 덜어지지 않는다.
+- 추가 노드가 붙어 있는 동안 기본 노드가 꺼지면 추가 노드가 요청을 계속 받는다. failover처럼 보이지만 목표가 아니다. 그 상태에서는 배포를 할 수 없고, 추가 노드는 평소에 떠 있지 않다 (SPMP 8.2).
+- 언제 붙이는지는 운영자가 기본 노드의 CPU, 메모리, 디스크 사용률을 보고 정한다. 기준 값은 정하지 않았다 (SPMP 8.2).
