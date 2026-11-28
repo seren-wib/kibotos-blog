@@ -2,7 +2,7 @@
 
 **Question.** Can the blog on a home server be reached over HTTPS through a Cloudflare Tunnel with no inbound port on the router? Does the edge cache answer 200 while the server is down? Can `/` be redirected at the edge with a 307 that depends on `Accept-Language`? Does all of it work on the Free plan?
 
-**Answer (2026-11-29).** Not run yet. The official documentation says yes to all four on the Free plan, with two caveats listed below. The owner approved the steps that change the Cloudflare account, DNS and the server on 2026-11-29 (test subdomain only, the apex is not touched); they have not been run yet, so this spike has no measured result.
+**Answer (2026-11-29).** Yes on the Free plan, with one measurement still running. A test subdomain reached the app over HTTPS through the tunnel with no router change. With the app and `cloudflared` both stopped, URLs that were already in the edge cache still returned 200 (HIT) and `/` still returned the 307 for the visitor's language. A URL that was not cached returned 530. Whether the cache holds for 24 hours is being measured.
 
 ## What the documentation says
 
@@ -18,7 +18,7 @@ Read on 2026-11-29 from developers.cloudflare.com.
 | Purge | Purge everything and purge by URL through the API on all plans; purge everything is limited to 5 requests per minute on Free |
 | Web Analytics | No cookies or localStorage. Counts `history.pushState` navigations. Script host `static.cloudflareinsights.com`; reporting host `cloudflareinsights.com` with a manual install |
 
-## Steps (approved, not run yet)
+## Steps
 
 Each step changes something outside this repository. Names and addresses are filled in when the step is run and are never committed.
 
@@ -33,6 +33,33 @@ Each step changes something outside this repository. Names and addresses are fil
 
 The app to expose is `../window-routes` (`npm run build && npm run start`).
 
+## Values used
+
+| Target | Value |
+| --- | --- |
+| Server | `cloudflared` 2026.11.2 and Node.js 22.22.1 from apt; `../window-routes` built and started on loopback port 3210 |
+| Tunnel | One tunnel, published application `spike.kibotos.dev` → `http://localhost:3210`. The CNAME to `<tunnel id>.cfargotunnel.com` was created by Cloudflare |
+| Cache Rule | `(http.host eq "spike.kibotos.dev")`, eligible for cache, no Edge TTL setting (origin header decides) |
+| Single Redirect 1 | `(http.host eq "spike.kibotos.dev" and http.request.uri.path eq "/" and any(http.request.headers["accept-language"][*] contains "ko"))` → `https://spike.kibotos.dev/kr/`, 307 |
+| Single Redirect 2 | `(http.host eq "spike.kibotos.dev" and http.request.uri.path eq "/")` → `https://spike.kibotos.dev/en/`, 307, ordered after rule 1 |
+
 ## Result
 
-Filled in after the steps run. Until then `docs/specs/sdd/3-spikes.md` lists these as not confirmed.
+Measured on 2026-11-29 with `curl` from another machine; every request went to the same edge location.
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | HTTPS 200 through the tunnel, no router change | pass (ports 80 and 443 on the home address were not scanned) |
+| 2 | Cache: `DYNAMIC` before the rule, then MISS, HIT, HIT | pass |
+| 3 | App stopped, tunnel up: 3 warmed URLs 200 HIT with the body; an uncached URL 502 | pass |
+| 4 | App and `cloudflared` stopped: 3 warmed URLs 200 HIT with the body; an uncached URL 530 | pass |
+| 5 | `/` at the edge: 307 to `/kr/` for `ko-KR`, to `/en/` for `en-US` and for no header, in all three server states (9 of 9) | pass |
+| 6 | The 307 an RSC request gets without `_rsc` is `BYPASS`, and the next plain request is 200 HTML | pass |
+| 7 | Still 200 HIT after 1, 6 and 24 hours with everything stopped | running |
+
+Two things to keep in mind for the real setup:
+
+- Once HTML is cached for a URL, a request with the `rsc` header and no `_rsc` query gets that HTML, because the edge does not vary on `rsc`. Next's client always adds `_rsc`, so real navigations use a separate cache entry. Do not strip `_rsc` from the cache key.
+- `contains "ko"` is looser than the origin rule in `proxy.ts` (language code equal to `ko` or starting with `ko-`).
+
+The test hostname, the three rules and the tunnel are removed when check 7 finishes.

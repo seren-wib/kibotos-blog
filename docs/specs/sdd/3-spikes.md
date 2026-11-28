@@ -38,8 +38,8 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 두 가지다. 코드는
 ### 3.2 서버 노출 (`spikes/server-exposure/`)
 
 - 질문: Cloudflare Tunnel로 공유기 포트를 열지 않고 HTTPS가 붙는가 (NFR-8, NFR-9). 서버가 꺼졌을 때 edge cache가 200을 주는가 (NFR-5). `/`에서 `Accept-Language`로 307을 edge에서 보낼 수 있는가 (FR-129, FR-172). 전부 무료 플랜에서 되는가 (NFR-26).
-- 결론: **공식 문서로는 네 가지 모두 무료 플랜에서 되는 것으로 읽힌다. 실제 계정에서는 아직 하나도 돌려 보지 않았다. Cloudflare 계정, DNS, 서버를 건드리는 단계는 2026-11-29에 의뢰인 승인을 받았고 아직 돌리지 않아 전부 "확인 전"이다.**
-- 방법: 2026-11-29에 Cloudflare 공식 문서(developers.cloudflare.com)를 읽었다. 로컬에서 되는 확인은 3.1에서 했다(서버 쪽 307, `Cache-Control`, `_rsc`). 계정 작업은 하지 않았다.
+- 결론: **된다. 무료 플랜에서 시험용 hostname이 Tunnel로 HTTPS 200을 주고, 서버의 앱과 `cloudflared`를 둘 다 내린 상태에서 cache된 주소는 200(HIT), `/`는 언어에 맞는 307을 준다. cache에 없는 주소는 530이 나간다. 계정 단계 4개 중 3개가 통과했고, 서버를 내린 뒤 24시간을 버티는지는 측정 중이다.** (2026-11-29 변경. 이전에는 계정 단계를 돌리기 전이라 전부 확인 전이라고 적었다)
+- 방법: 2026-11-29에 Cloudflare 공식 문서(developers.cloudflare.com)를 읽었다. 로컬에서 되는 확인은 3.1에서 했다(서버 쪽 307, `Cache-Control`, `_rsc`). 같은 날 의뢰인 승인을 받아 계정 단계를 돌렸다: 노트북 서버(Ubuntu Server 26.04)에 `cloudflared` 2026.11.2와 Node.js 22.22.1을 깔고 `spikes/window-routes`를 loopback 3210 포트에 띄웠다. Cloudflare 무료 플랜 계정에서 Tunnel 하나, 시험용 subdomain 하나(apex는 건드리지 않았다), 그 hostname만 거는 Cache Rule 1개와 Single Redirect 2개를 넣었다. 밖에서의 확인은 다른 기기에서 `curl`로 했고 요청은 전부 같은 edge 위치 한 곳으로 갔다. 넣은 값은 `spikes/server-exposure/README.md`에 있다.
 - 결과:
 
 | 단계 | 확인 | 결과 |
@@ -48,20 +48,25 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 두 가지다. 코드는
 | 문서: HTML cache | HTML은 기본으로 cache되지 않는다. Cache Rule의 "Eligible for cache"로 켠다. 무료 플랜은 Cache Rule 10개다. 서버가 보낸 `s-maxage`를 edge가 따른다 | 문서 확인 |
 | 문서: 서버가 꺼졌을 때 | edge에 fresh한 cache가 있으면 HIT로 답한다. 다만 cache 보존은 보장되지 않는다(인기와 cache 크기에 따라 밀려난다). Cache Reserve는 유료다. cache가 없는 주소는 Tunnel이 끊기면 오류 1033(530)이 나간다 | 문서 확인 |
 | 문서: stale 응답 | `stale-if-error`는 `s-maxage`가 있으면 무시된다. Always Online은 모든 플랜에 있지만 발동 조건이 520 ~ 527로 적혀 있고 Tunnel이 끊긴 530이 들어가는지는 문서에 없다 | 문서 확인, 일부 불명 |
-| 문서: `/` redirect | Single Redirect는 무료 플랜 10개, 상태 코드 307을 쓸 수 있고 조건에 요청 헤더를 쓸 수 있다. `http.request.accepted_languages` 필드는 Transform Rules 전용이라 못 쓰고 `http.request.headers["accept-language"]`로 써야 한다 | 문서 확인, 동작은 확인 전 |
+| 문서: `/` redirect | Single Redirect는 무료 플랜 10개, 상태 코드 307을 쓸 수 있고 조건에 요청 헤더를 쓸 수 있다. `http.request.accepted_languages` 필드는 Transform Rules 전용이라 못 쓰고 `http.request.headers["accept-language"]`로 써야 한다 | 문서 확인 (동작은 아래 계정 단계) |
 | 문서: cache 비우기 | 전체 비우기와 주소별 비우기가 모든 플랜에서 API로 된다. 무료 플랜 전체 비우기는 분당 5회다 | 문서 확인 |
 | 문서: Web Analytics | 쿠키와 localStorage를 쓰지 않는다. `history.pushState`를 감지해 화면 전환을 센다. script는 `static.cloudflareinsights.com`, 수동 설치 때 보고 주소는 `cloudflareinsights.com`이다 | 문서 확인 |
 | 로컬: 서버 쪽 307 | `next start`의 `proxy.ts`가 `Accept-Language`로 307을 준다 | 통과 (3.1) |
-| 계정: Tunnel로 HTTPS | 시험용 hostname을 Tunnel에 붙이고 밖에서 `curl`로 200을 받는다. 집 공인 주소의 80, 443은 닫혀 있다 | 확인 전 |
-| 계정: 서버를 내린 뒤 cache | Cache Rule을 켜고 글 주소를 한 번 받은 뒤 서버 프로세스를 내리고 다시 받아 200과 `cf-cache-status: HIT`를 본다. 1시간, 24시간 뒤에도 본다 | 확인 전 |
-| 계정: edge의 307 | Single Redirect 규칙 2개를 넣고 서버를 내린 상태에서 `/`가 `ko-KR`이면 `/kr/`, 아니면 `/en/`으로 307인지 본다 | 확인 전 |
-| 계정: 307이 cache되지 않는지 | `_rsc` 없는 RSC 요청이 받는 307과 `/`의 307이 edge에 cache되어 다른 방문자에게 나가지 않는지 본다 | 확인 전 |
+| 계정: Tunnel로 HTTPS | 시험용 hostname이 밖에서 HTTPS 200을 준다. 공유기 설정은 바꾸지 않았고 `cloudflared`의 사전 점검이 QUIC과 HTTP/2 나가는 연결 통과를 찍었다. 집 공인 주소의 80, 443 포트 스캔은 하지 않았다 | 통과 (포트 스캔은 안 쟀다) |
+| 계정: cache | Cache Rule을 넣기 전에는 `cf-cache-status: DYNAMIC`, 넣은 뒤에는 첫 요청 MISS, 둘째와 셋째 요청 HIT다 | 통과 |
+| 계정: 서버를 내린 뒤 cache | 앱 프로세스만 내린 상태와 `cloudflared`까지 내린 상태 둘 다에서, 미리 받아 둔 주소 3개가 200(HIT)이고 HTML에 본문이 있다. cache에 없는 주소는 앱만 내렸을 때 502, `cloudflared`까지 내렸을 때 530이다 | 통과 (내린 직후) |
+| 계정: 24시간 뒤 cache | 둘 다 내린 채로 1시간, 6시간, 24시간 뒤에 같은 주소를 다시 받는다 | 측정 중 |
+| 계정: edge의 307 | `any(http.request.headers["accept-language"][*] contains "ko")` 조건의 Single Redirect가 무료 플랜에서 검증을 통과해 배포됐다. 서버가 켜져 있을 때, 앱만 내렸을 때, `cloudflared`까지 내렸을 때 모두 `/`가 `ko-KR`이면 `/kr/`, `en-US`이거나 헤더가 없으면 `/en/`으로 307이다 (9 / 9) | 통과 |
+| 계정: 307이 cache되지 않는지 | cache에 없는 주소에 `_rsc` 없는 RSC 요청을 먼저 보내면 307이고 `cf-cache-status: BYPASS`다. 바로 뒤 일반 요청은 200 HTML(MISS)이다. `/`의 307은 edge 규칙이 답해 cache를 거치지 않는다 | 통과 |
 
-  통과 수: 문서 확인 7개, 로컬 1 / 1 통과, 계정 0 / 4 (전부 확인 전).
+  통과 수: 문서 확인 7개, 로컬 1 / 1 통과, 계정 5 / 6 통과, 1개 측정 중. (2026-11-29 변경. 이전에는 계정 0 / 4였다. 단계를 나눠 6개가 됐다)
 
 - 설계에 반영한 사실:
   1. 서버가 꺼졌을 때 버티는 것은 edge의 fresh cache뿐이다. stale 응답에 기대지 않는다. 그래서 HTML의 edge TTL을 길게 두고(서버가 보내는 `s-maxage=31536000`을 따른다) 배포 때 cache를 전부 비운다.
   2. cache는 한 번 요청된 주소만, 그 요청을 받은 edge 위치에만 생긴다. 배포 명령이 cache를 비운 뒤 사이트맵의 주소를 한 번씩 받아 채운다. 그래도 보존은 보장되지 않으므로 NFR-5의 "버티는 시간"은 약속이 아니라 측정으로 정한다 (12.2).
   3. `/`의 언어 redirect는 edge의 Single Redirect 규칙 두 개로 한다. 서버의 `proxy.ts`에 같은 규칙을 둬서 edge 규칙이 없는 환경에서도 같은 응답이 나온다.
   4. 방문 분석 script는 직접 넣는다(수동 설치). 자동 주입은 끈다. 테스트가 beacon 요청을 볼 수 있고 CSP 출처가 코드에 드러난다.
-- 남은 선택: 계정 단계 4개를 돌린 뒤 정한다. edge의 307이 안 되면 Workers(무료 하루 10만 요청)로 `/`만 받는 안이 있다. 서버가 꺼졌을 때 cache가 기대만큼 남지 않으면 Always Online을 켜는 안이 있다. 둘 다 12.2 미결에 있다.
+  5. HTML이 cache된 주소는 `rsc` 헤더가 붙은 요청에도 같은 HTML을 준다. edge가 `Vary: rsc`를 보지 않기 때문이다. Next.js의 브라우저 쪽 코드는 RSC 요청에 언제나 `_rsc` query를 붙이므로(3.1) 실제 화면 전환은 다른 cache 항목을 쓴다. `_rsc` query를 cache key에서 빼는 설정을 넣으면 안 된다.
+  6. cache에 없는 주소는 서버가 꺼지면 Cloudflare의 오류 화면(502나 530)이 나간다. Always Online 없이도 cache된 주소는 Tunnel이 끊긴 상태에서 HIT로 나갔다.
+  7. edge 규칙의 `contains "ko"`는 헤더 값에 `ko`가 들어 있는지를 본다. 서버 `proxy.ts`의 규칙(언어 코드가 `ko`이거나 `ko-`로 시작)보다 느슨하다. 다른 언어 코드에 `ko`가 들어 있는 경우는 드물어 그대로 쓴다.
+- 남은 선택: 24시간 측정이 끝나면 NFR-5의 목표를 지키는지 적는다. 못 버티면 목표를 낮추거나 Always Online을 켠다 (12.2). edge의 307이 됐으므로 Workers 안은 쓰지 않는다. 시험용 hostname, 규칙, Tunnel은 측정이 끝나면 지운다.
