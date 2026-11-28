@@ -2,8 +2,8 @@
 
 | 문서 | 위치 | 단계 | 상태 |
 | --- | --- | --- | --- |
-| 프로젝트 계획서 (SPMP) | `docs/specs/spmp/`, Drive `projects-docs/kibotos-blog` | 0 계획 | 작성 중 (2026-11-29) |
-| 요구사항 명세서 (SRS) | `docs/specs/srs/` | 1 요구사항 | 작성 전 |
+| 프로젝트 계획서 (SPMP) | `docs/specs/spmp/`, Drive `projects-docs/kibotos-blog` | 0 계획 | 머지 (2026-11-29, PR #2) |
+| 요구사항 명세서 (SRS) | `docs/specs/srs/` | 1 요구사항 | 작성 중 (2026-11-29). DR-1 ~ DR-14, FR-1 ~ FR-149, NFR-1 ~ NFR-27 |
 | 설계 명세서 (SDD) | `docs/specs/sdd/` | 2 설계 | 작성 전 |
 | 스파이크 | `spikes/<name>/` | 2 설계 | 작성 전 |
 | 테스트 계획서 (STP) | `docs/specs/stp/` | 2 설계 | 작성 전 |
