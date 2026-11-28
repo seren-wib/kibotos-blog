@@ -18,7 +18,7 @@
 | NFR-12 | 보안 | 플레이그라운드의 SQL, HTML, JavaScript, Python 코드는 방문자 브라우저 안에서만 돈다. C와 C++ 코드는 Compiler Explorer로만 나간다. | 네 언어 실행 중 밖으로 나가는 요청 0건, C와 C++ 실행 중 요청의 host가 godbolt.org뿐 |
 | NFR-13 | 개인정보 | 서버는 쿠키를 굽지 않는다. | 응답에 `Set-Cookie` 헤더 0건 |
 | NFR-14 | 접근성 | 누를 수 있는 것은 `button`이나 `a` 요소이고 글자가 없는 것은 `aria-label`을 갖는다. | axe 검사의 name·role 위반 0건 |
-| NFR-15 | 접근성 | 장식(구름, 별, 달, 도심)은 `aria-hidden`이다. | 접근성 트리에 장식 요소 0개 |
+| NFR-15 | 접근성 | 장식(바탕 장면 그림과 그 위 Canvas)은 `aria-hidden`이다. (2026-11-29 변경. 이전에는 장식을 구름, 별, 달, 도심으로 적었다) | 접근성 트리에 장식 요소 0개 |
 | NFR-16 | 접근성 | 본문 글자와 배경의 명암비는 Light, Dark 모두 4.5:1 이상이다. | axe 검사의 color-contrast 위반 0건 (글 창 본문) |
 | NFR-17 | 반응형 | 폭 1920과 390에서 문서에 가로 스크롤이 생기지 않는다. | 두 폭에서 `scrollWidth <= clientWidth` |
 | NFR-18 | 호환 | Chromium(Chrome, Edge), Firefox, WebKit(Safari) 엔진의 현재 버전에서 1차 기능이 동작한다. | Playwright의 chromium, firefox, webkit에서 종단 테스트 통과 |
@@ -34,3 +34,5 @@
 | NFR-28 | 품질 | archive.kibotos.dev의 모든 화면은 noindex다. (2026-11-29 추가) | archive 주소 표본 10개의 응답에 `X-Robots-Tag: noindex` 헤더나 meta robots noindex가 있다 |
 | NFR-29 | 보안 | 응답은 `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options` 헤더를 갖는다. (2026-11-29 추가) | 글 주소 응답 헤더에 네 헤더가 있다 |
 | NFR-30 | 개인정보 | 방문 분석은 쿠키와 브라우저 저장소를 쓰지 않는다. (2026-11-29 추가) | 분석 스크립트가 돈 뒤 `document.cookie`와 localStorage에 분석 도구의 키 0개 |
+| NFR-31 | 접근성 | 기기가 모션 줄이기(`prefers-reduced-motion: reduce`)를 켜면 바탕 장면의 빛 효과와 화면 애니메이션(진행 막대, NEW! 표시)이 멈춘다. (2026-11-29 추가) | Playwright `reducedMotion: 'reduce'`에서 2초 간격으로 찍은 바탕 Canvas 픽셀이 같고, `document.getAnimations()` 중 실행 중인 것이 0개 |
+| NFR-32 | 유지보수 | 화면 문자열은 언어별 문자열 사전에서만 꺼내고 마크업에 직접 쓰지 않는다. (2026-11-29 추가) | 사전 파일 밖 컴포넌트 소스의 한글 문자열 리터럴 0개 (스크립트 검사) |
