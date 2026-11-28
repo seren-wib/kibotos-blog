@@ -10,10 +10,10 @@ Google Docs: 만들기 전
 | [2-unit.md](2-unit.md) | 단위 테스트 | |
 | [3-integration.md](3-integration.md) | 통합 테스트 (빌드 파이프라인, 배포 명령) | |
 | [4-screen.md](4-screen.md) | 화면 테스트 | |
-| [5-e2e.md](5-e2e.md) | 종단 테스트 | UC-1 ~ UC-14 |
+| [5-e2e.md](5-e2e.md) | 종단 테스트 | |
 | [6-scenarios/](6-scenarios/README.md) | 다음 차수 테스트 (차수가 없다. 구현 PR이 테스트 행을 더하는 자리) | |
 | [7-ci.md](7-ci.md) | CI | |
 | [8-rehearsal.md](8-rehearsal.md) | 리허설 | |
 | [9-acceptance.md](9-acceptance.md) | 인수 체크리스트 | |
 
-요구사항 ID가 이 문서 어디에 있는지는 `grep -rn "FR-12" docs/specs/stp`로 찾는다. 모든 FR(248개)과 NFR(37개)은 테스트 행이나 리허설 행에 한 번 이상 나온다. 2026-11-29에 스크립트로 대조한 결과는 1-strategy.md의 1.5에 있다.
+이 문서는 새 ID를 만들지 않는다. SRS의 ID(FR, NFR, DR, UC)를 가리킬 뿐이라 ID 열이 비어 있다. 요구사항 ID가 이 문서 어디에 있는지는 `grep -rn "FR-12" docs/specs/stp`로 찾는다. 모든 FR(248개)과 NFR(37개)은 테스트 행이나 리허설 행에 한 번 이상 나온다. 2026-11-29에 스크립트로 대조한 결과는 1-strategy.md의 1.5에 있다.

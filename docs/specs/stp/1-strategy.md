@@ -17,7 +17,7 @@ DB가 없다. "DB" 열은 그 계층이 읽는 콘텐츠와 빌드 결과로 읽
 | 통합 (배포 명령) | Vitest (Node 환경) + 가짜 명령 | `deploy/deploy.sh`의 순서와 실패 처리 | 임시 배포 루트 | 아직 안 쟀다 |
 | 화면 (컴포넌트) | Vitest (jsdom 환경) + React Testing Library | 컴포넌트 하나나 창 하나의 조작과 표시. 배치와 픽셀이 필요 없는 것 | 테스트 안에서 만든 값, 가짜 `fetch` | 아직 안 쟀다 |
 | 화면 (브라우저) | Playwright | 배치, CSS, Canvas 픽셀, 클립보드, 요청 건수, 브라우저 저장소처럼 실제 브라우저가 필요한 것 | fixture 빌드를 띄운 `next start` | 아직 안 쟀다 |
-| 종단 | Playwright (chromium, firefox, webkit) + axe | 사용사례 UC-1 ~ UC-14의 흐름, 접근성, 폭, JavaScript 끔 | fixture 빌드를 띄운 `next start` | 아직 안 쟀다 |
+| 종단 | Playwright (chromium, firefox, webkit) + axe | 사용사례 UC-1 ~ UC-14의 흐름, 접근성, 폭, JavaScript 끔, CSP 위반 이벤트 | fixture 빌드를 띄운 `next start` | 아직 안 쟀다 |
 | 정적 검사 | ESLint, `tsc --noEmit`, gitleaks, 레포의 검사 스크립트 | lint, 타입, 시크릿과 내부 주소, 테스트 이름, 문자열 사전, 자산 목록 | 레포 파일 | 아직 안 쟀다 |
 | 성능 측정 | Lighthouse CLI | 글 주소 3개의 모바일 Performance 점수 (NFR-1) | fixture 빌드, 리허설에서는 실제 주소 | 아직 안 쟀다 |
 | 손으로 하는 확인 | 리허설 도구(`tools/rehearsal/`), `curl`, 대시보드 | 실제 서버, Cloudflare, 실제 콘텐츠가 있어야 하는 것 (8절) | 실제 콘텐츠 폴더 | 해당 없음 |
@@ -43,8 +43,8 @@ tests/
   e2e/           # 종단. *.spec.ts
   fixtures/content/   # 테스트용 콘텐츠 폴더 (NFR-25)
   fixtures/legacy/    # 옛 블로그에서 옮긴 대조용 파일: ads.txt 사본, redirect 표본 주소 표
+scripts/         # 빌드 단계 스크립트(SDD 2.1)와 레포 검사 스크립트: check-test-names, check-trace, check-strings, check-assets, check-repo
 tools/
-  trace/         # 테스트 이름 검사, 요구사항 대조 스크립트
   rehearsal/     # 8절의 리허설 도구
 ```
 
@@ -74,7 +74,7 @@ tools/
 
 ### 1.3 명령
 
-`CONTENT_DIR`은 npm script가 `tests/fixtures/content`로 준다 (SDD 10). 이름은 구현 첫 PR에서 `package.json`에 넣는다.
+`CONTENT_DIR=tests/fixtures/content`를 넣어 주는 것은 `test:`로 시작하는 script뿐이다. `build`, `check:content`, `generate`는 `CONTENT_DIR`을 넣지 않고 환경에 있는 값을 그대로 쓴다. 값이 없으면 실패한다. 이 셋이 fixture를 기본값으로 가지면 "`CONTENT_DIR` 없이 실패한다"는 테스트(3.1의 NFR-25 행)가 통과할 수 없고, 서버에서 환경 변수가 빠졌을 때 fixture로 빌드된 사이트가 나간다 (SDD 4.7.1). 빌드가 필요한 `test:` script는 자기가 `CONTENT_DIR`을 준 채로 `build`를 부른다. 개발자가 로컬에서 `build`를 직접 돌릴 때는 `CONTENT_DIR`을 직접 준다. 이름은 구현 첫 PR에서 `package.json`에 넣는다.
 
 | 명령 | 내용 |
 | --- | --- |
@@ -83,19 +83,20 @@ tools/
 | `npm run test:unit` | 단위 테스트 (`tests/unit/`) |
 | `npm run test:components` | 화면(컴포넌트) 테스트 (`tests/components/`) |
 | `npm test` | 위 둘을 같이 돈다 |
-| `npm run check:content` | 콘텐츠 검사 (SDD 4.7.6). 테스트가 임시 폴더를 가리켜 부르기도 한다 |
-| `npm run build` | 콘텐츠 검사 → 이미지 연결 → 생성 → `next build` (SDD 4.7.1) |
+| `npm run check:content` | 콘텐츠 검사 (SDD 4.7.6). `CONTENT_DIR`을 넣지 않는다. 테스트가 임시 폴더를 가리켜 부르기도 한다 |
+| `npm run generate` | 생성 단계만 돈다: 데이터 파일, 피드, 사이트맵, 공유 카드 이미지 (SDD 4.7.1). 테스트가 임시 폴더를 가리켜 부르기도 한다 |
+| `npm run build` | 콘텐츠 검사 → 이미지 연결 → 생성 → `next build` (SDD 4.7.1). `CONTENT_DIR`을 넣지 않는다 |
 | `npm run test:build` | 통합(빌드 파이프라인) 테스트. 빌드를 한 번 하고 `next start`를 띄운 뒤 돈다 |
 | `npm run test:deploy` | 통합(배포 명령) 테스트. Linux에서만 돈다 |
 | `npm run test:screen` | 화면(브라우저) 테스트. 기본은 chromium |
 | `npm run test:e2e` | 종단 테스트. 기본은 chromium, `-- --project=all`이면 세 엔진 |
 | `npm run test:ads` | 가짜 광고 설정 값을 준 빌드에서 광고 테스트만 돈다 |
-| `npm run test:lighthouse` | Lighthouse CLI로 fixture 글 주소 3개를 재고 중앙값을 찍는다 (NFR-1) |
+| `npm run test:lighthouse` | beacon token과 광고 설정 값이 없는 측정 빌드를 띄우고 Lighthouse CLI로 fixture 글 주소 3개를 재어 중앙값을 찍는다 (NFR-1, 7.1) |
 | `npm run check:test-names` | 요구사항 ID로 시작하지 않는 테스트 이름을 찾는다 (NFR-23) |
-| `npm run check:trace` | SRS의 FR과 NFR마다 테스트나 이 문서의 리허설 행이 있는지 대조한다 |
-| `npm run check:strings` | 사전 파일 밖 컴포넌트 소스의 한글 문자열 리터럴을 찾는다 (NFR-32) |
-| `npm run check:assets` | `docs/assets.md`와 `public/`의 그림, 글꼴, 커서 파일을 대조한다 (NFR-22) |
-| `npm run check:repo` | 사설 IP 대역과 tailnet 주소 패턴을 찾는다 (NFR-11). 시크릿 검사는 gitleaks가 맡는다 |
+| `npm run check:trace` | SRS의 FR, NFR, DR마다 테스트나 이 문서의 리허설 행이 있는지 대조한다. DR은 1.5의 표에 적힌 것도 센다 |
+| `npm run check:strings` | 사전 파일 밖 컴포넌트 소스의 한글 문자열을 TypeScript AST로 찾는다 (NFR-32, 3.8) |
+| `npm run check:assets` | `docs/assets.md`와 `public/`의 그림, 글꼴, 커서 파일을 대조한다. 빌드가 만든 것은 뺀다 (NFR-22, 3.8) |
+| `npm run check:repo` | 레포 전체에서 사설 IP 대역과 tailnet 주소 패턴을 찾는다 (NFR-11, 3.8). 시크릿 검사는 gitleaks가 맡는다 |
 
 ### 1.4 fixture 콘텐츠
 
@@ -118,7 +119,7 @@ SRS 검증이 fixture에 기대하는 것을 모은 것이다. 구현 PR이 필�
 
 ### 1.5 요구사항 대조
 
-2026-11-29에 SRS의 FR-1 ~ FR-248과 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 358개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
+2026-11-29에 SRS의 FR-1 ~ FR-248과 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 361개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
 
 | 종류 | SRS에 있는 수 | 표 행에 나오는 수 | 빠진 것 |
 | --- | --- | --- | --- |
@@ -126,3 +127,24 @@ SRS 검증이 fixture에 기대하는 것을 모은 것이다. 구현 PR이 필�
 | NFR | 37 | 37 | 없음 |
 
 구현이 시작되면 같은 대조를 테스트 코드까지 넓힌 `npm run check:trace`가 CI에서 돈다 (7절).
+
+도메인 요구사항(DR-1 ~ DR-16)은 SRS에 검증 열이 없고 FR과 NFR이 그 규칙을 나눠 갖는다. 어느 행이 어느 DR을 보는지는 다음과 같다. `check:trace`는 이 표와 테스트 이름에서 DR을 찾는다.
+
+| DR | 확인하는 행 | 자동으로 못 보는 것 |
+| --- | --- | --- |
+| DR-1 | FR-117, FR-118 (주소가 `/<locale>/`로 시작), FR-129 (`/`의 언어) | |
+| DR-2 | FR-103, FR-122 (같은 slug의 번역 짝) | |
+| DR-3 | FR-117 (글 주소 형식), FR-130 (옛 주소의 redirect) | |
+| DR-4 | FR-127 (tag는 피드에만), FR-123 (사이트맵에 tag 화면 주소가 없다), FR-130 (옛 `/tags/...` 화면은 redirect) | |
+| DR-5 | 2.1과 3.2의 DR-5 행 | |
+| DR-6 | FR-128 (피드에서 뺀다), FR-173, FR-174 ("AI 생성" 표시) | |
+| DR-7 | 4.1의 DR-7 행, FR-45 | |
+| DR-8 | FR-81 (대소문자 병합), FR-80 (용어 주소), FR-78 (언어별 설명) | |
+| DR-9 | 2.3의 FR-105, DR-9 행, 2.7의 점검 화면 문구 | |
+| DR-10 | FR-14, FR-15, FR-147, FR-201 (기기 시계 기준) | |
+| DR-11 | FR-119, FR-120 (서버 HTML), FR-123 (사이트맵), 3.3의 DR-11 행 (noindex) | |
+| DR-12 | NFR-13 (쿠키 없음), 4.2의 NFR-30 행 (저장소 키) | 서버가 로그에 방문자 데이터를 남기지 않는지는 SIP의 설치 확인이 본다 |
+| DR-13 | NFR-22 (`check:assets`가 출처 목록을 대조한다) | 그림과 이름이 남의 것이 아닌지는 PR 리뷰에서 눈으로 본다 |
+| DR-14 | FR-228 ("광고" 표시), FR-190 (자동 광고 끔) | 광고가 창이나 메뉴 모양으로 보이지 않는지는 8절 22에서 눈으로 본다 |
+| DR-15 | 2.1과 3.2의 FR-206 행 | |
+| DR-16 | FR-238, NFR-37 (모든 노드가 같은 release) | 노드가 상태를 갖지 않는 것은 설계(SDD 4.9.6)로 지키고 8절 26이 본다 |

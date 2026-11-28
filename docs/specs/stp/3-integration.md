@@ -35,7 +35,7 @@
 | `FR-124 sitemap lastmod of a post equals its frontmatter` | FR-124 | fixture 글의 값이 frontmatter와 같다 |
 | `FR-162 sitemap.xml is byte-identical across two builds of the same content` | FR-162 | `npm run generate`를 두 번 돌린 사이트맵이 바이트 단위로 같다 |
 | `FR-163 sitemap post entries carry three xhtml:link elements` | FR-163 | 글 항목에 `xhtml:link` 세 개가 있다 |
-| `FR-148 og:image of a post is an absolute address to a 1200x630 PNG` | FR-148 | `og:image`가 `https://kibotos.dev/`로 시작하고, 그 경로가 200이며 PNG 머리의 크기가 1200×630이다 |
+| `FR-148 og:image of a post is an absolute address to a 1200x630 PNG` | FR-148 | 글의 `og:image`가 `https://kibotos.dev/`로 시작하는 그 글의 공유 카드 주소이고, 그 경로가 200이며 PNG 머리의 크기가 1200×630이다. 글이 아닌 화면의 `og:image`는 사이트 공용 이미지다 |
 | `FR-225 changing a post title changes its og:image address` | FR-225 | 제목을 바꾼 임시 폴더로 다시 생성하면 파일 이름이 이전과 다르다 |
 | `NFR-34 the largest share card is 300 KB or less` | NFR-34 | `public/og/`에서 가장 큰 파일이 300 KB 이하다. 넘으면 생성 단계가 빌드를 실패시킨다 (2절) |
 | `NFR-35 a second generate run creates no new share card` | NFR-35 | 바뀐 것 없이 두 번 돌리면 둘째 실행이 새로 만든 장수가 0이다 |
@@ -56,7 +56,7 @@
 | `FR-121 indexable pages carry one canonical` | FR-121 | 홈, 글, 상위 카테고리, 카테고리 HTML에 canonical이 하나이고 자기 주소다 |
 | `FR-122 post HTML carries three alternate links` | FR-122 | alternate 세 개가 기대 주소와 같다 |
 | `FR-133 post HTML has a title and the summary as description` | FR-133 | description이 frontmatter `summary`와 같다 |
-| `FR-134 post HTML has og:title, og:description, og:url and og:image` | FR-134 | 네 메타가 있다. 글의 `og:image`는 그 글의 공유 카드이고 홈의 것은 사이트 공용 이미지다 |
+| `FR-134 post HTML has og:title, og:description, og:url and og:image` | FR-134 | 네 메타가 있다 |
 | `FR-226 post HTML has twitter:card summary_large_image` | FR-226 | 그 메타가 있다 |
 | `FR-167 post HTML has BlogPosting JSON-LD` | FR-167 | `application/ld+json`에 제목, 발행일, 수정일, 주소가 있다 |
 | `FR-168 page HTML links the current locale's feed` | FR-168 | `<link rel="alternate" type="application/rss+xml">`의 주소가 현재 언어 피드다 |
@@ -65,6 +65,7 @@
 | `FR-169 favicon is 200` | FR-169 | favicon 요청이 200이다. 모서리 픽셀의 alpha는 4절이 본다 |
 | `FR-101, FR-158, FR-159, FR-160 tool window addresses are 200` | FR-101, FR-158, FR-159, FR-160 | `/<locale>/about/`, `/<locale>/playground/`, 언어 6개의 `/<locale>/playground/<lang>/`, `/<locale>/glossary/`가 200이다 |
 | `FR-114 an unknown address is 404` | FR-114 | 없는 주소의 응답이 404다 |
+| `DR-11 search and notices addresses carry robots noindex` | FR-123 | 검색 결과 주소와 공지사항 주소의 HTML에 robots `noindex`가 있고 두 주소가 사이트맵에 없다 (SDD 4.8.3) |
 
 ### 3.4 redirect
 
@@ -114,7 +115,7 @@ Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 �
 
 ### 3.8 레포 검사 스크립트
 
-테스트 실행기가 아니라 CI의 `static` 작업이 돌리는 검사다 (7.1). 행의 이름은 검사 이름이다.
+테스트 실행기가 아니라 CI의 `static` 작업이 돌리는 검사다 (7.1). 행의 이름은 검사 이름이다. 스크립트는 `scripts/`에 있다. 검사 방법은 표 아래에 적는다.
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
@@ -122,3 +123,9 @@ Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 �
 | `NFR-23 check:test-names finds no test without a requirement ID` | NFR-23 | Vitest와 Playwright가 찍은 테스트 이름 중 요구사항 ID로 시작하지 않는 것이 0개다 |
 | `NFR-32 check:strings finds no Hangul literal outside the dictionaries` | NFR-32 | 사전 파일 밖 컴포넌트 소스의 한글 문자열 리터럴이 0개다 |
 | `NFR-11 check:repo and gitleaks find no secret or internal address` | NFR-11 | gitleaks 0건, 사설 IP 대역과 tailnet 주소 패턴 0건이다 |
+
+- `check:assets` (NFR-22): `public/`에서 git에 든 그림, 글꼴, 커서 파일만 본다. 빌드가 만드는 것(`public/og/`, `public/data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `static/images` 연결)은 뺀다 (SDD 2.1). 그 파일들은 콘텐츠에서 나온 것이라 자산 목록의 대상이 아니다.
+- `check:strings` (NFR-32): 정규식이 아니라 TypeScript compiler API로 소스를 읽어 AST에서 찾는다. 보는 노드는 문자열 리터럴, template literal, JSX 안의 글자(JSXText), `aria-label`과 `title` 같은 JSX 속성 값이다. 주석은 AST에 없어서 걸리지 않는다. 대상은 `src/`에서 `src/i18n/`의 사전 파일을 뺀 것이다.
+- `check:repo` (NFR-11): git에 든 파일 전체(문서와 테스트 포함)에서 다음 패턴을 찾는다. `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`(tailnet이 쓰는 대역)에 드는 IPv4 주소와 `.ts.net`으로 끝나는 이름이다. 문서에 예시로 적어야 하는 값은 `scripts/check-repo.allow`에 파일 경로와 값을 한 줄씩 적어 허용하고, 이 파일을 고치는 PR은 리뷰에서 줄마다 본다.
+- gitleaks (NFR-11): PR에서는 그 PR의 커밋 범위를, `main` push에서는 전체 이력을 본다. 전체 이력을 보려면 checkout이 `fetch-depth: 0`이어야 한다. 규칙과 허용 목록은 `.gitleaks.toml` 하나에 둔다.
+- 패턴으로 못 잡는 것: 알려진 접미사가 없는 내부 host 이름(기기 이름, 사설 DNS 이름)은 어떤 패턴에도 걸리지 않는다. 이것은 PR 리뷰에 기댄다. NFR-11의 "0건"은 위 패턴과 gitleaks 규칙에 대한 것이다.

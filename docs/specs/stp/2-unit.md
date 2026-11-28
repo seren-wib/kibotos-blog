@@ -62,7 +62,7 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
 | `FR-110 resolveTheme follows the device scheme in system mode` | FR-110 | `system`에 기기 설정 dark를 주면 다크다 |
-| `FR-109 themeInitScript applies the stored mode before first paint` | FR-109 | script가 저장된 `theme` 값을 읽어 문서에 표시를 붙인다 |
+| `FR-109 themeInitScript applies the stored mode before first paint` | FR-109 | script 문자열을 가짜 `document`와 `localStorage`를 넣은 `node:vm` context에서 돌리면, 저장된 `theme` 값대로 문서에 표시가 붙는다. Node 환경에는 둘이 없어서 가짜를 넣는다 |
 | `FR-103 otherLocalePath returns the same screen in the other locale` | FR-103 | KR 글 주소가 같은 slug의 EN 글 주소로 바뀐다 |
 | `FR-104 otherLocalePath returns the other home when there is no translation` | FR-104 | 번역본 없는 글에서 `/en/`이 나온다 |
 | `FR-129 preferredLocale picks kr only when Korean is accepted` | FR-129 | `ko-KR`이면 `kr`, `en-US`이거나 헤더가 없으면 `en`이다 |

@@ -50,6 +50,7 @@
 | `FR-43 the category tree starts collapsed` | FR-43 | 첫 화면에 하위 카테고리가 보이지 않는다 |
 | `FR-44 choosing a category narrows the table` | FR-44 | `dev/git`을 고르면 표의 글이 전부 `dev/git`이다 |
 | `FR-45 the level filter narrows the table` | FR-45 | Lv2를 고르면 표의 글이 전부 `level: 2`다 |
+| `DR-7 the level column shows Lv1 to Lv3 and a dash otherwise` | FR-45 | `level` 1, 2, 3인 글은 Lv1, Lv2, Lv3으로, 학습 글과 `level`이 없는 글은 "—"로 보인다 |
 | `FR-46 chapter order is available only with one category chosen` | FR-46 | 정렬을 바꾸면 행 순서가 그 기준과 같고, 카테고리를 안 고른 상태에서는 장 순서를 고를 수 없다 |
 | `FR-47 clicking a posts-list row opens that post window` | FR-47 | 그 글 제목의 창이 열려 있다 |
 | `FR-173 only AI posts show the AI chip next to the title` | FR-173 | `aiGenerated`가 참인 행에만 표시가 있다 |
@@ -99,6 +100,7 @@
 | `FR-202 NoticesWindow says there is no notice for an empty list` | FR-202 | "공지가 없어요"가 보인다 |
 | `FR-191 the taskbar shows a notices button that opens the notices window` | FR-191 | "공지사항" 버튼이 있고 클릭 뒤 공지사항 창이 맨 앞이다 |
 | `FR-193 the start menu's notices item opens the notices window` | FR-193 | 고르면 공지사항 창이 열리고 메뉴가 사라진다 |
+| `FR-143 NoticeBell shows no dot when there is no notice` | FR-143 | 공지가 0개면 종 버튼에 점 요소가 없다 |
 | `FR-194 the tray bell opens the notices window` | FR-194 | `aria-label`이 있는 종 버튼이 있고 클릭 뒤 공지사항 창이 열려 있다 |
 | `FR-214 the info dialog shows logo, name, tagline, repo link and font licence` | FR-214 | 다섯 요소가 있고 레포 링크의 `href`가 사이트 설정의 레포 주소다 |
 | `FR-219 the properties dialog shows name, kind, address and the post count of a folder` | FR-219 | `dev` 폴더 아이콘의 대화상자에 이름, "폴더", 주소, 준 글 수가 있다 |
@@ -123,7 +125,7 @@
 | `FR-185 links and buttons use the pixel hand cursor` | FR-185 | `a`와 `button` 요소의 cursor 값이 픽셀 손가락 커서 파일이다 |
 | `NFR-15 the backdrop is hidden from the accessibility tree` | NFR-15 | 접근성 트리에 장식 요소가 0개다 |
 | `NFR-31 light effects and animations stop under reduced motion` | NFR-31 | `reducedMotion: 'reduce'`에서 2초 간격 Canvas 픽셀이 같고 실행 중인 `document.getAnimations()`가 0개다 |
-| `NFR-18 the backdrop picture is scaled as pixels in each engine` | NFR-18 | 세 엔진에서 바탕 그림의 `image-rendering` 계산값이 pixelated 계열이다 |
+| `FR-178 the backdrop picture is scaled as pixels in each engine` | FR-178 | 세 엔진에서 바탕 그림의 `image-rendering` 계산값이 pixelated 계열이다 (SDD 7, 4.11.1) |
 
 #### 창과 주소
 
@@ -190,7 +192,7 @@
 | `FR-105 the English shell has no Korean UI text` | FR-105 | `/en/` 화면의 창 제목, 메뉴, 아이콘 이름, 버튼 글자에 한글이 없다 |
 | `FR-188 English counts use post and posts` | FR-188 | 글 1편, 11편인 카테고리 폴더가 `/en/`에서 `1 post`, `11 posts`로 보인다 |
 | `FR-108 choosing Dark switches the document and the backdrop` | FR-108 | 문서에 다크 표시가 붙고 배경이 밤 장면이다 |
-| `FR-109 the chosen mode is applied from the first paint of the next visit` | FR-109 | Dark를 고르고 다시 열면 hydration 전부터 문서에 다크 표시가 있다 |
+| `FR-109 the chosen mode is applied from the first paint of the next visit` | FR-109 | Dark를 고른 뒤 `/_next/static/**` 요청을 전부 막고 다시 열면(JavaScript 묶음이 오지 않아 hydration이 일어나지 않는다) `<html data-theme>`이 다크다. HTML 안의 초기화 script만으로 붙었다는 뜻이다 |
 | `FR-110 System follows prefers-color-scheme` | FR-110 | System에서 기기 설정을 dark로 흉내 내면 다크 화면이다 |
 | `FR-112 a window shows the loading pane while its content is pending` | FR-112 | 응답을 늦춘 상태에서 창 안에 로딩 표시와 "서버에서 받아 오고 있어요"가 보인다 |
 | `FR-113 the cursor is the hourglass while content is pending` | FR-113 | 받는 동안 문서의 cursor 값이 모래시계 커서다 |
@@ -198,7 +200,7 @@
 | `FR-115 the dialog's OK goes home` | FR-115 | 주소가 `/<locale>/`이다 |
 | `FR-116 the dialog's posts button opens the posts window` | FR-116 | 글 목록 창이 열려 있다 |
 | `FR-169 the favicon has a transparent corner` | FR-169 | favicon을 Canvas에 그려 읽은 모서리 픽셀의 alpha가 0이다 |
-| `FR-175 one analytics report is sent per screen and per window address change` | FR-175 | 글 주소를 열면 대역 beacon의 보고 요청이 1건이고, 홈에서 글 창을 열면 1건이 더 나간다. 실제 beacon의 건수는 8절이 본다 |
+| `FR-175 one analytics report is sent per screen and per window address change` | FR-175 | 빌드된 HTML에 가짜 token이 든 beacon script 요소가 하나 있다. 대역 beacon이 센 값으로, 글 주소를 열면 문서 열림 1번, 홈에서 글 창을 열면 `history.pushState` 호출이 1번 더다. 이 테스트가 보는 것은 사이트가 `pushState`를 몇 번 부르는지까지다. 실제 beacon이 보고 요청을 몇 건 보내는지는 8절 13이 본다 |
 | `NFR-30 nothing but the documented keys is stored in the browser` | NFR-30 | 화면을 돈 뒤 `document.cookie`가 비어 있고 localStorage와 sessionStorage의 키가 SDD 6.5의 키뿐이다. 실제 beacon이 키를 남기지 않는지는 8절이 본다 |
 
 #### 공지, 부팅 화면, 우클릭 메뉴
@@ -218,7 +220,7 @@
 | `FR-209 the boot screen closes itself after 1.5 seconds` | FR-209 | clock으로 1.4초에는 보이고 1.6초에는 보이지 않는다 |
 | `FR-210 the boot screen is skipped under reduced motion` | FR-210 | `reducedMotion: 'reduce'`와 빈 저장소로 홈을 열면 부팅 화면이 없다 |
 | `FR-211 the boot screen never shows without JavaScript` | FR-211 | JavaScript를 끈 브라우저로 글 주소를 열면 부팅 화면 요소가 보이지 않고 본문이 보인다 |
-| `FR-145 right-clicking the empty desktop opens the eight-item menu` | FR-145 | 항목 8개가 목록 순서로 보이고 브라우저 기본 메뉴는 뜨지 않는다 |
+| `FR-145 right-clicking the empty desktop opens the eight-item menu` | FR-145 | 항목 8개가 목록 순서로 보이고, 그 `contextmenu` 이벤트의 `defaultPrevented`가 `true`다 |
 | `FR-212 the refresh item reloads the document` | FR-212 | 고른 뒤 문서의 navigation이 한 번 일어난다 |
 | `FR-242 the show-desktop item minimizes every window` | FR-242 | 보이는 창이 0개이고 메뉴가 없다 |
 | `FR-243 the screen mode submenu switches the mode` | FR-243 | Dark를 고르면 문서에 다크 표시가 붙고 메뉴가 없다 |
@@ -231,7 +233,7 @@
 | `FR-146 right-clicking an icon selects it and opens the three-item menu` | FR-146 | 그 아이콘만 선택 상태이고 열기, 링크 복사, 속성이 보인다 |
 | `FR-217 the icon menu's open item opens the window` | FR-217 | 해당 창이 맨 앞에 있다 |
 | `FR-218 the icon menu's copy link puts the absolute address on the clipboard` | FR-218 | 용어사전 아이콘에서 고르면 기록된 값이 `https://kibotos.dev/<locale>/glossary/`다 |
-| `FR-220 right-click inside a window, the top bar or the taskbar is left to the browser` | FR-220 | 글 창 본문에서 `contextmenu` 이벤트가 막히지 않고 사이트 메뉴가 없다 |
+| `FR-220 right-click inside a window, the top bar or the taskbar is left to the browser` | FR-220 | 글 창 본문, 상단바, 작업 표시줄에서 `contextmenu` 이벤트의 `defaultPrevented`가 `false`이고 사이트 메뉴가 없다 |
 
 #### NEW! 표시, 달토끼, 광고 단위
 
