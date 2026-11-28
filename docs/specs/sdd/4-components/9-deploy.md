@@ -62,7 +62,7 @@ cloudflared ──> nginx (loopback) ──> kibotos-blog@blue  (loopback, 포�
 | Single Redirect 2 | path가 `/`이면(1에 안 걸린 나머지) `/en/`으로 307 | FR-129, FR-172 |
 | Web Analytics | 사이트 등록. 자동 주입은 끔 | FR-175 |
 | Browser Cache TTL | Respect Existing Headers. 기본값이면 edge가 `max-age`가 없는 응답에 `max-age=14400`을 붙인다(3.2에서 잰 값). 그러면 브라우저가 옛 HTML과 데이터 파일을 4시간 쓴다 (2026-11-29 추가) | NFR-5, 8절 |
-| Worker route (2026-11-29 추가. 3.3 스파이크 전) | `kibotos.dev/*` → 점검 화면 Worker. 실패 처리는 Fail open (4.12) | FR-232 ~ FR-237 |
+| Worker route (2026-11-29 추가. 3.3 스파이크 전) | `kibotos.dev/*` → 점검 화면 Worker. 하루 한도를 넘었을 때의 처리는 Fail open (4.12) | FR-232 ~ FR-237, FR-248 |
 
 서버가 붙이는 `Cache-Control`은 다음과 같다. edge가 이 값을 따른다.
 
@@ -124,7 +124,7 @@ sequenceDiagram
 2026-11-29 추가. 스파이크로 확인하기 전이다 (3.4). 노트북 서버의 하드웨어 자원(CPU, 메모리, 디스크)이 모자랄 때 Google Cloud VM을 노드로 더 붙이는 구조다 (SPMP 8.1). VM을 만들고 접속을 여는 일은 서버 구축 작업이 맡는다.
 
 - 평소 노드는 노트북 서버 하나다. 이것을 기본 노드라 부른다. 빌드와 배포 명령은 언제나 기본 노드에서 돈다.
-- 추가 노드는 기본 노드와 같은 배치를 갖는다: `releases/`, `current`, 환경 변수 파일, systemd unit, nginx, `cloudflared`. 콘텐츠 폴더와 레포 clone은 없다.
+- 추가 노드는 기본 노드와 같은 배치를 갖는다: `releases/`, `current`, 환경 변수 파일, systemd unit, nginx, `cloudflared`. 레포 clone은 없다. 콘텐츠 폴더는 `images/`만 있고, 기본 노드의 `<CONTENT_DIR>/images`와 같은 경로에 둔다. release의 `public/static/images` symlink가 그 절대 경로를 가리키기 때문이다.
 - 추가 노드의 `cloudflared`는 기본 노드와 같은 Tunnel에 붙는다. Cloudflare는 한 Tunnel에 붙은 `cloudflared` 여럿 중 한 곳으로 요청을 보낸다. public hostname 설정은 그대로다.
 - 노드 목록은 기본 노드의 `<배포 루트>/nodes` 파일이다. 한 줄에 추가 노드의 SSH 접속 이름 하나다. 레포에 없다 (NFR-11).
 - 기본 노드는 추가 노드에 SSH로 닿는다. 그 경로와 키는 서버 구축 작업이 만든다.
@@ -136,16 +136,21 @@ sequenceDiagram
 | 4 뒤 | 4a. 추가 노드마다 새 release 디렉터리(`node_modules` 제외)와 콘텐츠 폴더의 `images/`를 `rsync`로 보내고, 그 노드에서 `npm ci --omit=dev`를 돌린다. 실패하면 모든 노드에서 그 release 폴더를 지우고 끝낸다 |
 | 5, 6 | 모든 노드에서 쉬는 색을 새 release로 띄우고 상태 확인을 한다. 한 노드라도 실패하면 모든 노드의 새 프로세스를 내리고 끝낸다. 어느 노드도 전환하지 않는다 |
 | 7 ~ 9 | 추가 노드부터 하나씩 전환하고 기본 노드를 마지막에 전환한다. 도중에 실패하면 이미 전환한 노드를 되돌린다 |
-| 10 ~ 12 | 한 번만 한다 |
+| 10, 11 | 한 번만 한다 |
+| 12 | 모든 노드에서 release를 최근 3개만 남긴다 |
 | 끝 | 모든 노드의 `current`가 같은 release인지 본다. 다르면 0이 아닌 코드로 끝난다 (NFR-37) |
+
+`deploy rollback`도 같은 표를 따른다. 직전 release로 모든 노드에서 5 ~ 9단계를 돌고, 한 노드라도 그 release 폴더가 없으면 시작하지 않는다.
+
+`deploy node add`, `deploy node remove`는 배포와 같은 lock 파일(4.9.2의 1단계)을 잡는다. 배포와 노드 명령이 동시에 돌지 않는다.
 
 7 ~ 9단계 사이 몇 초 동안은 노드마다 다른 release가 나간다. 새 release에 옛 chunk를 복사해 두었으므로(4단계) 그 사이 옛 HTML이 부르는 chunk가 404가 되지 않는다.
 
 | 명령 | 순서 |
 | --- | --- |
-| `deploy node add <이름>` (FR-239) | 1. SSH로 닿는지, 배치와 Node.js 버전이 맞는지 본다. 2. `current` release와 `images/`를 보내고 `npm ci --omit=dev`. 3. 프로세스를 띄우고 그 노드에 직접 상태 확인. 4. 그 노드의 `cloudflared`를 띄운다. 이때부터 요청을 받는다. 5. 노드 목록에 이름을 더한다. 3까지 실패하면 요청을 받기 전이라 방문자가 보는 것은 바뀌지 않는다 |
-| `deploy node remove <이름>` (FR-240) | 1. 노드 목록에서 이름을 뺀다. 2. 그 노드의 `cloudflared`를 멈춘다. `cloudflared`는 멈출 때 진행 중이던 요청을 끝까지 처리한다. 3. 30초 뒤 Next.js 프로세스와 nginx를 내린다 |
-| `deploy status` (FR-241) | 기본 노드와 목록의 노드마다 이름, `current`가 가리키는 release 이름, 프로세스 상태(`active`, `failed`, `unreachable`)를 한 줄씩 찍는다 |
+| `deploy node add <이름>` (FR-239) | 1. lock을 잡고, SSH로 닿는지, 배치와 Node.js 버전이 맞는지 본다. 2. `current` release와 `images/`를 보내고 `npm ci --omit=dev`. 3. 프로세스를 띄우고 그 노드에 직접 상태 확인. 4. 노드 목록에 이름을 더한다. 5. 그 노드의 `cloudflared`를 띄운다. 이때부터 요청을 받는다. 5가 실패하면 목록에서 이름을 다시 뺀다. 목록에 먼저 넣는 이유는, 요청을 받는 노드가 목록에 없는 순간이 생기면 다음 배포가 그 노드를 빼고 돌아 옛 release가 나가기 때문이다 (NFR-37). 4까지는 요청을 받기 전이라 실패해도 방문자가 보는 것은 바뀌지 않는다 |
+| `deploy node remove <이름>` (FR-240) | 1. lock을 잡는다. 2. 그 노드의 `cloudflared`를 멈춘다. `cloudflared`는 멈출 때 진행 중이던 요청을 끝까지 처리한다. 3. `cloudflared` 프로세스가 끝난 것을 확인한 뒤 Next.js 프로세스와 nginx를 내린다. 시간으로 기다리지 않는다. `cloudflared`의 종료 유예 시간과 같은 값을 기다리면 순서가 뒤집힐 수 있다. 4. 노드 목록에서 이름을 뺀다 |
+| `deploy status` (FR-241) | 기본 노드와 목록의 노드마다 이름, `current`가 가리키는 release 이름, 프로세스 상태(`active`, `failed`, `unreachable`)를 한 줄씩 찍는다. FR-239와 NFR-37의 "release 이름이 같다"는 이 출력으로 본다 |
 
 한계와 아직 모르는 것.
 

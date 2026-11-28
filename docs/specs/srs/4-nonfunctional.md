@@ -13,11 +13,11 @@
 | NFR-7 | 신뢰성 | 콘텐츠 반영 중에도 요청이 실패하지 않는다. | 반영 명령을 돌리는 동안 1초 간격 `curl`에서 5xx 0건 |
 | NFR-8 | 보안 | 사이트는 HTTPS로만 열린다. HTTP 요청은 HTTPS로 리다이렉트된다. | `curl -I http://kibotos.dev/`의 응답이 301 또는 308이고 `Location`이 https다 |
 | NFR-9 | 보안 | 가정 공유기에 들어오는 포트를 열지 않는다. | 집 공인 IP의 80, 443 포트 스캔 결과 닫힘 |
-| NFR-10 | 보안 | 응답은 Content-Security-Policy 헤더를 갖고, 허용하는 외부 출처는 giscus, Compiler Explorer(godbolt.org), Google Fonts(로고 글꼴 DotGothic16), SDD에서 고른 방문 분석 도구, AdSense뿐이다. AdSense 출처는 광고 설정 값이 있는 빌드에만 들어간다. (2026-11-29 변경. 이전에는 AdSense 앞에 "(2차)"를 붙였다) | 응답 헤더의 CSP 출처 목록 |
+| NFR-10 | 보안 | 응답은 Content-Security-Policy 헤더를 갖고, 허용하는 외부 출처는 giscus, Compiler Explorer(godbolt.org), SDD에서 고른 방문 분석 도구, AdSense뿐이다. AdSense 출처는 광고 설정 값이 있는 빌드에만 들어간다. (2026-11-29 변경. 이전에는 AdSense 앞에 "(2차)"를 붙였고, 허용 출처에 Google Fonts(로고 글꼴 DotGothic16)가 있었다. 글꼴은 자체 호스팅으로 정해져 뺐다. 7.2) | 응답 헤더의 CSP 출처 목록 |
 | NFR-11 | 보안 | 레포에는 시크릿, 토큰, 내부 호스트 이름, 내부 주소가 없다. | CI의 secret scan 0건, 사설 IP 대역과 tailnet 주소 패턴 grep 0건 |
 | NFR-12 | 보안 | 플레이그라운드의 SQL, HTML, JavaScript, Python 코드는 방문자 브라우저 안에서만 돈다. C와 C++ 코드는 Compiler Explorer로만 나간다. | 네 언어 실행 중 밖으로 나가는 요청 0건, C와 C++ 실행 중 요청의 host가 godbolt.org뿐 |
 | NFR-13 | 개인정보 | 서버는 쿠키를 굽지 않는다. | 응답에 `Set-Cookie` 헤더 0건 |
-| NFR-14 | 접근성 | 누를 수 있는 것은 `button`이나 `a` 요소이고 글자가 없는 것은 `aria-label`을 갖는다. | axe 검사의 name·role 위반 0건 |
+| NFR-14 | 접근성 | 누를 수 있는 것은 `button`이나 `a` 요소이고 글자가 없는 것은 `aria-label`을 갖는다. 달토끼를 부르는 달(FR-189)은 숨겨 둔 장난이라 예외다 (2026-11-29 변경. 예외를 더했다. 7.1) | axe 검사의 name·role 위반 0건 |
 | NFR-15 | 접근성 | 장식(바탕 장면 그림과 그 위 Canvas)은 `aria-hidden`이다. (2026-11-29 변경. 이전에는 장식을 구름, 별, 달, 도심으로 적었다) | 접근성 트리에 장식 요소 0개 |
 | NFR-16 | 접근성 | 본문 글자와 배경의 명암비는 Light, Dark 모두 4.5:1 이상이다. | axe 검사의 color-contrast 위반 0건 (글 창 본문) |
 | NFR-17 | 반응형 | 폭 1920과 390에서 문서에 가로 스크롤이 생기지 않는다. | 두 폭에서 `scrollWidth <= clientWidth` |
@@ -29,7 +29,7 @@
 | NFR-23 | 유지보수 | 테스트 이름은 확인하는 요구사항 ID로 시작한다. | ID 없는 테스트 0개 (스크립트 대조) |
 | NFR-24 | 유지보수 | `main`에 합치려면 CI의 lint, type check, 테스트가 통과해야 한다. | 브랜치 보호의 필수 check |
 | NFR-25 | 유지보수 | 테스트와 CI 빌드는 레포의 fixture 콘텐츠만으로 돈다. | 콘텐츠 폴더가 없는 환경에서 CI 통과 |
-| NFR-26 | 비용 | Google Cloud 노드를 붙이지 않은 달에 나가는 외부 서비스 비용은 0원이다. (2026-11-29 변경. 이전에는 달마다 0원이라고 적었다. 노드를 붙인 달의 한도는 SPMP 8.2 미결) | CDN(Workers 포함), GitHub, giscus 요금제가 무료 플랜이고, 노드를 붙이지 않은 달의 Google Cloud 청구액이 0원 |
+| NFR-26 | 비용 | Google Cloud 노드가 없는 달에 나가는 외부 서비스 비용은 0원이다. 노드를 뺄 때 VM, 디스크, 고정 외부 주소를 지운 것까지를 "없다"고 친다. (2026-11-29 변경. 이전에는 달마다 0원이라고 적었다. 노드를 붙인 달의 한도는 SPMP 8.2 미결) | CDN(Workers 포함), GitHub, giscus 요금제가 무료 플랜이고, 노드를 붙이지 않은 달의 Google Cloud 청구액이 0원 |
 | NFR-27 | 운영 | 콘텐츠 폴더는 하루 한 번 이상 Google Drive로 동기화된다. | 동기화 작업의 마지막 성공 시각이 24시간 이내 |
 | NFR-28 | 품질 | archive.kibotos.dev의 모든 화면은 noindex다. (2026-11-29 추가) | archive 주소 표본 10개의 응답에 `X-Robots-Tag: noindex` 헤더나 meta robots noindex가 있다 |
 | NFR-29 | 보안 | 응답은 `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options` 헤더를 갖는다. (2026-11-29 추가) | 글 주소 응답 헤더에 네 헤더가 있다 |

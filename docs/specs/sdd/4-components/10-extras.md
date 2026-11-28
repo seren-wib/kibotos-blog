@@ -1,19 +1,19 @@
-### 4.10 부가 화면 (FR-142 ~ FR-149, FR-189 ~ FR-231)
+### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247)
 
 (2026-11-29 변경. 이전에는 제목이 "부가 화면 (2차)"였고, 1차 설계가 막지 않게 잡아 둔 자리만 표 하나로 적었다. 차수를 없애고 기능마다 소절을 채웠다. 달토끼는 바탕 장면 부품(4.11.6)에, 점검 화면은 4.12에 있다.)
 
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 공지사항 창과 안 읽은 공지 표시, 부팅 화면, 우클릭 메뉴와 정보·속성 대화상자, NEW! 표시, 글마다 공유 카드 이미지, 광고 단위 |
-| 제공 인터페이스 | client 창 `notices`(주소 `/<locale>/notices/`), 대화상자 `info`, 정적 데이터 파일 `/data/<locale>/notices.json`, 이미지 `/og/<locale>/<slug>-<hash>.png`, 컴포넌트 `BootScreen`, `ContextMenu`, `NewBadge`, `AdSlot`. FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231. 사용사례: UC-11, UC-13 |
+| 제공 인터페이스 | client 창 `notices`(주소 `/<locale>/notices/`), 대화상자 `info`, 정적 데이터 파일 `/data/<locale>/notices.json`, 이미지 `/og/<locale>/<slug>-<hash>.png`, 컴포넌트 `BootScreen`, `ContextMenu`, `NewBadge`, `AdSlot`. FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247. 사용사례: UC-11, UC-13 |
 | 의존 | 창 관리자, 셸, 글 찾기와 읽기, 콘텐츠 파이프라인, 주소와 검색 색인 |
-| 구현 모듈 | `src/features/notices/`, `src/shell/BootScreen.tsx`, `boot.ts`, `ContextMenu.tsx`, `MenuList.tsx`, `NoticeBell.tsx`, `src/features/info/`, `src/features/posts/NewBadge.tsx`, `src/features/post/AdSlot.tsx`, `src/content/notices.ts`, `rehype-ad-slot.ts`, `scripts/generate-og.ts`, `src/seo/og.ts` |
+| 구현 모듈 | `src/features/notices/`(`NoticesWindow.tsx`, `noticesStore.ts`, `unread.ts`, `time.ts`), `src/shell/BootScreen.tsx`, `boot.ts`, `ContextMenu.tsx`, `MenuList.tsx`, `menu.ts`, `NoticeBell.tsx`, `NoticeBubble.tsx`, `src/features/info/`, `src/features/posts/NewBadge.tsx`, `new.ts`, `src/features/post/AdSlot.tsx`, `ads.ts`, `src/content/notices.ts`, `rehype-ad-slot.ts`, `scripts/generate-og.ts`, `src/seo/og.ts` |
 
 #### 4.10.1 구성
 
 | 기능 | 어디서 도는가 | 데이터 |
 | --- | --- | --- |
-| 공지사항 | 빌드(읽기, 검사, 데이터 파일), 브라우저(창, 종, 말풍선) | 콘텐츠 폴더 `notices/`, `ShellData.notices`, `/data/<locale>/notices.json`, localStorage `notices-read` |
+| 공지사항 | 빌드(읽기, 검사, 데이터 파일), 브라우저(창, 종, 말풍선) | 콘텐츠 폴더 `notices/`, `ShellData.notices`, `/data/<locale>/notices.json`, localStorage `notices-read:<locale>` |
 | 부팅 화면 | 브라우저. 서버 HTML에 숨긴 채로 들어 있고 inline script가 보이게 한다 | sessionStorage `boot-seen` |
 | 우클릭 메뉴 | 브라우저 | 없음. 아이콘 정렬은 메모리 |
 | NEW! 표시 | 브라우저 | `PostMeta.date`, 방문자 기기의 오늘 날짜 |
@@ -24,7 +24,7 @@
 
 - 경로: 빌드의 `check:content`와 `generate` 단계.
 - 입력: `<CONTENT_DIR>/notices/<locale>/<file>.mdx`. 형식은 6.6에 있다.
-- 처리: `getNotices(locale)`이 파일을 읽어 frontmatter를 `zod` 스키마로 검사하고 발행일 내림차순(같은 날은 id 내림차순)으로 세운다. id는 파일 이름에서 `.mdx`를 뗀 것이다. 본문은 글과 달리 컴포넌트를 쓰지 않는 markdown으로 읽어(`format: 'md'`, `remark-gfm`만) 빌드 때 HTML 문자열로 그린다. 용어 링크 플러그인은 걸지 않는다.
+- 처리: `getNotices(locale)`이 파일을 읽어 frontmatter를 `zod` 스키마로 검사하고 발행일 내림차순(같은 날은 id 내림차순)으로 세운다. id는 파일 이름에서 `.mdx`를 뗀 것이다. 본문은 글과 달리 컴포넌트를 쓰지 않는 markdown으로 읽어(`format: 'md'`, `remark-gfm`만) 빌드 때 HTML 문자열로 그린다. markdown으로 읽으면 본문의 JavaScript 표현식이 실행되지 않고, 글용 컴포넌트 표와 용어사전을 공지가 끌고 오지 않는다. 용어 링크 플러그인은 걸지 않는다.
 - 응답: `generate` 단계가 `/data/<locale>/notices.json`을 쓴다 (6.4). 셸에는 `ShellData.notices`로 최신 20개의 `{ id, title, date }`만 실린다. 종의 점과 말풍선은 이것만으로 그려지고, 본문이 든 파일은 공지사항 창을 열 때 받는다.
 - 오류: `title`, `date`, `type`이 없거나 `type`이 `maintenance`, `update`가 아니면 `check:content`가 파일 이름과 함께 실패한다 (FR-205). `start`와 `end`는 시간대가 붙은 ISO 8601 시각이어야 하고, 둘 중 하나만 있거나 `end`가 `start`보다 앞서면 같은 검사가 실패한다.
 - 공지는 `getPosts`가 읽는 `blog/` 아래에 없으므로 `posts.json`, `search.json`, 피드, 사이트맵을 만드는 코드가 공지를 볼 길이 없다 (FR-206). 공지의 HTML은 운영자가 쓴 것이라 그대로 그린다 (9.4).
@@ -41,12 +41,12 @@
 #### 4.10.4 안 읽은 공지 (FR-143, FR-191 ~ FR-194, FR-197 ~ FR-201)
 
 - 경로: 셸이 뜬 뒤 `NoticeBell`(트레이)과 `NoticeBubble`(트레이 위).
-- 입력: `ShellData.notices`, localStorage `notices-read`, 방문자 기기의 오늘 날짜.
-- 처리: `unreadNotices(refs, readIds, today)`가 발행일이 오늘부터 30일 안이고 `readIds`에 없는 것을 발행일 내림차순으로 돌려준다 (FR-201). 결과가 한 개 이상이면 종에 점을 그리고, 말풍선에 첫 항목의 제목을 그린다 (FR-143, FR-197). 공지사항 창이 열리면 `markAllRead(refs)`가 `refs`의 id 전부를 `notices-read`에 쓴다 (FR-200). 지금 목록에 없는 id는 이때 버려서 값이 커지지 않게 한다.
+- 입력: `ShellData.notices`, localStorage `notices-read:<locale>`, 방문자 기기의 오늘 날짜.
+- 처리: `unreadNotices(refs, readIds, today)`가 발행일이 오늘부터 30일 안이고 `readIds`에 없는 것을 발행일 내림차순으로 돌려준다 (FR-201). 결과가 한 개 이상이면 종에 점을 그리고, 말풍선에 첫 항목의 제목을 그린다 (FR-143, FR-197). 공지사항 창이 열리면 `markAllRead(storage, locale, refs)`가 `ShellData.notices`의 id 전부를 `notices-read:<locale>`에 쓴다 (FR-200). `notices.json`을 받기 전에, 창을 여는 그 순간에 쓴다. 받기에 실패해도 읽은 것으로 남는다. 지금 목록에 없는 id는 이때 버려서 값이 커지지 않게 한다. key를 언어마다 따로 두는 이유는, 하나로 두면 한 언어에만 있는 공지의 id가 다른 언어에서 창을 열 때 버려져 언어를 오갈 때마다 다시 안 읽은 공지가 되기 때문이다.
 - 응답: 종 버튼(`aria-label` "공지사항", 안 읽은 것이 있으면 "공지사항, 새 공지 있음"), 점, 말풍선.
 - 오류: localStorage를 못 쓰는 브라우저에서는 읽은 것이 저장되지 않아 방문마다 점이 다시 뜬다. 던지지 않는다.
 - 서버 HTML에는 점과 말풍선이 없다. 읽은 표시와 오늘 날짜가 브라우저에만 있기 때문이다. 뜬 뒤 한 번 계산한다.
-- 여는 자리는 넷이고 전부 창 관리자의 `open('notices')`를 부른다: 작업 표시줄 "공지사항" 버튼(FR-191), 시작 메뉴 항목(FR-193), 종 버튼(FR-194), 말풍선(FR-198). 작업 표시줄 버튼은 주 메뉴 버튼 6개 뒤에 놓고 같은 CSS 규칙으로 폭 640px 이하에서 숨긴다 (FR-192). FR-8이 세는 주 메뉴 버튼은 그대로 6개다.
+- 여는 자리는 넷이고 전부 창 관리자의 `open('notices')`를 부른다: 작업 표시줄 "공지사항" 버튼(FR-191), 시작 메뉴 항목(FR-193), 종 버튼(FR-194), 말풍선(FR-198). 바탕화면 메뉴의 항목(FR-245)도 같다. 작업 표시줄 버튼은 주 메뉴 버튼 6개 뒤에 놓고 같은 CSS 규칙으로 폭 640px 이하에서 숨긴다 (FR-192). FR-8이 세는 주 메뉴 버튼은 그대로 6개다.
 
 말풍선의 상태.
 
@@ -79,26 +79,26 @@
 | 보임 | 1500 ms 지남 | 숨김 |
 | 보임 | 아무 곳이나 누름 | 숨김 |
 
-#### 4.10.6 우클릭 메뉴 (FR-145, FR-146, FR-212 ~ FR-220)
+#### 4.10.6 우클릭 메뉴 (FR-145, FR-146, FR-212 ~ FR-220, FR-242 ~ FR-246)
 
 - 경로: 바탕화면 영역의 `contextmenu` 이벤트.
 - 입력: 이벤트의 좌표와 대상.
-- 처리: `Desktop`이 이벤트를 받는다. 대상이 아이콘이면 그 아이콘을 선택하고 아이콘 메뉴를, 빈 곳이면 바탕화면 메뉴를 연다. 두 경우에만 `preventDefault`를 부른다. 창, 상단바, 작업 표시줄은 `Desktop`의 자식이 아니라서 브라우저 기본 메뉴가 뜬다 (FR-220). 메뉴 상태는 `Desktop`의 지역 상태 하나(`{ kind, iconId, x, y } | null`)다. 메뉴는 한 번에 하나만 열린다.
+- 처리: `Desktop`이 이벤트를 받는다. 대상이 아이콘이면 그 아이콘을 선택하고 아이콘 메뉴를, 빈 곳이면 바탕화면 메뉴를 연다. 두 경우에만 `preventDefault`를 부른다. 창, 상단바, 작업 표시줄은 `Desktop`의 자식이 아니라서 브라우저 기본 메뉴가 뜬다 (FR-220, 4.2.1의 `Desktop` 범위). 빈 곳 우클릭은 아이콘 선택을 바꾸지 않는다. 메뉴 상태는 `Desktop`의 지역 상태 하나(`{ kind, iconId, x, y } | null`)다. 메뉴는 한 번에 하나만 열린다.
 - 응답: `ContextMenu`가 `MenuList`로 항목을 그린다. `MenuList`는 `DropdownMenu`에서 목록 그리기만 떼어 낸 컴포넌트이고, Languages와 화면 모드 메뉴도 이것을 쓴다. 자리는 `menuPosition(point, size, viewport)`이 정한다. 오른쪽이나 아래로 넘치면 넘친 만큼 왼쪽과 위로 당긴다 (FR-216). 하위 메뉴(▸)는 오른쪽에 열고, 자리가 없으면 왼쪽에 연다.
 - 오류: 해당 없음.
 - 닫히는 때: 항목을 골랐을 때, 메뉴 바깥의 `pointerdown`, 다른 곳의 `contextmenu`(그 자리에 새로 열린다), 창 크기 변경 (FR-215).
 
-바탕화면 메뉴의 항목은 전부 이미 있는 동작으로 이어진다 (FR-212).
+바탕화면 메뉴의 항목은 전부 이미 있는 동작으로 이어진다 (FR-212, FR-242 ~ FR-246).
 
 | 항목 | 부르는 것 |
 | --- | --- |
-| 새로 고침 | `location.reload()` |
+| 새로 고침 (FR-212) | `location.reload()` |
 | 아이콘 정렬 ▸ 이름순, 기본 순서 | `Desktop`의 `iconOrder` 상태. 그리는 순서는 `sortIcons(icons, order, locale)` (FR-213). 저장하지 않는다 |
-| 바탕화면 보기 | 창 관리자의 `minimizeAll` (FR-13과 같다) |
-| 화면 모드 ▸ | `useTheme().setTheme` (FR-108과 같다) |
-| Languages ▸ | `otherLocalePath`로 이동 (FR-103과 같다) |
-| 공지사항 | `open('notices')` |
-| RSS 구독 | `open('rss')` |
+| 바탕화면 보기 (FR-242) | 창 관리자의 `minimizeAll` (FR-13과 같다) |
+| 화면 모드 ▸ (FR-243) | `useTheme().setTheme` (FR-108과 같다) |
+| Languages ▸ (FR-244) | `otherLocalePath`로 이동 (FR-103과 같다) |
+| 공지사항 (FR-245) | `open('notices')` |
+| RSS 구독 (FR-246) | `open('rss')` |
 | kibotos.dev 정보 | `open('info', { subject: 'site' })` (FR-214) |
 
 아이콘 메뉴 (FR-146, FR-217 ~ FR-219).
@@ -106,7 +106,7 @@
 | 항목 | 부르는 것 |
 | --- | --- |
 | 열기 (굵게) | 더블클릭과 같은 `open` (FR-6) |
-| 링크 복사 | `navigator.clipboard.writeText(absoluteUrl(iconPath(icon)))`. `iconPath`는 그 아이콘이 여는 창의 주소이고, 주소가 없는 최신 글 창은 `/<locale>/`다 (FR-218) |
+| 링크 복사 | `navigator.clipboard.writeText(absoluteUrl(iconPath(icon, locale)))`. `absoluteUrl`은 `SITE_URL`을 앞에 붙이므로 값이 `https://kibotos.dev/...`다. `iconPath`는 그 아이콘이 여는 창의 주소이고, 주소가 없는 최신 글 창은 `/<locale>/`다 (FR-218) |
 | 속성 | `open('info', { subject: 'icon', iconId })` (FR-219) |
 
 정보와 속성 대화상자는 창 종류 `info` 하나다. 오류 대화상자와 같은 대화상자 틀을 쓰고, 주소를 바꾸지 않으며(`path: null`), 크기가 고정이다. 정보 대화상자는 로고, 사이트 이름, 한 줄 소개(`src/data/site.ts`의 설명 문구), 레포 링크, 글꼴 라이선스 표기(Galmuri11과 DotGothic16, OFL)를 보여준다. 속성 대화상자는 아이콘 이름, 종류(창이나 폴더), 주소, 폴더면 `ShellData.tree`의 글 수를 보여준다.
@@ -120,7 +120,7 @@
 - 오류: 해당 없음.
 - 서버 HTML에는 표시가 없다. 트레이 시계와 같은 이유로, 빌드한 날이 화면에 박히면 안 되기 때문이다. 뜬 뒤 한 번 계산한다.
 
-#### 4.10.8 공유 카드 이미지 (FR-148, FR-224 ~ FR-226, NFR-34, NFR-35)
+#### 4.10.8 공유 카드 이미지 (FR-148, FR-224 ~ FR-226, FR-247, NFR-34, NFR-35)
 
 - 경로: 빌드의 `generate` 단계에서 `scripts/generate-og.ts`.
 - 입력: 발행 글 전부의 언어, slug, 제목, 카테고리 표시 이름. cache 폴더 `OG_CACHE_DIR` (10절).
@@ -128,14 +128,14 @@
 
 | 순서 | 하는 일 |
 | --- | --- |
-| 1 | 글마다 `ogFileName(post)`로 파일 이름 `<slug>-<hash>.png`를 정한다. hash는 틀 버전, 언어, 카테고리 이름, 제목을 이은 문자열의 SHA-256 앞 8자다 |
+| 1 | 글마다 `ogFileName(post)`로 파일 이름 `<slug>-<hash>.png`를 정한다. hash는 틀 버전, 언어, 카테고리 이름, 제목, 글꼴 파일의 hash, `satori`와 `@resvg/resvg-js`의 버전을 이은 문자열의 SHA-256 앞 8자다. 글꼴이나 두 패키지를 올리면 hash가 바뀌어 옛 카드를 다시 쓰지 않는다 |
 | 2 | cache 폴더에 그 이름이 있으면 `public/og/<locale>/`로 복사한다 (NFR-35) |
-| 3 | 없으면 카드를 그린다. `satori`가 JSX 틀을 SVG로, `@resvg/resvg-js`가 SVG를 1200×630 PNG로 바꾼다. 만든 파일을 cache 폴더와 `public/og/<locale>/`에 쓴다 |
+| 3 | 없으면 카드를 그린다. `satori`가 JSX 틀을 SVG로, `@resvg/resvg-js`가 SVG를 1200×630 PNG로 바꾼다. 만든 파일이 300 KB를 넘으면 파일 이름과 크기를 찍고 실패한다 (NFR-34). 넘지 않으면 cache 폴더와 `public/og/<locale>/`에 쓴다 |
 | 4 | 새로 만든 장수와 복사한 장수를 한 줄로 찍는다 |
 
 - 응답: `/og/<locale>/<slug>-<hash>.png`. `pageMetadata('post', …)`가 `og:image`를 `absoluteUrl('/og/<locale>/' + ogFileName(post))`로 주고 `twitter:card`를 `summary_large_image`로 준다 (FR-148, FR-226). 글이 아닌 화면은 사이트 공용 그림 그대로다 (FR-134).
 - 오류: 그리기에 실패하면 빌드 실패다.
-- 틀은 시안의 공유 카드다: 단색 하늘, 창 하나(제목 막대에 `<slug>.mdx`, 본문에 카테고리 이름과 글 제목), 아래 작업 표시줄(로고와 `kibotos.dev`). 제목은 `wrapTitle(title, measure, maxWidth, 3)`이 폭을 재서 세 줄까지 나누고, 넘치면 셋째 줄 끝을 `…`로 바꾼다 (FR-224).
+- 틀은 시안의 공유 카드다: 단색 하늘, 창 하나(제목 막대에 `<slug>.mdx`, 본문에 카테고리 이름과 글 제목), 아래 작업 표시줄(로고와 `kibotos.dev`). 제목은 `wrapTitle(title, measure, maxWidth, 3)`이 폭을 재서 세 줄까지 나누고, 넘치면 셋째 줄 끝을 `…`로 바꾼다 (FR-247). 카테고리 이름과 제목은 그 글의 언어 값을 넣는다 (FR-224).
 - 제목이나 카테고리 이름이 바뀌면 hash가 바뀌어 주소가 바뀐다 (FR-225). 그림은 브라우저에 1년 cache되므로(4.9.3) 같은 주소로 내용을 바꿀 수 없다. 틀을 고치면 틀 버전 상수를 올려 전부 다시 만든다.
 - `satori`에 주는 글꼴은 npm `galmuri` 패키지의 TTF 파일이다. `satori`는 woff2를 읽지 못한다. Galmuri11에 없는 글자(일부 한자, 이모지)가 제목에 있으면 빈 네모로 그려진다 (12.2).
 - 같은 입력이면 같은 바이트가 나오게 빌드 시각과 난수를 쓰지 않는다 (FR-162와 같은 규칙).
@@ -147,13 +147,14 @@
 - 처리:
   - 본문 끝: `PostView`가 본문 뒤, 이전·다음 글 앞에 `AdSlot position="end"`를 그린다 (FR-149).
   - 본문 안: 직접 구현한 rehype 플러그인 `rehypeAdSlot`이 `inArticleAdIndex(children)`으로 자리를 찾아 둘째 h2 바로 앞에 `ad-slot` 요소를 넣고, mdx 컴포넌트 표가 이것을 `AdSlot position="in-article"`로 그린다. h2가 3개 미만이면 넣지 않는다 (FR-227).
-  - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 있으면 "광고" 표시와 `ins.adsbygoogle`(게시자 ID, 단위 ID, 반응형)을 그리고, 뜬 뒤 AdSense script가 문서에 없으면 `script` 요소를 한 번 붙인 다음 `adsbygoogle.push({})`를 부른다.
+  - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 있으면 "광고" 표시와 `ins.adsbygoogle`(게시자 ID, 단위 ID, 반응형)을 그린다. script는 `ads.ts`의 모듈 상태 하나(`idle`, `loading`, `loaded`, `failed`)로 다룬다. 처음 뜬 `AdSlot`이 `script` 요소를 붙여 `loading`으로 만들고, 뒤에 뜬 것은 그 상태를 같이 본다. `adsbygoogle.push({})`는 그 자리가 화면에 보일 때(`IntersectionObserver`, 폭이 0보다 클 때) 한 번만 부른다. 최소화된 창이나 가려진 창 안의 폭 0인 자리에서 부르면 AdSense가 오류를 낸다.
 - 응답: 창 틀, 제목 막대, 버튼 모양 없이 본문 단 폭의 상자 하나다. 위에 "광고"(EN "Advertisement") 표시가 있다 (FR-228, DR-14).
-- 오류: script를 못 받으면(광고 차단 포함) 자리가 빈 채로 남지 않게 `AdSlot`이 script의 `error` 이벤트에서 자신을 접는다.
+- 오류: script를 못 받으면(광고 차단 포함) 모듈 상태가 `failed`가 되고, 떠 있는 `AdSlot`과 그 뒤에 뜨는 `AdSlot`이 전부 자신을 접는다. `error` 이벤트는 한 번만 오므로 이벤트가 아니라 상태를 본다.
 - script는 `AdSlot`이 처음 뜰 때 붙으므로 글 창이 없는 화면에서는 AdSense로 나가는 요청이 없다 (FR-230). `layout.tsx`에 script를 두지 않는다.
 - 광고가 채워지지 않으면 AdSense가 `ins`에 `data-ad-status="unfilled"`를 붙인다. CSS가 그 `ins`와 그것을 담은 상자를 `display: none`으로 접는다(`.ad:has(ins[data-ad-status="unfilled"])`) (FR-231).
 - 자동 광고를 켜는 값(`enable_page_level_ads`, `data-overlays`, `data-ad-frequency-hint`)을 코드에 넣지 않는다 (FR-190). 계정 쪽 자동 광고 설정은 SIP가 확인한다.
 - 글 창이 둘이면 창마다 자기 광고 단위를 갖는다. script는 문서에 하나다.
+- 광고가 끌 수 있고 최소화되고 다른 창에 가려질 수 있는 창 안에 있다. AdSense 광고 배치 정책이 이것을 가려진 광고로 보는지는 확인하지 못했다 (12.2).
 - CSP에는 광고 설정 값이 있는 빌드에서만 AdSense 출처가 들어간다 (9.1).
 
 #### 4.10.10 시퀀스
@@ -174,9 +175,9 @@ sequenceDiagram
   V->>S: 종이나 말풍선을 누름
   S->>W: open('notices')
   W->>N: 창을 그림, 주소를 /<locale>/notices/로
+  N->>L: markAllRead (ShellData.notices의 id 전부)
   N->>E: GET /data/<locale>/notices.json
   E-->>N: 공지 목록과 본문
-  N->>L: markAllRead (목록의 id 전부)
   N-->>V: 목록
   S-->>V: 점과 말풍선이 사라짐
 ```

@@ -31,6 +31,7 @@ type Scene = {
   stars: { x: number; y: number; alpha: number }[];          // 밤만
   meteors: { x: number; y: number; length: number; alpha: number }[];   // 밤만. 지금 지나가는 별똥별
   barn: number | null;                            // 헛간 불빛 밝기 0 ~ 1. 낮은 null
+  rabbit: { frame: 0 | 1 } | null;                // 달토끼. 밤이고 켜졌을 때만 (4.11.6, 2026-11-29 추가)
 };
 ```
 
@@ -103,10 +104,10 @@ stateDiagram-v2
 
 - 경로: 바탕화면 빈 곳의 클릭.
 - 입력: 클릭 좌표, 화면 모드, `View`.
-- 처리: `Desktop`의 빈 곳 클릭 처리(FR-5)가 좌표를 `Backdrop`에 넘긴다. `Backdrop`은 `moonHit(point, view, theme)`가 참이면 메모리의 횟수를 1 올린다. `moonHit`은 viewport 좌표를 `visibleRect`로 160×90 좌표로 바꿔 달 원판(`celestialPosition`) 안인지 본다. 낮 장면이면 언제나 거짓이다 (FR-222). 횟수가 5가 되면 `rabbit`을 켠다 (FR-189).
-- 응답: `sceneAt`이 `rabbit`이 켜져 있고 밤 장면이면 `Scene.rabbit = { frame }`을 돌려주고, `draw`가 달 원판 위에 토끼 도트를 그린다. `frame`은 `t`를 400 ms로 나눈 몫의 홀짝이라 방아를 올린 그림과 내린 그림이 번갈아 나온다 (FR-223). 정지 상태(모션 줄이기)에서는 `t = 0`이라 한 장이다 (NFR-31).
+- 처리: 횟수와 `rabbit`은 `SceneProvider`(`src/scene/SceneProvider.tsx`)가 갖는다. `SceneProvider`는 `layout.tsx`에서 `Backdrop`과 `ShellProvider`를 함께 감싼다. `Backdrop`이 `ShellProvider` 밖에 있어서, 둘을 감싸는 자리가 아니면 `Desktop`이 `Backdrop`에 닿을 길이 없다. `Desktop`의 빈 곳 클릭 처리(FR-5)가 `useScene().moonClick(point)`을 부르고, `SceneProvider`는 `moonHit(point, view, theme)`가 참이면 횟수를 1 올린다. `moonHit`은 viewport 좌표를 `visibleRect`로 160×90 좌표로 바꿔 달 원판(`celestialPosition`) 안인지 본다. 낮 장면이면 언제나 거짓이다 (FR-222). 횟수가 5가 되면 `rabbit`을 켠다 (FR-189).
+- 응답: `sceneAt`은 넷째 인자로 `rabbit: boolean`을 받는다(`sceneAt(theme, t, view, rabbit)`. 4.11.1의 시그니처에 인자 하나를 더한다). 참이고 밤 장면이면 `Scene.rabbit = { frame }`을, 아니면 `null`을 돌려주고, `draw`가 달 원판 위에 토끼 도트를 그린다. `frame`은 `t`를 400 ms로 나눈 몫의 홀짝이라 방아를 올린 그림과 내린 그림이 번갈아 나온다 (FR-223). 정지 상태(모션 줄이기)에서는 `t = 0`이라 한 장이다 (NFR-31).
 - 오류: 해당 없음.
-- 횟수와 `rabbit`은 `Backdrop`의 메모리 상태다. 저장소에 쓰지 않으므로 문서를 다시 불러오면 사라진다. 화면 모드를 낮으로 바꾸면 그려지지 않을 뿐 값은 남아, 밤으로 돌아오면 다시 보인다.
+- 횟수와 `rabbit`은 `SceneProvider`의 메모리 상태다. 저장소에 쓰지 않으므로 문서를 다시 불러오면 사라진다. 화면 모드를 낮으로 바꾸면 그려지지 않을 뿐 값은 남아, 밤으로 돌아오면 다시 보인다.
 - 토끼 그림은 `draw.ts` 안의 직접 찍은 도트 배열 두 장이다 (DR-13).
 - 달은 `button`이 아니고 접근성 트리에 없다. 숨겨 둔 장난이라 NFR-14가 말하는 "누를 수 있는 것"에 넣지 않는다. 창에 가려진 달은 누를 수 없다.
 

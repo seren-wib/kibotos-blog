@@ -98,9 +98,9 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 3.1과 3.2
 | 2 | Next.js 프로세스만 내렸을 때(nginx 502)와 `cloudflared`를 내렸을 때(530) Worker가 받는 상태 코드 |
 | 3 | 2의 두 경우에 점검 응답이 오기까지 걸린 시간 |
 | 4 | Single Redirect(`/`의 언어 redirect)가 Worker보다 먼저 도는지 |
-| 5 | route의 Fail open 설정에서 Worker가 던졌을 때 원래 응답이 나가는지 |
+| 5 | Worker가 던졌을 때 `ctx.passThroughOnException()`으로 원래 응답이 나가는지. route의 Fail open은 하루 한도를 넘었을 때의 설정이라 따로 본다 |
 | 6 | 하루 요청 수. 무료 한도는 하루 10만 건이다 (문서 값, 확인 전) |
-| 7 | Cloudflare의 사용자 정의 오류 화면 기능을 무료 플랜에서 쓸 수 있는지. 된다면 Worker 없이 같은 일을 할 수 있다 |
+| 7 | Cloudflare의 사용자 정의 오류 화면 기능을 무료 플랜에서 쓸 수 있는지, 5xx뿐 아니라 Tunnel이 끊겼을 때의 1xxx 오류(1033)도 덮는지. 된다면 Worker 없이 같은 일을 할 수 있다 |
 
 - 설계에 반영한 사실: 없다. 4.12는 이 스파이크 전의 설계다.
 - 남은 선택: 1이 안 되면 Worker 안에서 Cache API를 직접 쓰거나, 7의 기능으로 바꾼다.
@@ -116,7 +116,7 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 3.1과 3.2
 | 단계 | 확인 |
 | --- | --- |
 | 1 | 두 노드가 붙은 상태에서 요청 1,000건이 노드마다 몇 건씩 갔는지 |
-| 2 | 한 노드의 `cloudflared`를 멈추는 동안 1초 간격 요청의 5xx 건수 |
+| 2 | 한 노드의 `cloudflared`를 멈추는 동안 1초 간격 요청의 5xx 건수. `cloudflared`가 진행 중이던 요청을 끝내고 나서 끝나는지 |
 | 3 | 노트북에서 만든 `.next`와 `public`을 VM에 `rsync`하고 `npm ci --omit=dev` 뒤 `next start`가 뜨는지. 두 기기의 CPU 구조와 Node.js 버전 |
 | 4 | VM을 띄워 둔 하루의 Google Cloud 청구액 |
 

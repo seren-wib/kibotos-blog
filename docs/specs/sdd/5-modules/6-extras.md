@@ -43,8 +43,8 @@
 
 ##### readIds, markAllRead
 
-- 시그니처: `readIds(storage: Storage): string[]`, `markAllRead(storage: Storage, refs: NoticeRef[]): void` (`unread.ts`)
-- 반환·예외: `notices-read`의 id 배열. 값이 없거나 JSON이 아니면 빈 배열. 쓰기에 실패해도 던지지 않는다.
+- 시그니처: `readIds(storage: Storage, locale: Locale): string[]`, `markAllRead(storage: Storage, locale: Locale, refs: NoticeRef[]): void` (`unread.ts`)
+- 반환·예외: `notices-read:<locale>`의 id 배열. 값이 없거나 JSON이 아니면 빈 배열. 쓰기에 실패해도 던지지 않는다.
 - 요구사항: FR-200
 
 ##### formatRange
@@ -89,7 +89,7 @@
 | --- | --- | --- |
 | `BootScreen` | 부팅 화면 마크업. server component. 상태가 없다 | FR-144 |
 | `MenuList` | 메뉴 항목과 하위 메뉴 그리기. `DropdownMenu`와 `ContextMenu`가 같이 쓴다 | FR-102, FR-107, FR-145, FR-146 |
-| `ContextMenu` | 좌표에 뜨는 메뉴, 바깥 클릭으로 닫기 | FR-145, FR-146, FR-212, FR-215, FR-216 |
+| `ContextMenu` | 좌표에 뜨는 메뉴, 바깥 클릭으로 닫기 | FR-145, FR-146, FR-212, FR-215, FR-216, FR-242 ~ FR-246 |
 | `InfoDialog` (`src/features/info/`) | 정보와 속성 대화상자 | FR-214, FR-219 |
 
 #### 5.6.5 `src/features/posts/`, `src/features/post/` (NEW! 표시, 광고 단위)
@@ -115,29 +115,31 @@
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `NewBadge` | NEW! 표시와 두 애니메이션 | FR-147, FR-221 |
-| `AdSlot` | "광고" 표시, `ins.adsbygoogle`, script 한 번 붙이기, 못 받으면 접기 | FR-149, FR-227 ~ FR-231 |
+| `AdSlot` | "광고" 표시, `ins.adsbygoogle`, script 상태(`ads.ts`)를 같이 보기, 보일 때 `push`, 못 받으면 접기 | FR-149, FR-227 ~ FR-231 |
 
 #### 5.6.6 `src/seo/og.ts`, `scripts/generate-og.ts`
 
 ##### ogFileName
 
-- 시그니처: `ogFileName(post: { locale: Locale; slug: string; title: string; categoryLabel: string }): string`
-- 반환·예외: `<slug>-<hash 8자>.png`. 같은 입력이면 같은 이름.
+- 시그니처: `ogFileName(post: { locale: Locale; slug: string; title: string; categoryLabel: string }, renderKey: string): string`
+- 반환·예외: `<slug>-<hash 8자>.png`. `renderKey`는 틀 버전, 글꼴 파일의 hash, `satori`와 `@resvg/resvg-js` 버전을 이은 문자열이다. 같은 입력이면 같은 이름.
 - 요구사항: FR-148, FR-225
 
 ##### wrapTitle
 
 - 시그니처: `wrapTitle(title: string, measure: (text: string) => number, maxWidth: number, maxLines: number): string[]`
 - 반환·예외: 폭을 넘지 않는 줄들. 줄 수가 `maxLines`를 넘으면 마지막 줄 끝을 `…`로 바꾼다.
-- 요구사항: FR-224
+- 요구사항: FR-247
 
 ##### generateOgImages
 
 - 시그니처: `generateOgImages(posts: Post[], cacheDir: string, outDir: string): Promise<{ created: number; copied: number }>`
-- 반환·예외: 새로 만든 장수와 cache에서 복사한 장수. 그리기에 실패하면 던진다.
-- 요구사항: FR-148, NFR-34, NFR-35
+- 반환·예외: 새로 만든 장수와 cache에서 복사한 장수. 그리기에 실패하거나 만든 파일이 300 KB를 넘으면 던진다.
+- 요구사항: FR-148, FR-224, NFR-34, NFR-35
 
 #### 5.6.7 `src/scene/` (달토끼)
+
+`SceneProvider`(컴포넌트)는 달을 누른 횟수와 `rabbit`을 메모리에 갖고 `useScene().moonClick(point)`을 내준다. `Backdrop`과 `ShellProvider`를 함께 감싼다 (FR-189).
 
 ##### moonHit
 
@@ -151,13 +153,19 @@
 
 - 시그니처: `handle(request: Request, fetchOrigin: (request: Request) => Promise<Response>): Promise<Response>` (`handle.ts`)
 - 반환·예외: 원래 응답, 또는 점검 응답. `fetchOrigin`이 던져도 점검 응답을 돌려준다.
-- 요구사항: FR-232, FR-237
+- 요구사항: FR-232, FR-237, FR-248
 
 ##### isOriginDown
 
 - 시그니처: `isOriginDown(status: number): boolean`
 - 반환·예외: 502, 504, 520 ~ 527, 530이면 참.
 - 요구사항: FR-232, FR-237
+
+##### isPageRequest
+
+- 시그니처: `isPageRequest(request: Request): boolean`
+- 반환·예외: 경로의 마지막 조각에 점이 없고, `/_next/`, `/data/`, `/og/`, `/static/` 아래가 아니며, `RSC` 헤더가 없으면 참.
+- 요구사항: FR-232, FR-236
 
 ##### maintenanceResponse
 

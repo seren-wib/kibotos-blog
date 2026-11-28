@@ -19,7 +19,7 @@
 | FR-131 | `/<locale>/projects/`는 `https://archive.kibotos.dev/<locale>/projects/`로 308 리다이렉트된다. | 응답의 `Location`이 archive 주소다. |
 | FR-132 | `/ads.txt`는 옛 블로그와 같은 내용을 준다. | 응답 본문이 옛 `ads.txt`와 같다. |
 | FR-133 | 화면마다 `<title>`과 meta description을 갖는다. 글의 description은 `summary`다. | 글 HTML의 description이 frontmatter `summary`와 같다. |
-| FR-134 | 화면은 공유용 Open Graph 메타(제목, 설명, 주소, 사이트 공용 이미지)를 갖는다. | 글 HTML에 `og:title`, `og:description`, `og:url`, `og:image`가 있다. |
+| FR-134 | 화면은 공유용 Open Graph 메타(제목, 설명, 주소, 이미지)를 갖는다. 이미지는 글이면 그 글의 공유 카드(FR-148)이고 그 밖의 화면은 사이트 공용 이미지다. (2026-11-29 변경. 이전에는 모든 화면이 사이트 공용 이미지였다) | 글 HTML에 `og:title`, `og:description`, `og:url`, `og:image`가 있다. |
 | FR-162 | 사이트맵에서 홈, 상위 카테고리, 카테고리의 `lastmod`는 그 안에서 가장 최근 글의 값이다. (2026-11-29 추가. FR-124에서 나눔) | 카테고리의 값이 그 안 최신 글의 값과 같고, 콘텐츠를 안 바꾸고 다시 빌드해도 사이트맵이 바이트 단위로 같다. |
 | FR-163 | 사이트맵의 번역 짝이 있는 항목은 `ko`, `en`, `x-default` alternate 링크를 갖는다. (2026-11-29 추가) | 사이트맵 XML의 글 항목에 `xhtml:link` 세 개가 있다. |
 | FR-164 | 언어 접두사가 없는 그 밖의 옛 주소는 `/kr`를 붙인 주소로 한 번에 308 리다이렉트된다. (2026-11-29 추가. FR-130에서 나눔) | `/about`, `/glossary`, `/blog/dev/git/` 응답이 308 한 번이고 `Location`이 `/kr/...`이다. |

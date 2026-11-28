@@ -124,9 +124,9 @@ SRS 6.2가 SDD에 넘긴 결정이다. 전부 `GET`으로 받는 JSON 파일이�
 | --- | --- | --- | --- |
 | `theme` | localStorage | `light` \| `dark` \| `system` | FR-109 |
 | `boot-seen` | sessionStorage | `1` | FR-144, FR-208 |
-| `notices-read` | localStorage | 읽은 공지 id의 JSON 배열. 지금 목록에 없는 id는 쓸 때 버린다 | FR-143, FR-200 |
+| `notices-read:<locale>` | localStorage | 그 언어에서 읽은 공지 id의 JSON 배열. 지금 목록에 없는 id는 쓸 때 버린다 | FR-143, FR-200 |
 
-(2026-11-29 변경. 이전에는 이 표에 차수 열이 있어 `theme`이 1차, 나머지 둘이 2차였다.)
+(2026-11-29 변경. 이전에는 이 표에 차수 열이 있어 `theme`이 1차, 나머지 둘이 2차였고, 공지 key가 언어 구분 없는 `notices-read` 하나였다.)
 
 저장하지 않는 것: 아이콘 정렬(FR-213), 달토끼(FR-189), 닫은 알림 말풍선(FR-199). 전부 메모리에만 있다. 광고가 쓰는 쿠키는 SRS 7.2 미결이다.
 
@@ -154,7 +154,7 @@ SRS 6.2가 SDD에 넘긴 결정이다. 전부 `GET`으로 받는 JSON 파일이�
 
 | 위치 | 내용 | 요구사항 |
 | --- | --- | --- |
-| `public/og/<locale>/<slug>-<hash>.png` | 1200×630 PNG. `hash`는 틀 버전, 언어, 카테고리 이름, 제목으로 만든 8자 | FR-148, FR-225 |
+| `public/og/<locale>/<slug>-<hash>.png` | 1200×630 PNG. `hash`는 틀 버전, 언어, 카테고리 이름, 제목, 글꼴 파일의 hash, 그리는 패키지 둘의 버전으로 만든 8자 | FR-148, FR-225 |
 | cache 폴더 (`OG_CACHE_DIR`) | 같은 이름의 파일. release가 바뀌어도 남는다. 지워도 다음 빌드가 다시 만든다 | NFR-35 |
 
 ### 6.8 노드 목록 (`<배포 루트>/nodes`)

@@ -15,7 +15,7 @@
 | 배포 명령 | 노트북 서버 | 콘텐츠 검사, 빌드, 프로세스 전환, cache 비우기를 한 번에 한다 | FR-141, NFR-6 |
 | Cloudflare Web Analytics | Cloudflare | 브라우저가 보낸 beacon을 받아 조회 수와 유입 경로를 집계한다 | FR-175, NFR-30 |
 | rclone | 노트북 서버 | 콘텐츠 폴더(`CONTENT_DIR`) 하나를 Google Drive로 보낸다. release 디렉터리, 레포 clone, `node_modules`는 보내지 않는다. 보내는 방식(삭제까지 따라가는 `sync`인지, 지운 파일을 따로 두는 방식인지), 주기, 마지막 성공을 확인하는 방법은 서버 구축 작업이 정한다 (12.2) | NFR-27 |
-| 점검 화면 Worker (2026-11-29 추가) | Cloudflare (Workers 무료 플랜) | `kibotos.dev/*` 요청을 원래 경로로 넘기고, 서버에 닿지 못한 응답만 503 점검 화면으로 바꾼다 (4.12) | FR-232 ~ FR-237, NFR-33 |
+| 점검 화면 Worker (2026-11-29 추가) | Cloudflare (Workers 무료 플랜) | `kibotos.dev/*` 요청을 원래 경로로 넘기고, 서버에 닿지 못한 응답만 503 점검 화면으로 바꾼다 (4.12) | FR-232 ~ FR-237, FR-248, NFR-33 |
 | 추가 노드 (2026-11-29 추가) | Google Cloud VM. 평소에는 없다 | 노트북 서버의 자원이 모자랄 때 같은 release의 Next.js 프로세스, nginx, `cloudflared`를 하나 더 돌린다 (4.9.6) | FR-238 ~ FR-241, NFR-36, NFR-37 |
 
 DB는 없다. 서버가 받는 쓰기 요청도 없다.
