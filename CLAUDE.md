@@ -7,6 +7,7 @@ kibotos.dev blog, rebuilt without a starter and self-hosted on a home server. St
 | Project plan (SPMP) | `docs/specs/spmp/` | not created yet |
 | Requirements (SRS) | `docs/specs/srs/` | not created yet |
 | Design (SDD) | `docs/specs/sdd/` | not created yet |
+| Test plan (STP) | `docs/specs/stp/` | not created yet |
 
 Drive folder: `projects-docs/kibotos-blog`.
 

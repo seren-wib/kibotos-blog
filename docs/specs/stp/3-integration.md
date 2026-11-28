@@ -1,0 +1,124 @@
+## 3. 통합 테스트
+
+이 프로젝트에는 DB도, 서버가 받는 쓰기 API도 없다 (SRS 6.2). 그래서 템플릿의 "API와 DB를 같이 띄우는 통합 테스트"를 "빌드 파이프라인 테스트"로 읽는다. SDD 4절과 5절이 템플릿을 같은 방식으로 바꿔 읽었다. 여러 모듈이 이어져 만드는 결과물(콘텐츠 검사 → 생성 → `next build` → `next start`의 응답)을 본다. 배포 명령의 순서와 실패 처리도 여기서 가짜 명령으로 본다.
+
+앱을 띄우는 방법은 다음과 같다.
+
+- 빌드 한 벌: `tests/build/`의 global setup이 `CONTENT_DIR=tests/fixtures/content`, 가짜 `NEXT_PUBLIC_CF_BEACON_TOKEN`, 임시 `OG_CACHE_DIR`로 `npm run build`를 한 번 돌리고 `next start`를 빈 포트에 띄운다. 테스트는 그 포트에 `fetch`를 `redirect: 'manual'`로 보낸다. 끝나면 프로세스를 내린다.
+- 광고 빌드: `npm run test:ads`가 가짜 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE`을 더해 한 번 더 빌드한다. 3.6의 "광고 빌드" 행만 이 빌드에서 돈다.
+- 깨진 콘텐츠: fixture 폴더를 임시 폴더로 복사하고 깨진 파일 하나를 더한 뒤, 그 폴더를 `CONTENT_DIR`로 주고 `npm run check:content`나 `npm run generate`를 자식 프로세스로 돌린다. 종료 코드와 출력을 본다.
+- 배포 명령: 임시 폴더에 배포 루트(`repo/`, `releases/`, `current`, `env`, `nodes`)를 만들고, `PATH` 앞에 가짜 `git`, `npm`, `systemctl`, `nginx`, `curl`, `ssh`, `rsync`를 둔다. 가짜 명령은 부른 인자를 기록하고 테스트가 정한 종료 코드를 준다. 실제 프로세스, nginx, Cloudflare는 없다.
+
+### 3.1 콘텐츠 검사
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `NFR-25 check:content fails when CONTENT_DIR is not set` | NFR-25 | 환경 변수 없이 돌리면 0이 아닌 코드로 끝난다. fixture로 대신 빌드되지 않는다 |
+| `FR-170 check:content exits non-zero and prints the file for a post without title` | FR-170 | 0이 아닌 코드로 끝나고 파일 이름이 출력된다 |
+| `FR-171 check:content prints both paths for a duplicate slug` | FR-171 | 실패하고 두 경로가 출력된다 |
+| `FR-139 check:content prints the slug of an unknown glossary link` | FR-139 | 실패하고 파일 이름과 slug가 출력된다 |
+| `FR-205 check:content prints the file for a notice with an unknown type` | FR-205 | `type: notice`에서 0이 아닌 코드로 끝나고 파일 이름이 출력된다 |
+
+### 3.2 생성 단계의 결과물
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-36, DR-5 posts.json lists published posts newest first` | FR-36 | 그 언어 발행 글이 날짜 내림차순이고 draft 글이 없다 |
+| `FR-137 glossary letter files hold the fixture terms` | FR-137 | fixture jsonl의 용어가 `/data/glossary/<letter>.json`에 있다 |
+| `FR-142 notices.json lists the locale's notices newest first` | FR-142 | fixture 공지 3개가 발행일 내림차순이다 |
+| `FR-206 notice titles appear in no posts.json, search.json, feed.xml or sitemap.xml` | FR-206 | fixture 공지의 제목이 네 파일 어디에도 없다 |
+| `FR-126 feed.xml and en/feed.xml are served as RSS 2.0` | FR-126 | 두 주소가 200이고 RSS 2.0으로 읽힌다 |
+| `FR-127 tag feeds exist for both locales` | FR-127 | fixture tag마다 `/tags/<tag>/feed.xml`과 `/en/tags/<tag>/feed.xml`이 200이다. 옛 블로그의 피드 주소 목록은 8절에서 실제 콘텐츠로 돈다 |
+| `FR-128 no feed contains an AI post` | FR-128 | `aiGenerated: true` fixture 글이 어느 피드에도 없다 |
+| `FR-166 the feed of an AI-only tag is 200 with no items` | FR-166 | 200이고 `<item>`이 0개다 |
+| `FR-123 sitemap.xml equals the set computed from the fixture` | FR-123 | URL 집합이 같고 client 창 주소가 없다 |
+| `FR-124 sitemap lastmod of a post equals its frontmatter` | FR-124 | fixture 글의 값이 frontmatter와 같다 |
+| `FR-162 sitemap.xml is byte-identical across two builds of the same content` | FR-162 | `npm run generate`를 두 번 돌린 사이트맵이 바이트 단위로 같다 |
+| `FR-163 sitemap post entries carry three xhtml:link elements` | FR-163 | 글 항목에 `xhtml:link` 세 개가 있다 |
+| `FR-148 og:image of a post is an absolute address to a 1200x630 PNG` | FR-148 | `og:image`가 `https://kibotos.dev/`로 시작하고, 그 경로가 200이며 PNG 머리의 크기가 1200×630이다 |
+| `FR-225 changing a post title changes its og:image address` | FR-225 | 제목을 바꾼 임시 폴더로 다시 생성하면 파일 이름이 이전과 다르다 |
+| `NFR-34 the largest share card is 300 KB or less` | NFR-34 | `public/og/`에서 가장 큰 파일이 300 KB 이하다. 넘으면 생성 단계가 빌드를 실패시킨다 (2절) |
+| `NFR-35 a second generate run creates no new share card` | NFR-35 | 바뀐 것 없이 두 번 돌리면 둘째 실행이 새로 만든 장수가 0이다 |
+
+### 3.3 주소와 서버 HTML
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-117 every fixture post address is 200` | FR-117 | fixture 글 주소가 전부 200이다 |
+| `FR-118 parent and category addresses are 200, also for an empty category` | FR-118 | 두 주소가 200이고 글 0편 카테고리 주소도 200이다 |
+| `FR-119, NFR-19 post HTML holds the title and the last paragraph without JavaScript` | FR-119, NFR-19 | 받은 HTML에 본문 마지막 문단의 글자가 있다 |
+| `FR-120 category HTML holds every post link of the category` | FR-120 | 받은 HTML에 그 카테고리 글 링크가 전부 있다 |
+| `FR-57, FR-58 post HTML shows title, category, level, date and lastmod` | FR-57, FR-58 | fixture 글의 값과 HTML의 값이 같고, `lastmod` 있는 글에만 수정일이 있다 |
+| `FR-174 post HTML shows the AI chip only for AI posts` | FR-174 | `aiGenerated: true` fixture 글의 HTML에만 표시가 있다 |
+| `FR-66 post images are served from /static/images` | FR-66 | 이미지 요청이 200이다 |
+| `FR-67 a post with SortVisualizer and SqlPlayground builds` | FR-67 | 두 컴포넌트를 쓴 fixture 글 주소가 200이다. 그려지는지는 4절이 본다 |
+| `FR-138 built HTML links terms to the glossary address` | FR-138 | 용어 링크가 `/<locale>/glossary/#<slug>`를 가리킨다 |
+| `FR-121 indexable pages carry one canonical` | FR-121 | 홈, 글, 상위 카테고리, 카테고리 HTML에 canonical이 하나이고 자기 주소다 |
+| `FR-122 post HTML carries three alternate links` | FR-122 | alternate 세 개가 기대 주소와 같다 |
+| `FR-133 post HTML has a title and the summary as description` | FR-133 | description이 frontmatter `summary`와 같다 |
+| `FR-134 post HTML has og:title, og:description, og:url and og:image` | FR-134 | 네 메타가 있다. 글의 `og:image`는 그 글의 공유 카드이고 홈의 것은 사이트 공용 이미지다 |
+| `FR-226 post HTML has twitter:card summary_large_image` | FR-226 | 그 메타가 있다 |
+| `FR-167 post HTML has BlogPosting JSON-LD` | FR-167 | `application/ld+json`에 제목, 발행일, 수정일, 주소가 있다 |
+| `FR-168 page HTML links the current locale's feed` | FR-168 | `<link rel="alternate" type="application/rss+xml">`의 주소가 현재 언어 피드다 |
+| `FR-125 robots.txt allows all and names the sitemap` | FR-125 | 응답에 `Sitemap:` 줄이 있다 |
+| `FR-132 ads.txt equals the old blog's file` | FR-132 | 응답 본문이 `tests/fixtures/legacy/ads.txt`와 같다 |
+| `FR-169 favicon is 200` | FR-169 | favicon 요청이 200이다. 모서리 픽셀의 alpha는 4절이 본다 |
+| `FR-101, FR-158, FR-159, FR-160 tool window addresses are 200` | FR-101, FR-158, FR-159, FR-160 | `/<locale>/about/`, `/<locale>/playground/`, 언어 6개의 `/<locale>/playground/<lang>/`, `/<locale>/glossary/`가 200이다 |
+| `FR-114 an unknown address is 404` | FR-114 | 없는 주소의 응답이 404다 |
+
+### 3.4 redirect
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-129 / redirects once by Accept-Language` | FR-129 | `ko-KR`이면 `Location`이 `/kr/`, `en-US`이거나 헤더가 없으면 `/en/`이고, 307 한 번이며 다음 응답이 200이다 |
+| `FR-130 every legacy rule sample redirects with a single 308` | FR-130 | `tests/fixtures/legacy/`의 규칙별 표본 주소 176개가 308 한 번이고 `Location`이 규칙의 목적지다. 목적지가 fixture에 있는 표본은 다음 응답이 200이다. 나머지의 200은 8절에서 실제 콘텐츠로 본다 |
+| `FR-131 projects redirects to the archive host` | FR-131 | 308이고 `Location`이 archive 주소다 |
+| `FR-164 addresses without a locale get /kr in one 308` | FR-164 | `/about`, `/glossary`, `/blog/dev/git/`가 308 한 번이고 `Location`이 `/kr/...`이다 |
+| `FR-165 page-number addresses redirect to the address without the page` | FR-165 | `/kr/page/2/`는 `/kr/`로, `/kr/blog/dev/git/page/2/`는 `/kr/blog/dev/git/`로 308 한 번이다 |
+
+### 3.5 응답 헤더와 링크
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `NFR-4 fonts and images are cached for one year` | NFR-4 | 글꼴 파일과 이미지 응답에 `Cache-Control: max-age=31536000`이 있다 |
+| `NFR-10 the CSP header lists only the allowed origins` | NFR-10 | 기본 빌드의 CSP 외부 출처가 giscus, Compiler Explorer, 방문 분석 도구뿐이다 |
+| `NFR-13 no response sets a cookie` | NFR-13 | 홈, 글, 404, redirect, 데이터 파일 응답에 `Set-Cookie`가 0건이다 |
+| `NFR-29 post responses carry the four security headers` | NFR-29 | `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options`가 있다 |
+| `NFR-20 no internal link in the built site is broken` | NFR-20 | 사이트맵의 화면에서 모은 사이트 안 링크를 전부 요청해 4xx·5xx가 0건이다 |
+
+### 3.6 광고 단위 (빌드 두 벌)
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-229 the default build has no ad slot and no AdSense script` | FR-229 | 광고 설정 값 없는 빌드의 글 HTML에 광고 단위 요소와 AdSense script가 0개다 |
+| `FR-149 the ad build puts one slot between the body end and the neighbours` | FR-149 | 광고 빌드의 글 HTML에서 본문 마지막 요소 뒤, 이전·다음 글 앞에 광고 단위 요소가 1개다 |
+| `FR-227 the ad build puts one more slot before the second h2 of a three-h2 post` | FR-227 | h2가 3개인 글에는 둘째 h2 앞에 있고, 2개인 글에는 본문 안 광고 단위가 없다 |
+| `FR-228 every slot is preceded by the ad label` | FR-228 | 광고 단위마다 바로 앞에 "광고"(EN: "Advertisement")가 있다 |
+| `FR-190 no page turns on auto ads` | FR-190 | 광고 빌드의 모든 화면 HTML에 `enable_page_level_ads`, `data-overlays`, `data-ad-frequency-hint`가 없다. 계정 설정은 8절에서 눈으로 본다 |
+| `NFR-10 the ad build adds the AdSense origin to the CSP` | NFR-10 | 광고 빌드의 CSP에만 AdSense 출처가 있다 |
+
+### 3.7 배포 명령 (가짜 명령)
+
+Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 전환, 요청 무중단, 노드는 8절이 본다.
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-141 deploy runs build, health check, switch and cache purge in order` | FR-141 | 가짜 명령이 전부 성공하면 0으로 끝나고 `current`가 새 release를 가리키며, 기록된 순서가 SDD 4.9.2의 순서다 |
+| `NFR-6 deploy keeps the current release when the build fails` | NFR-6 | 가짜 `npm run build`가 실패하면 0이 아닌 코드로 끝나고 `current`와 활성 포트 파일이 그대로이며 새 release 폴더가 없다 |
+| `NFR-6 deploy stops the new process when its health check fails` | NFR-6 | 상태 확인이 실패하면 전환하지 않고 새 프로세스를 내린다 |
+| `FR-238 deploy switches no node when one node fails its health check` | FR-238 | 노드 둘 중 하나의 상태 확인을 실패시키면 0이 아닌 코드로 끝나고 두 노드의 `current`가 이전 release다 |
+| `NFR-37 deploy exits non-zero when nodes end on different releases` | NFR-37 | 끝 확인에서 release 이름이 다르면 0이 아닌 코드로 끝난다 |
+| `FR-239 node add lists the node only after its health check passes` | FR-239 | 성공하면 노드 목록에 이름이 있고 `deploy status`가 찍는 그 노드의 release 이름이 기본 노드와 같다. 상태 확인이 실패하면 목록이 그대로다 |
+| `FR-240 node remove unlists the node, then stops cloudflared and the processes` | FR-240 | 목록에 그 노드가 없고, 기록된 순서가 목록에서 빼기 → `cloudflared` 멈춤 → 프로세스 내림이다 |
+| `FR-241 status prints name, release and state per node` | FR-241 | 출력에 노드마다 이름, release 이름, 상태가 한 줄씩 있다 |
+
+### 3.8 레포 검사 스크립트
+
+테스트 실행기가 아니라 CI의 `static` 작업이 돌리는 검사다 (7.1). 행의 이름은 검사 이름이다.
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `NFR-22 check:assets finds no picture, font or cursor missing from the asset list` | NFR-22 | `docs/assets.md`와 `public/`의 파일을 대조해 빠진 것이 0개다 |
+| `NFR-23 check:test-names finds no test without a requirement ID` | NFR-23 | Vitest와 Playwright가 찍은 테스트 이름 중 요구사항 ID로 시작하지 않는 것이 0개다 |
+| `NFR-32 check:strings finds no Hangul literal outside the dictionaries` | NFR-32 | 사전 파일 밖 컴포넌트 소스의 한글 문자열 리터럴이 0개다 |
+| `NFR-11 check:repo and gitleaks find no secret or internal address` | NFR-11 | gitleaks 0건, 사설 IP 대역과 tailnet 주소 패턴 0건이다 |
