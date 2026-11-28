@@ -41,7 +41,7 @@
 
 | 서비스 | 방향 | 쓰는 것 |
 | --- | --- | --- |
-| giscus | 브라우저 → giscus.app → GitHub Discussions | 옛 레포 Discussions, pathname mapping |
+| giscus | 브라우저 → giscus.app → GitHub Discussions | 옛 레포 Discussions, 글 pathname으로 찾기 (2026-11-29 변경. 이전에는 pathname mapping) |
 | CDN | 방문자 → CDN → 서버 | 캐시, HTTPS |
 | Compiler Explorer | 브라우저 → godbolt.org | 플레이그라운드의 C, C++ 컴파일과 실행 |
 | Google Fonts | 브라우저 → Google | 로고 글꼴 DotGothic16 |
