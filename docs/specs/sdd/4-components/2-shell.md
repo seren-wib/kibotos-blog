@@ -1,11 +1,11 @@
-### 4.2 셸 (FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111)
+### 4.2 셸 (FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-176 ~ FR-177, FR-184 ~ FR-185, FR-188)
 
 | 항목 | 내용 |
 | --- | --- |
-| 책임 | 모든 화면에 깔리는 바탕화면을 그린다: 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이, 배경 장식. 언어 전환과 화면 모드를 맡는다. 창들이 처음부터 쓰는 데이터를 한 번 받아 내려 준다 |
+| 책임 | 모든 화면에 깔리는 바탕화면을 그린다: 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이, 커서. 바탕 장면은 따로 둔 부품을 불러 깐다. 언어 전환과 화면 모드를 맡는다. 창들이 처음부터 쓰는 데이터를 한 번 받아 내려 준다 |
 | 제공 인터페이스 | `src/app/[locale]/layout.tsx`가 그리는 화면, context `useShellData()`. FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111 |
-| 의존 | 창 관리자(창 열기, 작업 표시줄이 창 상태를 읽음), 콘텐츠 파이프라인(카테고리 트리, 글 수, 최신 글 50개, 용어 글자별 개수) |
-| 구현 모듈 | `src/app/[locale]/layout.tsx`, `src/shell/TopBar.tsx`, `Desktop.tsx`, `DesktopIcon.tsx`, `Taskbar.tsx`, `StartMenu.tsx`, `Tray.tsx`, `DropdownMenu.tsx`, `Backdrop.tsx`, `theme.ts`, `src/i18n/` |
+| 의존 | 창 관리자(창 열기, 작업 표시줄이 창 상태를 읽음), 바탕 장면, 콘텐츠 파이프라인(카테고리 트리, 글 수, 최신 글 50개, 용어 글자별 개수) |
+| 구현 모듈 | `src/app/[locale]/layout.tsx`, `src/shell/TopBar.tsx`, `Desktop.tsx`, `DesktopIcon.tsx`, `Taskbar.tsx`, `StartMenu.tsx`, `Tray.tsx`, `DropdownMenu.tsx`, `theme.ts`, `src/i18n/`, `src/styles/cursors.css` |
 
 #### 4.2.1 구성
 
@@ -27,7 +27,7 @@ type ShellData = {
 ```tsx
 <html lang data-theme>            // 화면 모드 표시 (FR-108)
   <body>
-    <Backdrop />                  // 하늘, 구름, 별, 달, 도심. aria-hidden (NFR-15)
+    <Backdrop />                  // 바탕 장면: 낮·밤 그림과 Canvas. aria-hidden (NFR-15). 바탕 장면 부품
     <ShellProvider data>
       <WindowManager windowSlot={window}>
         <TopBar />                // 로고, 검색칸, Languages, 화면 모드 (FR-1)
@@ -41,6 +41,8 @@ type ShellData = {
 ```
 
 화면 문자열은 `src/i18n/kr.ts`, `en.ts` 두 사전에 있고 키가 같다. 영어 사전에 한글이 없는지 단위 테스트가 본다 (FR-105). 방문자에게 보이는 문자열에 '노트북'이 없는지도 같은 테스트가 본다 (DR-9).
+
+(2026-11-29 추가) 컴포넌트는 화면 문자열을 사전에서만 꺼낸다. 사전 파일 밖의 컴포넌트 소스에 한글 문자열 리터럴이 있는지 스크립트(`scripts/check-strings.ts`)가 보고 CI에서 돈다 (NFR-32). 개수 표기는 사전의 함수 항목이 맡는다. `count.posts(n)`은 한국어 사전에서 `글 <n>편`, 영어 사전에서 `1 post`나 `<n> posts`를 돌려주고, `count.terms(n)`도 같은 식이다 (FR-188). 복수형 규칙은 `Intl.PluralRules`로 고른다.
 
 #### 4.2.2 바탕화면 아이콘 (FR-2 ~ FR-7)
 
@@ -57,6 +59,7 @@ type ShellData = {
 - 입력: 창 관리자 상태.
 - 처리: 주 메뉴 버튼 6개(홈, 글 목록, 카테고리, 용어사전, 플레이그라운드, 프로필)는 언제나 그리고, 그 뒤에 주 메뉴에 없는 열린 창(`post`, `folder`, `rss`, `search`, `latest`)의 버튼을 연 순서로 그린다 (FR-8, FR-9). 버튼을 누르면 `taskbarClick`을 보낸다. "홈"은 `minimizeAll`이다 (FR-13).
 - 응답: 활성 창의 버튼은 눌린 모양이다. 폭 640px 이하에서는 주 메뉴 버튼 6개를 CSS로 숨긴다 (FR-20).
+- (2026-11-29 추가) 폭이 줄어도 상단바와 작업 표시줄은 한 줄이다. 둘 다 `flex-wrap: nowrap`이고, 작업 표시줄 버튼은 기본 폭 140px에서 44px까지(`flex: 0 1 140px; min-width: 44px`), 상단바 검색칸은 60px까지 줄어든다. 검색칸이 먼저 줄도록 `flex-shrink`를 버튼보다 크게 준다 (FR-176). 버튼 글자는 말줄임하고 `title`에 전체 이름을 넣는다 (FR-177).
 - 오류: 해당 없음.
 - 트레이의 날짜와 시각은 브라우저에서만 그린다. 서버 HTML에는 빈 자리(`suppressHydrationWarning`)만 있고, 뜬 뒤 `Date`로 `YYYY-MM-DD`와 `HH:MM`을 채운다. 다음 분이 시작될 때 timer로 다시 그린다 (FR-14, FR-15, DR-10). 빌드 시각이 화면에 박히지 않는다.
 
@@ -86,3 +89,13 @@ Languages와 화면 모드는 같은 `DropdownMenu` 컴포넌트를 쓴다.
 - 응답: 버튼은 고른 모드의 아이콘과 이름을 보여준다 (FR-107). giscus에는 `postMessage`로 테마를 알린다 (FR-111).
 - 오류: localStorage를 못 쓰면(차단) `system`으로 동작하고 저장하지 않는다.
 - 첫 화면이 번쩍이지 않게 `<head>`의 inline script가 첫 그리기 전에 localStorage를 읽어 `data-theme`을 붙인다 (FR-109). 이 script는 빌드 때 고정된 한 덩어리이고 CSP의 `script-src`가 허용한다 (9절).
+
+#### 4.2.7 커서 (FR-184, FR-185, FR-113)
+
+(2026-11-29 추가)
+
+- 경로: 모든 화면.
+- 입력: `public/cursors/`의 SVG 세 개.
+- 처리: 전역 CSS 한 파일(`src/styles/cursors.css`)이 정한다. `html`은 화살표 커서, `a`와 `button`과 `[role="button"]`은 손가락 커서(hotspot 11 0), `<html data-busy>`일 때는 모래시계 커서(hotspot 8 8)다. 입력칸은 브라우저의 `text` 커서를 그대로 쓴다. 각 규칙은 뒤에 표준 커서 이름(`default`, `pointer`, `progress`)을 붙여 파일을 못 받았을 때도 동작한다.
+- 응답: 커서 그림.
+- 오류: 해당 없음.

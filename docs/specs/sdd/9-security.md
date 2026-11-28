@@ -13,7 +13,7 @@
 | `default-src` | `'self'` | |
 | `script-src` | `'self' 'unsafe-inline' 'wasm-unsafe-eval' https://giscus.app https://static.cloudflareinsights.com` | `'unsafe-inline'`은 Next.js가 HTML에 넣는 inline script(RSC payload)와 화면 모드 초기화 script 때문이다. `'wasm-unsafe-eval'`은 sql.js와 Pyodide 때문이다 |
 | `style-src` | `'self' 'unsafe-inline'` | KaTeX와 창 위치의 inline style |
-| `img-src` | `'self' data: blob:` | |
+| `img-src` | `'self' data: blob:` | 바탕 장면 그림, 로고, 커서도 전부 이 사이트의 파일이다 |
 | `font-src` | `'self'` | 글꼴을 전부 자체 호스팅한다 |
 | `connect-src` | `'self' https://godbolt.org https://cloudflareinsights.com` | Compiler Explorer, 방문 분석 보고 |
 | `frame-src` | `'self' blob: https://giscus.app` | 댓글, 플레이그라운드의 HTML과 JavaScript 결과 |

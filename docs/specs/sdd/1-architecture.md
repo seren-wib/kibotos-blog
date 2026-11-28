@@ -22,7 +22,7 @@ DB는 없다. 서버가 받는 쓰기 요청도 없다.
 2. edge에 그 주소의 cache가 있으면 edge가 바로 답한다. 서버가 꺼져 있어도 이 경로는 동작한다 (NFR-5).
 3. cache가 없으면 요청이 Tunnel을 타고 서버의 `cloudflared`로 온다. `cloudflared`는 loopback의 nginx로, nginx는 활성 Next.js 프로세스로 넘긴다.
 4. Next.js는 빌드 때 만들어 둔 HTML이나 정적 파일을 준다. 글, 카테고리, 홈의 HTML은 빌드 때 전부 만들어지고 본문이 들어 있다 (FR-119, FR-120).
-5. 브라우저에서 셸이 뜬 뒤로는 창을 열 때 문서를 다시 받지 않는다. 글과 카테고리 창은 Next.js의 client-side navigation으로 그 주소의 RSC payload만 받고, 나머지 창은 서버 요청 없이 열리거나 정적 데이터 파일을 받는다 (FR-32, FR-151).
+5. 브라우저에서 셸(상단바, 바탕화면 아이콘, 작업 표시줄, 바탕 장면)이 뜬 뒤로는 창을 열 때 문서를 다시 받지 않는다. 글과 카테고리 창은 Next.js의 client-side navigation으로 그 주소의 RSC payload만 받고, 나머지 창은 서버 요청 없이 열리거나 정적 데이터 파일을 받는다 (FR-32, FR-151).
 6. `/`는 edge의 redirect 규칙이 `Accept-Language`를 보고 `/kr/`이나 `/en/`으로 307을 준다. 서버까지 오지 않는다 (FR-129, FR-172). 서버의 `proxy.ts`가 같은 규칙을 한 벌 더 갖고 있어 edge 규칙이 없는 환경(로컬, CI)에서도 같은 응답이 나온다.
 
 브라우저가 서버를 거치지 않고 직접 부르는 외부 서비스는 giscus(댓글), Compiler Explorer(플레이그라운드의 C, C++), Cloudflare Web Analytics(beacon) 셋이다.

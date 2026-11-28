@@ -21,7 +21,8 @@ kibotos-blog/
         posts/ glossary/ about/ rss/ search/ playground/[[...lang]]/
                                         # 도구 창 주소. 직접 들어오는 경우에만 서버가 준다
     windows/        # 창 관리자: reducer, 창 틀, route 창 등록, 주소 동기화
-    shell/          # 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이, 배경 장식
+    shell/          # 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이
+    scene/          # 바탕 장면: 낮·밤 그림 위 Canvas 빛 효과 (2026-11-29 추가)
     features/       # 창마다 폴더 하나: latest, posts, folder, post, glossary, search, rss, profile, playground, states
     content/        # 콘텐츠 폴더 읽기: 글, frontmatter 검사, mdx 컴파일, 용어사전, 카테고리 트리
     seo/            # metadata, canonical, hreflang, JSON-LD
@@ -32,7 +33,7 @@ kibotos-blog/
     proxy.ts        # / 의 언어 redirect, 언어 접두사와 끝 슬래시를 한 번에 고치는 redirect
   scripts/          # 빌드 전 단계: 콘텐츠 검사, 정적 데이터 파일·피드·사이트맵 생성, 이미지 폴더 연결
   deploy/           # 서버에서 도는 배포 명령과 systemd·nginx 설정 틀 (호스트 이름과 주소는 들어가지 않는다)
-  public/           # 레포에 든 정적 파일: 글꼴, 아이콘, 커서, favicon, ads.txt, robots.txt, 플레이그라운드 실행 엔진
+  public/           # 레포에 든 정적 파일: 글꼴, 바탕 장면 그림, 로고, 아이콘, 커서, favicon, ads.txt, robots.txt, 플레이그라운드 실행 엔진
   tests/            # 테스트. 이름은 요구사항 ID로 시작한다 (NFR-23)
     fixtures/content/   # 테스트용 콘텐츠 폴더 (NFR-25)
   spikes/           # 설계 전 스파이크 코드. 본 코드가 import하지 않는다
@@ -41,6 +42,17 @@ kibotos-blog/
   docs/assets.md    # 그림, 글꼴, 커서의 출처와 라이선스 목록 (NFR-22)
   next.config.ts    # trailingSlash, 응답 헤더(CSP 포함), 옛 주소 redirect
 ```
+
+시안에서 옮겨 올 자산은 다음 자리에 둔다 (2026-11-29 추가). 지금은 전부 UI 시안 캔버스 안에만 있어서, 구현의 첫 작업이 이 파일들을 옮기고 `docs/assets.md`에 출처와 라이선스를 적는 일이다 (NFR-22).
+
+| 자산 | 자리 | 비고 |
+| --- | --- | --- |
+| 바탕 장면 그림 2장 (낮, 밤, 160×90 PNG) | `public/scene/day.png`, `night.png` | 직접 그린 그림 (DR-13) |
+| 로고 PNG (투명 배경) | `public/logo.png` | favicon은 이 그림에서 뽑는다 (FR-169). 다크 화면에서는 CSS로 반전한다 |
+| 커서 3개 (화살표, 손가락, 모래시계) | `public/cursors/` | 직접 그린 SVG. hotspot은 손가락 11 0, 모래시계 8 8 (FR-184, FR-185, FR-113) |
+| Galmuri11 woff2 2개 (400, 700 ~ 900) | `public/fonts/` | npm `galmuri` 2.40.3, OFL |
+| DotGothic16 woff2 | `public/fonts/` | OFL. Google Fonts에서 받지 않는다 (12.1) |
+| "AI 생성" 칩의 로봇 그림 같은 작은 아이콘 | 컴포넌트 안 inline SVG | 직접 그린 것 |
 
 빌드가 `public/` 아래에 만드는 것(`data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `static/images` 연결)은 git에 넣지 않는다.
 

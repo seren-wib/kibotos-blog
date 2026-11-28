@@ -5,12 +5,13 @@
 | 파일 | 부품 | FR |
 | --- | --- | --- |
 | [1-window-manager.md](1-window-manager.md) | 창 관리자 | FR-21 ~ FR-35, FR-151 ~ FR-152, FR-112 ~ FR-116 |
-| [2-shell.md](2-shell.md) | 셸 | FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111 |
-| [3-posts.md](3-posts.md) | 글 찾기와 읽기 | FR-36 ~ FR-73, FR-153 ~ FR-157, FR-173 ~ FR-174 |
+| [2-shell.md](2-shell.md) | 셸 | FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-176 ~ FR-177, FR-184 ~ FR-185, FR-188 |
+| [3-posts.md](3-posts.md) | 글 찾기와 읽기 | FR-36 ~ FR-73, FR-153 ~ FR-157, FR-173 ~ FR-174, FR-186 ~ FR-187 |
 | [4-glossary.md](4-glossary.md) | 용어사전 | FR-74 ~ FR-81 |
 | [5-search.md](5-search.md) | 검색 | FR-82 ~ FR-91 |
 | [6-tools.md](6-tools.md) | 도구 창 | FR-92 ~ FR-101, FR-158 ~ FR-161 |
 | [7-content.md](7-content.md) | 콘텐츠 파이프라인 | FR-135 ~ FR-140, FR-170 ~ FR-171 |
 | [8-routing-seo.md](8-routing-seo.md) | 주소와 검색 색인 | FR-117 ~ FR-134, FR-162 ~ FR-169, FR-172, FR-175 |
 | [9-deploy.md](9-deploy.md) | 배포와 edge | FR-141, FR-172 |
-| [10-extras.md](10-extras.md) | 부가 화면 (2차) | FR-142 ~ FR-149 |
+| [10-extras.md](10-extras.md) | 부가 화면 (2차) | FR-142 ~ FR-149, FR-189 ~ FR-190 |
+| [11-backdrop.md](11-backdrop.md) | 바탕 장면 | FR-178 ~ FR-183 |

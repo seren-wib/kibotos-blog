@@ -8,6 +8,6 @@
 | --- | --- | --- |
 | [1-content.md](1-content.md) | `src/content/`, `scripts/` | FR-135 ~ FR-140, FR-170, FR-171, FR-123 ~ FR-128 |
 | [2-windows.md](2-windows.md) | `src/windows/` | FR-21 ~ FR-35, FR-151, FR-152 |
-| [3-shell.md](3-shell.md) | `src/shell/`, `src/i18n/` | FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111 |
-| [4-features.md](4-features.md) | `src/features/` | FR-36 ~ FR-101, FR-112 ~ FR-116, FR-153 ~ FR-161, FR-173, FR-174 |
+| [3-shell.md](3-shell.md) | `src/shell/`, `src/i18n/`, `src/scene/` | FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-176 ~ FR-185, FR-188 |
+| [4-features.md](4-features.md) | `src/features/` | FR-36 ~ FR-101, FR-112 ~ FR-116, FR-153 ~ FR-161, FR-173, FR-174, FR-186, FR-187 |
 | [5-routing.md](5-routing.md) | `src/app/`, `src/seo/`, `src/redirects/`, `src/proxy.ts` | FR-117 ~ FR-134, FR-162 ~ FR-169, FR-172, FR-175 |

@@ -31,6 +31,7 @@
 | `LatestWindow` | 최신 글 표, 50개씩 이어 붙이기, 로딩 행 | FR-36 ~ FR-41, FR-153 |
 | `PostsWindow` | 카테고리 트리, 난이도와 정렬, 글 표 | FR-42 ~ FR-47 |
 | `PostTable` | 두 창이 같이 쓰는 표. 머리 고정, 폰 폭 열 숨김, "AI 생성" 칩, 난이도 칩 | FR-36, FR-39, FR-40, FR-173, DR-7 |
+| `AiChip` | "AI 생성" 칩. 로봇 그림, 글자, `title` 설명. 표와 글 창이 같이 쓴다 (2026-11-29 추가) | FR-173, FR-174, FR-187 |
 | `CategoryTree` | 접고 펴는 트리 | FR-42, FR-43 |
 
 #### 5.4.3 `folder/`
@@ -46,7 +47,7 @@
 
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
-| `PostView` | server component. 머리, 본문, 이전·다음 | FR-57, FR-58, FR-71, FR-106, FR-174 |
+| `PostView` | server component. 머리, 본문(72ch, 가운데), 이전·다음 | FR-57, FR-58, FR-71, FR-106, FR-174, FR-186 |
 | `Toc` | 목차, 스크롤, 지금 섹션 강조 | FR-59 ~ FR-61 |
 | `CopyButton` | 코드 복사 | FR-63 |
 | `TermPopover` | 용어 링크 클릭을 받아 팝업을 띄운다 | FR-68 ~ FR-70 |
