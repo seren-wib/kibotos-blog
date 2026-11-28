@@ -10,6 +10,7 @@ kibotos.dev blog, rebuilt without a starter and self-hosted on a home server. St
 
 Drive folder: `projects-docs/kibotos-blog`.
 
-- No implementation code before the SDD is confirmed.
+- No implementation code before the SDD is confirmed. The SDD was written on 2026-11-29 and is waiting for the owner's confirmation.
+- Spike code lives in `spikes/<name>/` (SDD section 3). App code never imports from it.
 - Post content (mdx, images, glossary) is not in this repo; it lives in the server content folder. Tests use fixture content.
 - Public repo: no internal host names, addresses, tokens or operator runbooks in commits.
