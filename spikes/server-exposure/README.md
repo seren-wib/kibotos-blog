@@ -2,7 +2,7 @@
 
 **Question.** Can the blog on a home server be reached over HTTPS through a Cloudflare Tunnel with no inbound port on the router? Does the edge cache answer 200 while the server is down? Can `/` be redirected at the edge with a 307 that depends on `Accept-Language`? Does all of it work on the Free plan?
 
-**Answer (2026-11-29).** Not run yet. The official documentation says yes to all four on the Free plan, with two caveats listed below. Every step that changes the Cloudflare account, DNS or the server waits for the owner's approval, so this spike has no code and no measured result yet.
+**Answer (2026-11-29).** Not run yet. The official documentation says yes to all four on the Free plan, with two caveats listed below. The owner approved the steps that change the Cloudflare account, DNS and the server on 2026-11-29 (test subdomain only, the apex is not touched); they have not been run yet, so this spike has no measured result.
 
 ## What the documentation says
 
@@ -18,7 +18,7 @@ Read on 2026-11-29 from developers.cloudflare.com.
 | Purge | Purge everything and purge by URL through the API on all plans; purge everything is limited to 5 requests per minute on Free |
 | Web Analytics | No cookies or localStorage. Counts `history.pushState` navigations. Script host `static.cloudflareinsights.com`; reporting host `cloudflareinsights.com` with a manual install |
 
-## Steps that wait for approval
+## Steps (approved, not run yet)
 
 Each step changes something outside this repository. Names and addresses are filled in when the step is run and are never committed.
 
