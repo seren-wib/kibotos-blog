@@ -1,0 +1,14 @@
+## 7. 산출물 목록
+
+| 문서 | 위치 | 단계 | 상태 |
+| --- | --- | --- | --- |
+| 프로젝트 계획서 (SPMP) | `docs/specs/spmp/`, Drive `projects-docs/kibotos-blog` | 0 계획 | 작성 중 (2026-11-29) |
+| 요구사항 명세서 (SRS) | `docs/specs/srs/` | 1 요구사항 | 작성 전 |
+| 설계 명세서 (SDD) | `docs/specs/sdd/` | 2 설계 | 작성 전 |
+| 스파이크 | `spikes/<name>/` | 2 설계 | 작성 전 |
+| 테스트 계획서 (STP) | `docs/specs/stp/` | 2 설계 | 작성 전 |
+| README, CONTRIBUTING, CLAUDE.md | 레포 루트 | 레포 문서 | CLAUDE.md만 있음 |
+| 1차 코드와 테스트 | 레포 | 3 구현 | 작성 전 |
+| 설치 계획서 (SIP) | `docs/specs/sip/` | 4 배포 | 작성 전 |
+| 유지보수 계획서 (SMP) | `docs/specs/smp/` | 5 유지보수 | 작성 전 |
+| UI 시안 | Claude Design 캔버스 (private) | 선행 | 끝 (2026-11-29, artboard 24개) |

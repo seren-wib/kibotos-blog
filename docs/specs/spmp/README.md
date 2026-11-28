@@ -1,0 +1,16 @@
+# kibotos-blog 프로젝트 계획서 (SPMP)
+
+작성일 2026-11-29. kibotos.dev 기술 블로그를 블로그 스타터 없이 새 레포에서 다시 만들고, 개인 노트북 서버에서 셀프 호스팅으로 운영하는 프로젝트의 범위, 일정, 비용, 위험, 결정을 다룬다. 차수는 옛 블로그에 있던 기능과 새 창 UI의 읽기 경로를 1차, 새로 더하는 부가 화면과 광고를 2차로 나눈다. 이 문서가 확정되면 SRS로 넘어간다.
+
+Google Docs: 만들기 전
+
+| 파일 | 내용 | ID |
+| --- | --- | --- |
+| [1-identification.md](1-identification.md) | 프로젝트 식별 | |
+| [2-scope.md](2-scope.md) | 목표와 범위 | |
+| [3-schedule.md](3-schedule.md) | 작업과 일정 | |
+| [4-cost.md](4-cost.md) | 비용 산정 | |
+| [5-organization-risk.md](5-organization-risk.md) | 조직과 위험 관리 | |
+| [6-feasibility.md](6-feasibility.md) | 타당성 분석 | |
+| [7-deliverables.md](7-deliverables.md) | 산출물 목록 | |
+| [8-decisions.md](8-decisions.md) | 확정 사항과 미결 | |
