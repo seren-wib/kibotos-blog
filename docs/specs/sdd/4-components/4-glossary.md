@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 용어사전 창을 그린다. 글자별로 나눠 받고, 용어 이름으로 찾고, 용어 주소로 들어오면 그 용어를 보여준다 |
-| 제공 인터페이스 | 주소 `/<locale>/glossary/`, `/<locale>/glossary/#<slug>`. 정적 데이터 파일 `/data/glossary/<letter>.json`, `/data/glossary/names.json`. FR-74 ~ FR-81 |
+| 제공 인터페이스 | 주소 `/<locale>/glossary/`, `/<locale>/glossary/#<slug>`. 정적 데이터 파일 `/data/glossary/<letter>.json`, `/data/glossary/names.json`. FR-74 ~ FR-81. 사용사례: UC-3, UC-4 |
 | 의존 | 창 관리자, 셸(`ShellData.glossaryCounts`), 콘텐츠 파이프라인(용어사전 읽기와 병합) |
 | 구현 모듈 | `src/features/glossary/GlossaryWindow.tsx`, `glossaryStore.ts`, `src/app/[locale]/glossary/page.tsx` |
 

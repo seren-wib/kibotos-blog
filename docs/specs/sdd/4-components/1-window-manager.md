@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 창의 열림, 위치, 크기, 앞뒤 순서, 최소화와 최대화를 한 곳에서 다룬다. 창과 브라우저 주소를 맞춘다. 서버가 그린 창 내용을 받아 보관한다. 로딩 표시와 404 대화상자를 띄운다 |
-| 제공 인터페이스 | React context `useWindows()` (상태 읽기, `dispatch`), 컴포넌트 `WindowLink`, `RouteWindow`, `WindowFrame`. FR-21 ~ FR-35, FR-151, FR-152, FR-112 ~ FR-116 |
+| 제공 인터페이스 | React context `useWindows()` (상태 읽기, `dispatch`), 컴포넌트 `WindowLink`, `RouteWindow`, `WindowFrame`. FR-21 ~ FR-35, FR-151, FR-152, FR-112 ~ FR-116. 사용사례: UC-1, UC-2 |
 | 의존 | 셸(창 관리자를 감싸고 작업 표시줄이 상태를 읽는다), 주소와 검색 색인(창 주소 형식) |
 | 구현 모듈 | `src/windows/reducer.ts`, `registry.ts`, `url.ts`, `WindowManager.tsx`, `WindowFrame.tsx`, `RouteWindow.tsx`, `WindowLink.tsx`, `src/features/states/` |
 

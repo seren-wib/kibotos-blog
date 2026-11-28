@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 최신 글 창, 글 목록 창, 카테고리 창과 폴더 창, 글 창을 그린다. 글 본문의 목차, 코드 블록, 수식, 용어 링크 팝업, 이전·다음 글, 댓글을 맡는다 |
-| 제공 인터페이스 | 주소 `/<locale>/blog/<parent>/`, `/<locale>/blog/<parent>/<category>/`, `/<locale>/blog/<parent>/<category>/<slug>/`, `/<locale>/posts/`. 정적 데이터 파일 `/data/<locale>/posts.json`. FR-36 ~ FR-73, FR-153 ~ FR-157, FR-173, FR-174 |
+| 제공 인터페이스 | 주소 `/<locale>/blog/<parent>/`, `/<locale>/blog/<parent>/<category>/`, `/<locale>/blog/<parent>/<category>/<slug>/`, `/<locale>/posts/`. 정적 데이터 파일 `/data/<locale>/posts.json`. FR-36 ~ FR-73, FR-153 ~ FR-157, FR-173, FR-174. 사용사례: UC-1, UC-2, UC-3, UC-5 |
 | 의존 | 창 관리자, 셸(`ShellData`), 콘텐츠 파이프라인(글, mdx 컴파일, 카테고리 트리), 용어사전(팝업 데이터), 주소와 검색 색인(metadata) |
 | 구현 모듈 | `src/features/latest/`, `posts/`, `folder/`, `post/`, `src/app/[locale]/blog/...`, `src/app/[locale]/@window/(.)blog/...` |
 
@@ -62,9 +62,9 @@ type PostMeta = {
 - 경로: `/<locale>/blog/<parent>/<category>/<slug>/`.
 - 입력: 글 mdx, 같은 카테고리 글의 장 순서.
 - 처리: server component `PostView`가 빌드 때 그린다. 직접 들어온 페이지와 가로챈 route가 같은 `PostView`를 쓴다.
-  - 머리: 제목, 정보 줄(카테고리, 난이도 칩, 발행일, `lastmod`가 있으면 수정일, AI 글이면 "AI 생성" 칩) (FR-57, FR-58, FR-174). 칩의 `title`은 사전의 설명 문구다 (FR-187, 2026-11-29 추가). 영어 글이면 번역본 띠와 같은 slug의 한국어 글 링크 (FR-106).
+  - 머리: 제목, 정보 줄(카테고리, 난이도 칩, 발행일, `lastmod`가 있으면 수정일, AI 글이면 "AI 생성" 칩) (FR-57, FR-58, FR-174). 칩의 `title`은 사전의 설명 문구다 (FR-187, 2026-11-29 추가). 영어 글이면 번역본 띠와 같은 slug의 한국어 글 링크가 붙는다 (FR-106).
   - 본문: 콘텐츠 파이프라인이 컴파일한 mdx. 코드 블록은 빌드 때 구문 강조가 끝난 HTML이다 (FR-62). 파일 이름이 있으면 블록 위에 탭으로 그린다 (FR-157). 수식은 빌드 때 KaTeX 마크업이 된다 (FR-64). 표는 가로 스크롤 상자로 감싼다 (FR-65). 이미지는 `/static/images/...` 그대로 `<img loading="lazy">`로 낸다 (FR-66). `SortVisualizer`, `SqlPlayground`는 mdx 컴포넌트 표에 등록한 client component다 (FR-67).
-  - 꼬리: 장 순서로 이전 글과 다음 글 링크 (FR-71). 그 아래 댓글 자리.
+  - 꼬리: 장 순서로 이전 글과 다음 글 링크가 있다 (FR-71). 그 아래에 댓글 자리가 있다.
 - 응답: 본문 단은 `max-width: 72ch`이고 창 본문 영역의 가운데에 놓인다. 목차는 그 영역 밖 왼쪽 열에 고정된다. 글 창의 스크롤 영역은 grid 두 열(목차 열, 본문 영역)이고 본문 영역 안에서 본문 단에 `margin-inline: auto`를 준다. 창을 최대화해도 본문이 왼쪽에 붙지 않는다 (FR-186).
 - 오류: mdx 컴파일이 실패하면 빌드가 실패한다 (NFR-6).
 

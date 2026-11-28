@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 모든 화면에 깔리는 바탕화면을 그린다: 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이, 커서. 바탕 장면은 따로 둔 부품을 불러 깐다. 언어 전환과 화면 모드를 맡는다. 창들이 처음부터 쓰는 데이터를 한 번 받아 내려 준다 |
-| 제공 인터페이스 | `src/app/[locale]/layout.tsx`가 그리는 화면, context `useShellData()`. FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111 |
+| 제공 인터페이스 | `src/app/[locale]/layout.tsx`가 그리는 화면, context `useShellData()`. FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111. 사용사례: UC-1, UC-5, UC-6 |
 | 의존 | 창 관리자(창 열기, 작업 표시줄이 창 상태를 읽음), 바탕 장면, 콘텐츠 파이프라인(카테고리 트리, 글 수, 최신 글 50개, 용어 글자별 개수) |
 | 구현 모듈 | `src/app/[locale]/layout.tsx`, `src/shell/TopBar.tsx`, `Desktop.tsx`, `DesktopIcon.tsx`, `Taskbar.tsx`, `StartMenu.tsx`, `Tray.tsx`, `DropdownMenu.tsx`, `theme.ts`, `src/i18n/`, `src/styles/cursors.css` |
 

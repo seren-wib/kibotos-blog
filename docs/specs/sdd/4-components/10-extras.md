@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 공지사항, 부팅 화면, 우클릭 메뉴, NEW! 표시, 공유 카드 이미지, 광고 단위. 2차 범위다 |
-| 제공 인터페이스 | 2차 상세화 때 정한다. FR-142 ~ FR-149, FR-189, FR-190 |
+| 제공 인터페이스 | 2차 상세화 때 정한다. FR-142 ~ FR-149, FR-189, FR-190. 사용사례: UC-11 |
 | 의존 | 창 관리자, 셸, 글 찾기와 읽기, 콘텐츠 파이프라인 |
 | 구현 모듈 | `src/features/notices/`, `src/shell/BootScreen.tsx`, `ContextMenu.tsx`, `src/features/post/AdSlot.tsx`, `scripts/generate-og-images.ts` (전부 예정) |
 

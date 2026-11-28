@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 상단바 검색칸에서 받은 낱말로 글과 용어를 찾아 검색 결과 창에 보여준다. 서버에 검색 요청을 보내지 않는다 |
-| 제공 인터페이스 | 주소 `/<locale>/search/?q=<검색어>`. 정적 데이터 파일 `/data/<locale>/search.json`. FR-82 ~ FR-91 |
+| 제공 인터페이스 | 주소 `/<locale>/search/?q=<검색어>`. 정적 데이터 파일 `/data/<locale>/search.json`. FR-82 ~ FR-91. 사용사례: UC-4 |
 | 의존 | 창 관리자, 용어사전(`names.json`), 콘텐츠 파이프라인(색인 생성) |
 | 구현 모듈 | `src/features/search/SearchWindow.tsx`, `search.ts`, `suggest.ts`, `scripts/generate-search-index.ts` |
 

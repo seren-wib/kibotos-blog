@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | RSS 구독 창, 프로필 창, 플레이그라운드 창을 그린다 |
-| 제공 인터페이스 | 주소 `/<locale>/rss/`, `/<locale>/about/`, `/<locale>/playground/`, `/<locale>/playground/<lang>/`. FR-92 ~ FR-101, FR-158 ~ FR-161 |
+| 제공 인터페이스 | 주소 `/<locale>/rss/`, `/<locale>/about/`, `/<locale>/playground/`, `/<locale>/playground/<lang>/`. FR-92 ~ FR-101, FR-158 ~ FR-161. 사용사례: UC-7, UC-8 |
 | 의존 | 창 관리자, 셸(`ShellData.feeds`), 주소와 검색 색인(피드 주소) |
 | 구현 모듈 | `src/features/rss/`, `src/features/profile/`, `src/features/playground/`, `src/data/profile.ts`, `src/data/playground.ts`, `public/static/playground/` |
 
@@ -54,3 +54,42 @@ type Runner = (code: string, signal: AbortSignal) => Promise<RunResult>;
 - 편집기(CodeMirror)와 실행 엔진은 플레이그라운드 창 컴포넌트를 `next/dynamic`으로 나눠서 창을 열 때 받는다. 홈을 여는 동안에는 받지 않는다 (FR-100).
 - sql.js와 Pyodide 파일은 CDN이 아니라 이 사이트(`/static/playground/`)에서 준다. CSP 출처가 늘지 않는다 (NFR-10).
 - 글 안의 `SqlPlayground`, `SortVisualizer`(FR-67)는 같은 실행기를 쓴다.
+
+#### 4.6.5 시퀀스
+
+C나 C++ 코드 실행 (UC-8, FR-98, FR-161, NFR-12). 2026-11-29 추가.
+
+```mermaid
+sequenceDiagram
+  participant V as 방문자
+  participant P as PlaygroundWindow
+  participant R as C 실행기
+  participant G as Compiler Explorer
+  V->>P: C를 고른다
+  P-->>V: 전송 안내 한 줄
+  V->>P: 실행
+  P->>R: run(code, signal)
+  R->>G: POST /api/compiler/<id>/compile (코드, 실행 옵션)
+  alt 10초 안에 응답
+    G-->>R: 컴파일 결과와 실행 출력
+    R-->>P: stdout, stderr
+    P-->>V: 결과 칸에 출력
+  else 시간 초과나 실패 응답
+    R-->>P: 오류 글자
+    P-->>V: 결과 칸에 오류
+  end
+```
+
+RSS 구독 창의 미리보기 (UC-7, FR-94).
+
+```mermaid
+sequenceDiagram
+  participant V as 방문자
+  participant W as RssWindow
+  participant E as Cloudflare edge
+  V->>W: 피드를 고른다
+  W->>E: GET /tags/<tag>/feed.xml
+  E-->>W: RSS XML (cache 또는 서버)
+  W->>W: parseFeed(xml, 5)
+  W-->>V: 최근 글 5개
+```

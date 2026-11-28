@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 콘텐츠와 코드의 변경을 명령 하나로 사이트에 반영한다. 실패하면 이전 빌드가 계속 나가게 하고, 반영 중에도 요청이 실패하지 않게 한다. Cloudflare edge의 cache와 redirect 규칙을 정한다 |
-| 제공 인터페이스 | 서버 명령 `deploy`, `deploy rollback`. Cloudflare 설정 표. FR-141, FR-172, NFR-4 ~ NFR-9 |
+| 제공 인터페이스 | 서버 명령 `deploy`, `deploy rollback`. Cloudflare 설정 표. FR-141, FR-172, NFR-4 ~ NFR-9. 사용사례: UC-9, UC-10 |
 | 의존 | 콘텐츠 파이프라인(검사, 빌드), 주소와 검색 색인(redirect 규칙, 응답 헤더) |
 | 구현 모듈 | `deploy/deploy.sh`, `deploy/kibotos-blog@.service`, `deploy/nginx.conf`, `deploy/cloudflare.md`(규칙 값. 계정 정보 없음) |
 

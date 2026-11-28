@@ -5,7 +5,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 바탕화면에 깔리는 낮·밤 도트 그림을 보여주고, 그 위에 해·달의 빛 번짐, 별, 별똥별, 헛간 불빛을 Canvas로 그린다. 모션 줄이기 설정과 탭 숨김 때 멈춘다 |
-| 제공 인터페이스 | 컴포넌트 `Backdrop`. 순수 함수 `sceneAt`, `visibleRect`, `celestialPosition`. FR-178 ~ FR-183, NFR-15, NFR-31 |
+| 제공 인터페이스 | 컴포넌트 `Backdrop`. 순수 함수 `sceneAt`, `visibleRect`, `celestialPosition`. FR-178 ~ FR-183, NFR-15, NFR-31. 사용사례: UC-1 |
 | 의존 | 셸(화면 모드 `data-theme`, 상단바 높이) |
 | 구현 모듈 | `src/scene/Backdrop.tsx`, `geometry.ts`, `effects.ts`, `draw.ts`, `public/scene/day.png`, `night.png` |
 

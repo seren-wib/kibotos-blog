@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 콘텐츠 폴더에서 글, 용어사전, 카테고리 트리를 읽고 검사한다. mdx를 컴파일한다. 빌드 전에 정적 데이터 파일, 피드, 사이트맵을 만든다 |
-| 제공 인터페이스 | 빌드 때만 쓰는 함수(`getPosts`, `getPost`, `compilePost`, `getGlossary`, `getTree`)와 명령 `npm run check:content`, `npm run generate`. FR-135 ~ FR-140, FR-170, FR-171 |
+| 제공 인터페이스 | 빌드 때만 쓰는 함수(`getPosts`, `getPost`, `compilePost`, `getGlossary`, `getTree`)와 명령 `npm run check:content`, `npm run generate`. FR-135 ~ FR-140, FR-170, FR-171. 사용사례: UC-9 |
 | 의존 | 없음 (다른 부품이 이 부품에 의존한다) |
 | 구현 모듈 | `src/content/posts.ts`, `frontmatter.ts`, `mdx.ts`, `glossary.ts`, `tree.ts`, `remark-glossary-links.ts`, `scripts/check-content.ts`, `scripts/generate.ts`, `scripts/link-images.ts` |
 
