@@ -1,0 +1,88 @@
+### 4.2 셸 (FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111)
+
+| 항목 | 내용 |
+| --- | --- |
+| 책임 | 모든 화면에 깔리는 바탕화면을 그린다: 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이, 배경 장식. 언어 전환과 화면 모드를 맡는다. 창들이 처음부터 쓰는 데이터를 한 번 받아 내려 준다 |
+| 제공 인터페이스 | `src/app/[locale]/layout.tsx`가 그리는 화면, context `useShellData()`. FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111 |
+| 의존 | 창 관리자(창 열기, 작업 표시줄이 창 상태를 읽음), 콘텐츠 파이프라인(카테고리 트리, 글 수, 최신 글 50개, 용어 글자별 개수) |
+| 구현 모듈 | `src/app/[locale]/layout.tsx`, `src/shell/TopBar.tsx`, `Desktop.tsx`, `DesktopIcon.tsx`, `Taskbar.tsx`, `StartMenu.tsx`, `Tray.tsx`, `DropdownMenu.tsx`, `Backdrop.tsx`, `theme.ts`, `src/i18n/` |
+
+#### 4.2.1 구성
+
+`layout.tsx`는 server component다. 빌드 때 언어마다 한 번 돌아 아래 데이터를 만들고 `ShellProvider`(client)에 넘긴다. 이 데이터는 모든 페이지의 HTML에 들어가고, 창을 열 때는 다시 받지 않는다.
+
+```ts
+type ShellData = {
+  locale: 'kr' | 'en';
+  tree: CategoryNode[];          // 상위 4개와 그 아래 카테고리, 이름, 발행 글 수 (FR-3, FR-17, FR-42)
+  latest: PostMeta[];            // 발행일 내림차순 첫 50개 (FR-36, FR-37)
+  totalPosts: number;
+  glossaryCounts: Record<string, number>;   // 글자별 용어 수 (FR-74, FR-75)
+  feeds: FeedRef[];              // 전체 피드와 카테고리별 피드 주소 (FR-92)
+};
+```
+
+화면 구조는 다음과 같다.
+
+```tsx
+<html lang data-theme>            // 화면 모드 표시 (FR-108)
+  <body>
+    <Backdrop />                  // 하늘, 구름, 별, 달, 도심. aria-hidden (NFR-15)
+    <ShellProvider data>
+      <WindowManager windowSlot={window}>
+        <TopBar />                // 로고, 검색칸, Languages, 화면 모드 (FR-1)
+        <Desktop />               // 아이콘 8개 (FR-2)
+        {children}                // 직접 들어온 페이지의 창
+        <Taskbar />               // 메뉴 버튼, 주 메뉴 버튼, 창 버튼, 트레이 (FR-8)
+      </WindowManager>
+    </ShellProvider>
+  </body>
+</html>
+```
+
+화면 문자열은 `src/i18n/kr.ts`, `en.ts` 두 사전에 있고 키가 같다. 영어 사전에 한글이 없는지 단위 테스트가 본다 (FR-105). 방문자에게 보이는 문자열에 '노트북'이 없는지도 같은 테스트가 본다 (DR-9).
+
+#### 4.2.2 바탕화면 아이콘 (FR-2 ~ FR-7)
+
+- 경로: 바탕화면 아이콘 클릭, 더블클릭, 탭.
+- 입력: 아이콘 id, pointer 종류.
+- 처리: 선택은 `Desktop`의 지역 상태 하나(`selectedId`)다. 클릭하면 그 id로 바꾸고, 빈 곳을 클릭하면 `null`로 바꾼다 (FR-4, FR-5). 더블클릭은 `open`을 보낸다 (FR-6). 폰 폭(`phone: true`)에서는 한 번 탭이 `open`이다 (FR-7).
+- 응답: 아이콘 8개가 2열로 놓인다. 순서는 최신 글, 용어사전, 플레이그라운드, 프로필, 상위 카테고리 4개(트리 순서)다. 상위 카테고리 아이콘은 이름과 `tree`의 글 수를 보여준다 (FR-3).
+- 오류: 해당 없음.
+- 아이콘은 `button` 요소다 (NFR-14). 선택 규칙은 폴더 창 안 항목과 같은 hook(`useSelection`)을 쓴다 (FR-52, FR-53).
+
+#### 4.2.3 작업 표시줄과 트레이 (FR-8 ~ FR-15, FR-20)
+
+- 경로: 작업 표시줄 버튼 클릭.
+- 입력: 창 관리자 상태.
+- 처리: 주 메뉴 버튼 6개(홈, 글 목록, 카테고리, 용어사전, 플레이그라운드, 프로필)는 언제나 그리고, 그 뒤에 주 메뉴에 없는 열린 창(`post`, `folder`, `rss`, `search`, `latest`)의 버튼을 연 순서로 그린다 (FR-8, FR-9). 버튼을 누르면 `taskbarClick`을 보낸다. "홈"은 `minimizeAll`이다 (FR-13).
+- 응답: 활성 창의 버튼은 눌린 모양이다. 폭 640px 이하에서는 주 메뉴 버튼 6개를 CSS로 숨긴다 (FR-20).
+- 오류: 해당 없음.
+- 트레이의 날짜와 시각은 브라우저에서만 그린다. 서버 HTML에는 빈 자리(`suppressHydrationWarning`)만 있고, 뜬 뒤 `Date`로 `YYYY-MM-DD`와 `HH:MM`을 채운다. 다음 분이 시작될 때 timer로 다시 그린다 (FR-14, FR-15, DR-10). 빌드 시각이 화면에 박히지 않는다.
+
+#### 4.2.4 시작 메뉴 (FR-16 ~ FR-19, FR-150)
+
+- 경로: 작업 표시줄 "메뉴" 버튼.
+- 입력: `tree`.
+- 처리: 메뉴 항목은 홈, 글 목록, 카테고리 ▸, 용어사전, 플레이그라운드, 프로필, RSS 구독이다 (FR-150). 카테고리는 상위 4개 ▸ 그 아래 카테고리로 펼쳐진다. 펼침은 hover와 클릭 둘 다 받는다(폰에는 hover가 없다) (FR-17). 항목을 고르면 `open`을 보내고 메뉴를 닫는다. 카테고리 항목은 그 카테고리의 폴더 창을 연다 (FR-18).
+- 응답: 메뉴 바깥의 `pointerdown`에서 닫힌다 (FR-19).
+- 오류: 해당 없음.
+
+#### 4.2.5 언어 전환 (FR-102 ~ FR-106)
+
+- 경로: 상단바 Languages 버튼 ▸ Korean, English.
+- 입력: 지금 주소, 지금 주소의 주인인 창.
+- 처리: 다른 언어의 주소를 만든다. 주소의 첫 조각(`kr`, `en`)만 바꾼다. 지금 주소가 글 주소이고 그 글의 `hasTranslation`이 false면 `/<다른 언어>/`로 간다 (FR-104). 이동은 일반 링크(`<a href>`)다. 언어가 바뀌면 셸 데이터가 전부 바뀌므로 문서를 새로 받는다.
+- 응답: 지금 언어 옆에 ✓가 붙는다 (FR-102). 영어 글 창의 번역본 띠와 원문 링크는 글 찾기와 읽기 부품이 그린다 (FR-106).
+- 오류: 해당 없음.
+
+Languages와 화면 모드는 같은 `DropdownMenu` 컴포넌트를 쓴다.
+
+#### 4.2.6 화면 모드 (FR-107 ~ FR-111)
+
+- 경로: 상단바 화면 모드 버튼 ▸ Light, Dark, System.
+- 입력: localStorage `theme` (`light`, `dark`, `system`. 없으면 `system`), `prefers-color-scheme`.
+- 처리: 고른 값을 localStorage에 넣고 `<html data-theme>`을 `light`나 `dark`로 바꾼다. `system`이면 `matchMedia('(prefers-color-scheme: dark)')`를 따르고 그 변화를 듣는다 (FR-108, FR-110).
+- 응답: 버튼은 고른 모드의 아이콘과 이름을 보여준다 (FR-107). giscus에는 `postMessage`로 테마를 알린다 (FR-111).
+- 오류: localStorage를 못 쓰면(차단) `system`으로 동작하고 저장하지 않는다.
+- 첫 화면이 번쩍이지 않게 `<head>`의 inline script가 첫 그리기 전에 localStorage를 읽어 `data-theme`을 붙인다 (FR-109). 이 script는 빌드 때 고정된 한 덩어리이고 CSP의 `script-src`가 허용한다 (9절).
