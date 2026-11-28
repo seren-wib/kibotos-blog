@@ -16,6 +16,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </li>
         ))}
       </ul>
+      <Link href={`/${locale}/blog/dev/git/`} data-testid="link-folder">dev/git folder</Link>
     </div>
   );
 }

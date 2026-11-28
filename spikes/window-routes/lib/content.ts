@@ -29,3 +29,13 @@ export async function loadPost(ref: PostRef) {
 }
 
 export const href = (r: PostRef) => `/${r.locale}/blog/${r.parent}/${r.category}/${r.slug}/`;
+
+export type CategoryRef = { locale: string; parent: string; category: string };
+
+export function listCategories(): CategoryRef[] {
+  const seen = new Map<string, CategoryRef>();
+  for (const p of listPosts()) seen.set(`${p.locale}/${p.parent}/${p.category}`, { locale: p.locale, parent: p.parent, category: p.category });
+  return [...seen.values()];
+}
+
+export const categoryHref = (c: CategoryRef) => `/${c.locale}/blog/${c.parent}/${c.category}/`;

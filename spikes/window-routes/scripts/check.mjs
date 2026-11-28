@@ -17,6 +17,8 @@ const check = (title, pass, detail = '') => {
 };
 const get = (path, headers = {}) => fetch(BASE + path, { redirect: 'manual', headers });
 
+const OLD_CHUNK = '.next/static/chunks/old-release-test.js';
+fs.writeFileSync(OLD_CHUNK, 'console.log("from an earlier release");');
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(PORT)], { stdio: 'ignore' });
 try {
   for (let i = 0; i < 50; i++) {
@@ -63,7 +65,31 @@ try {
   const rsc = await get(POST, { rsc: '1' });
   check('an RSC request without the _rsc query is redirected to a URL that has it', rsc.status === 307 && (rsc.headers.get('location') ?? '').includes('_rsc'), `${rsc.status} ${rsc.headers.get('location')}`);
 
-  // 5. browser
+  // 5. 404 pages (FR-114)
+  const dialogAttr = 'data-testid="not-found-dialog"';
+  const LOCALE_404 = ['/kr/nope/', '/kr/a/b/c/', '/kr/blog/dev/git/nope/', '/kr/blog/nope/', '/kr/foo.php'];
+  for (const path of LOCALE_404) {
+    const r = await get(path);
+    check(`${path} returns 404`, r.status === 404, `status ${r.status}`);
+  }
+  const outside = await get('/foo.php');
+  const outsideBody = await outside.text();
+  check('a path outside any locale (/foo.php) returns 404 from global-not-found with the dialog', outside.status === 404 && outsideBody.includes('shell top bar (global)') && outsideBody.includes(dialogAttr), `status ${outside.status}`);
+  check('a normal post page does not render the error dialog', !(await (await get(POST)).text()).includes(dialogAttr));
+  check('404 responses set no cookie', !outside.headers.has('set-cookie'));
+
+  // 6. images linked from the content folder, and static files from an earlier release
+  const img = await get('/static/images/test/pixel.png');
+  check('an image under the symlinked/junctioned public/static/images returns 200', img.status === 200 && (img.headers.get('content-type') ?? '').startsWith('image/png'), `${img.status} ${img.headers.get('content-type')}`);
+  check('headers() sets Cache-Control on that image', img.headers.get('cache-control') === 'public, max-age=31536000, immutable', img.headers.get('cache-control'));
+  const oldChunk = await get('/_next/static/chunks/old-release-test.js');
+  check('a chunk copied into .next/static from an earlier release is served', oldChunk.status === 200 && (await oldChunk.text()).includes('earlier release'), `${oldChunk.status}`);
+  check('it gets the immutable Cache-Control of /_next/static', (oldChunk.headers.get('cache-control') ?? '').includes('immutable'), oldChunk.headers.get('cache-control'));
+  const folder = await get('/kr/blog/dev/git/');
+  const folderBody = await folder.text();
+  check('category URL returns 200 with links to its posts in the first HTML', folder.status === 200 && folderBody.includes('href="/kr/blog/dev/git/post-a/"') && folderBody.includes('href="/kr/blog/dev/git/post-b/"'), `status ${folder.status}`);
+
+  // 7. browser
   let browser;
   for (const channel of ['chrome', 'msedge']) {
     try { browser = await chromium.launch({ channel }); break; } catch {}
@@ -118,7 +144,35 @@ try {
   await page.getByTestId('post-window').getByText('LAST-PARAGRAPH-MARKER-post-b-kr').waitFor();
   check('from a directly entered post, another post opens as a window and the entered page stays', (await page.getByTestId('post-full').count()) === 1 && new URL(page.url()).pathname === POST_B);
 
-  // 6. windows without a route of their own: URL by history.pushState only
+  // 8. folder window (intercepted category route) and a post opened from inside it
+  await page.goto(BASE + '/kr/');
+  await page.evaluate(() => { window.__sameDocument = true; });
+  await page.waitForLoadState('networkidle');
+  const folderDocs = [];
+  page.on('request', (r) => { if (r.resourceType() === 'document') folderDocs.push(r.url()); });
+  await page.getByTestId('link-folder').click();
+  await page.getByTestId('folder-window').waitFor();
+  check('opening a category from home shows the intercepted folder window and changes the URL', new URL(page.url()).pathname === '/kr/blog/dev/git/' && (await page.getByTestId('folder-full').count()) === 0);
+  await page.getByTestId('folder-window').getByTestId('folder-link-post-a').click();
+  await page.getByTestId('post-window').getByText('LAST-PARAGRAPH-MARKER-post-a-kr').waitFor();
+  check('a post opened from inside the folder window opens as a window and the folder window stays', new URL(page.url()).pathname === POST && (await page.getByTestId('folder-window').count()) === 1);
+  check('no document request while opening the folder and the post', folderDocs.length === 0 && (await page.evaluate(() => window.__sameDocument === true)), `${folderDocs.length} document requests`);
+  await page.goBack();
+  await page.waitForURL(BASE + '/kr/blog/dev/git/');
+  check('back from the post returns to the folder URL', new URL(page.url()).pathname === '/kr/blog/dev/git/');
+  await page.goto(BASE + '/kr/blog/dev/git/');
+  check('direct entry to the category URL renders the folder page inside the shell', (await page.getByTestId('folder-full').count()) === 1 && (await page.getByTestId('shell').count()) === 1);
+  for (const path of LOCALE_404) {
+    await page.goto(BASE + path);
+    check(`${path} shows the shell and the error dialog in the browser`, (await page.getByTestId('not-found-dialog').isVisible()) && (await page.getByTestId('shell').isVisible()));
+  }
+  const noJs404 = await browser.newContext({ javaScriptEnabled: false });
+  const p404 = await noJs404.newPage();
+  await p404.goto(BASE + '/kr/nope/');
+  check('the in-shell 404 needs JavaScript: with it off, the dialog is not in the page (recorded, not a requirement)', (await p404.getByTestId('not-found-dialog').count()) === 0);
+  await noJs404.close();
+
+  // 9. windows without a route of their own: URL by history.pushState only
   await page.goto(BASE + '/kr/');
   await page.evaluate(() => { window.__sameDocument = true; });
   await page.waitForLoadState('networkidle');
@@ -142,6 +196,7 @@ try {
   await browser.close();
 } finally {
   server.kill();
+  fs.rmSync(OLD_CHUNK, { force: true });
 }
 const passed = results.filter((r) => r.pass).length;
 console.log(`\n${passed}/${results.length} passed`);

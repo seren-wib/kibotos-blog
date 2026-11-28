@@ -2,3 +2,4 @@ node_modules/
 .next/
 next-env.d.ts
 check-result.json
+public/static/images
