@@ -3,9 +3,11 @@
 | ID | 요구사항 | 검증 |
 | --- | --- | --- |
 | FR-135 | 빌드는 설정으로 준 콘텐츠 폴더에서 글을 `blog/<locale>/<parent>/<category>/<file>.mdx` 경로로 읽는다. 경로가 상위 카테고리, 카테고리, slug, 언어를 정한다. | fixture 폴더의 글이 경로대로 분류된다. |
-| FR-136 | 글 frontmatter는 `title`, `date`(필수), `tags`, `summary`, `draft`, `lastmod`, `level`, `aiGenerated`(선택)를 읽는다. 필수 값이 없으면 빌드가 파일 이름과 함께 실패한다. | `title` 없는 fixture에서 빌드가 0이 아닌 코드로 끝나고 파일 이름이 출력된다. |
+| FR-136 | 글 frontmatter는 `title`, `date`(필수), `tags`, `summary`, `draft`, `lastmod`, `level`, `aiGenerated`(선택)를 읽는다. | fixture 글의 여덟 값이 읽은 결과와 같다. |
 | FR-137 | 빌드는 용어사전을 `glossary/<letter>.jsonl`에서 한 줄에 한 용어(`term`, `categories`, `ko`, `en`)로 읽는다. | fixture jsonl의 용어가 용어사전 창에 나온다. |
 | FR-138 | 빌드는 본문의 `[Term](glossary:<slug>)`를 용어 링크로 바꾼다. | 빌드된 HTML의 용어 링크가 `/<locale>/glossary/#<slug>`를 가리킨다. |
 | FR-139 | 용어사전에 없는 slug를 가리키는 용어 링크가 있으면 빌드가 파일 이름, slug와 함께 실패한다. | 없는 slug fixture에서 빌드가 실패하고 slug가 출력된다. |
 | FR-140 | 빌드는 카테고리 트리 파일에서 상위 카테고리의 언어별 이름, 카테고리 순서, 카테고리 표시 이름을 읽는다. 트리에 없는 폴더는 폴더 이름으로 보여준다. | 트리 순서와 화면 순서가 같고, 트리에 없는 폴더 fixture가 폴더 이름으로 보인다. |
 | FR-141 | 운영자는 명령 하나로 콘텐츠 폴더의 변경을 사이트에 반영한다. | 글 하나를 더한 뒤 명령을 돌리면 그 글 주소가 200이고 최신 글 창 맨 위에 있다. |
+| FR-170 | 글 frontmatter에 필수 값이 없으면 빌드가 파일 이름과 함께 실패한다. (2026-11-29 추가. FR-136에서 나눔) | `title` 없는 fixture에서 빌드가 0이 아닌 코드로 끝나고 파일 이름이 출력된다. |
+| FR-171 | 같은 언어에 slug가 같은 글이 둘 있으면 빌드가 두 파일 이름과 함께 실패한다. (2026-11-29 추가) | 같은 파일 이름을 두 카테고리에 둔 fixture에서 빌드가 실패하고 두 경로가 출력된다. |

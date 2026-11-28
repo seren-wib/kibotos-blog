@@ -13,15 +13,15 @@
 | NFR-7 | 신뢰성 | 콘텐츠 반영 중에도 요청이 실패하지 않는다. | 반영 명령을 돌리는 동안 1초 간격 `curl`에서 5xx 0건 |
 | NFR-8 | 보안 | 사이트는 HTTPS로만 열린다. HTTP 요청은 HTTPS로 리다이렉트된다. | `curl -I http://kibotos.dev/`의 응답이 301 또는 308이고 `Location`이 https다 |
 | NFR-9 | 보안 | 가정 공유기에 들어오는 포트를 열지 않는다. | 집 공인 IP의 80, 443 포트 스캔 결과 닫힘 |
-| NFR-10 | 보안 | 응답은 Content-Security-Policy 헤더를 갖고, 허용하는 외부 출처는 giscus와 (2차) AdSense뿐이다. | 응답 헤더의 CSP 출처 목록 |
-| NFR-11 | 보안 | 레포에는 시크릿, 토큰, 내부 호스트 이름, 내부 주소가 없다. | CI의 secret scan 0건 |
-| NFR-12 | 보안 | 플레이그라운드에서 실행하는 코드는 방문자 브라우저 안에서만 돈다. | 실행 중 서버로 가는 요청 본문에 코드가 없다 |
+| NFR-10 | 보안 | 응답은 Content-Security-Policy 헤더를 갖고, 허용하는 외부 출처는 giscus, Compiler Explorer(godbolt.org), Google Fonts(로고 글꼴 DotGothic16), (2차) AdSense뿐이다. | 응답 헤더의 CSP 출처 목록 |
+| NFR-11 | 보안 | 레포에는 시크릿, 토큰, 내부 호스트 이름, 내부 주소가 없다. | CI의 secret scan 0건, 사설 IP 대역과 tailnet 주소 패턴 grep 0건 |
+| NFR-12 | 보안 | 플레이그라운드의 SQL, HTML, JavaScript, Python 코드는 방문자 브라우저 안에서만 돈다. C와 C++ 코드는 Compiler Explorer로만 나간다. | 네 언어 실행 중 밖으로 나가는 요청 0건, C와 C++ 실행 중 요청의 host가 godbolt.org뿐 |
 | NFR-13 | 개인정보 | 서버는 쿠키를 굽지 않는다. | 응답에 `Set-Cookie` 헤더 0건 |
 | NFR-14 | 접근성 | 누를 수 있는 것은 `button`이나 `a` 요소이고 글자가 없는 것은 `aria-label`을 갖는다. | axe 검사의 name·role 위반 0건 |
 | NFR-15 | 접근성 | 장식(구름, 별, 달, 도심)은 `aria-hidden`이다. | 접근성 트리에 장식 요소 0개 |
 | NFR-16 | 접근성 | 본문 글자와 배경의 명암비는 Light, Dark 모두 4.5:1 이상이다. | axe 검사의 color-contrast 위반 0건 (글 창 본문) |
 | NFR-17 | 반응형 | 폭 1920과 390에서 문서에 가로 스크롤이 생기지 않는다. | 두 폭에서 `scrollWidth <= clientWidth` |
-| NFR-18 | 호환 | Chrome, Edge, Firefox, Safari의 최신 두 버전에서 1차 기능이 동작한다. | Playwright의 chromium, firefox, webkit에서 종단 테스트 통과 |
+| NFR-18 | 호환 | Chromium(Chrome, Edge), Firefox, WebKit(Safari) 엔진의 현재 버전에서 1차 기능이 동작한다. | Playwright의 chromium, firefox, webkit에서 종단 테스트 통과 |
 | NFR-19 | 호환 | JavaScript가 꺼져 있어도 글 주소에서 본문을 읽을 수 있다. | JavaScript를 끈 브라우저에서 본문 마지막 문단이 보인다 |
 | NFR-20 | 품질 | 사이트 안 링크 중 깨진 것이 없다. | 빌드 뒤 링크 검사에서 4xx·5xx 0건 |
 | NFR-21 | 품질 | 옛 블로그 사이트맵의 주소 279개는 전환 뒤 200이거나 리다이렉트 한 번 뒤 200이다. | 전환 전에 받아 둔 옛 사이트맵 주소 표를 `curl`로 돈 결과 |
@@ -31,3 +31,5 @@
 | NFR-25 | 유지보수 | 테스트와 CI 빌드는 레포의 fixture 콘텐츠만으로 돈다. | 콘텐츠 폴더가 없는 환경에서 CI 통과 |
 | NFR-26 | 비용 | 달마다 나가는 외부 서비스 비용은 0원이다. | CDN, GitHub, giscus 요금제가 무료 플랜 |
 | NFR-27 | 운영 | 콘텐츠 폴더는 하루 한 번 이상 Google Drive로 동기화된다. | 동기화 작업의 마지막 성공 시각이 24시간 이내 |
+| NFR-28 | 품질 | archive.kibotos.dev의 모든 화면은 noindex다. (2026-11-29 추가) | archive 주소 표본 10개의 응답에 `X-Robots-Tag: noindex` 헤더나 meta robots noindex가 있다 |
+| NFR-29 | 보안 | 응답은 `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options` 헤더를 갖는다. (2026-11-29 추가) | 글 주소 응답 헤더에 네 헤더가 있다 |

@@ -25,11 +25,13 @@
 /ads.txt
 /static/images/...                             글 이미지
 
-옛 주소 (옛 블로그 data/redirects.js 규칙 30개)  -> 지금 주소 (308 한 번)
+옛 주소 (옛 블로그 data/redirects.js 규칙 176개) -> 지금 주소 (308 한 번)
+언어 접두사 없는 그 밖의 주소                  -> /kr/... (308 한 번)
+.../page/<n>/ (옛 쪽 번호 주소)                -> 쪽 번호를 뗀 주소 (308 한 번)
 그 밖의 주소                                    404 오류 대화상자
 ```
 
-글 목록 창, 검색 결과 창, RSS 구독 창의 주소 형식은 SDD에서 정한다. 색인 대상이 아니다.
+글 목록 창, 검색 결과 창, RSS 구독 창의 주소 형식과, 홈에서 용어사전·프로필·플레이그라운드 창을 열 때 주소에 표시하는 형식은 SDD에서 정한다 (FR-151). 색인 대상이 아니다.
 
 ### 6.2 API
 
@@ -41,6 +43,8 @@
 | --- | --- | --- |
 | giscus | 브라우저 → giscus.app → GitHub Discussions | 옛 레포 Discussions, pathname mapping |
 | CDN | 방문자 → CDN → 서버 | 캐시, HTTPS |
+| Compiler Explorer | 브라우저 → godbolt.org | 플레이그라운드의 C, C++ 컴파일과 실행 |
+| Google Fonts | 브라우저 → Google | 로고 글꼴 DotGothic16 |
 | Google Search Console | 운영자 → Google | 사이트맵 제출, 새 글 URL 검사 |
 | Google AdSense (2차) | 브라우저 → Google | `ads.txt`, 수동 광고 단위 |
 | Google Drive | 서버 → Drive | 콘텐츠 폴더 백업 |
