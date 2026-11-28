@@ -7,5 +7,5 @@ Drive 폴더: 내 드라이브/projects-docs/kibotos-blog
 | 문서 | 폴더 | Google Docs | ID 범위 |
 | --- | --- | --- | --- |
 | 프로젝트 계획서 (SPMP) | [spmp/](spmp/README.md) | 만들기 전 | |
-| 요구사항 명세서 (SRS) | [srs/](srs/README.md) | 만들기 전 | DR-1 ~ DR-14, FR-1 ~ FR-171, NFR-1 ~ NFR-29, UC-1 ~ UC-11 |
+| 요구사항 명세서 (SRS) | [srs/](srs/README.md) | 만들기 전 | DR-1 ~ DR-14, FR-1 ~ FR-175, NFR-1 ~ NFR-30, UC-1 ~ UC-11 |
 | 설계 명세서 (SDD) | sdd/ (작성 전) | 만들기 전 | |

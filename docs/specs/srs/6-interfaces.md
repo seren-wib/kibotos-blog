@@ -5,7 +5,7 @@
 `<locale>`은 `kr` 또는 `en`이다. "색인"은 `/sitemap.xml`에 들어가는 주소다.
 
 ```
-/                                              -> /kr/ (308)
+/                                              -> /kr/ 또는 /en/ (브라우저 언어, 307)
 /<locale>/                                     홈: 셸 + 기본 창 3개                색인
 /<locale>/blog/<parent>/                       상위 카테고리 폴더 창               색인
 /<locale>/blog/<parent>/<category>/            카테고리 폴더 창                    색인
@@ -45,6 +45,7 @@
 | CDN | 방문자 → CDN → 서버 | 캐시, HTTPS |
 | Compiler Explorer | 브라우저 → godbolt.org | 플레이그라운드의 C, C++ 컴파일과 실행 |
 | Google Fonts | 브라우저 → Google | 로고 글꼴 DotGothic16 |
+| 방문 분석 도구 (SDD에서 고름) | 브라우저 → 분석 도구 | 조회 수, 유입 경로. 운영자는 그 도구의 대시보드에서 본다 |
 | Google Search Console | 운영자 → Google | 사이트맵 제출, 새 글 URL 검사 |
 | Google AdSense (2차) | 브라우저 → Google | `ads.txt`, 수동 광고 단위 |
 | Google Drive | 서버 → Drive | 콘텐츠 폴더 백업 |

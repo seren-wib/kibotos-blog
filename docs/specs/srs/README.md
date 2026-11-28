@@ -8,8 +8,8 @@ Google Docs: 만들기 전
 | --- | --- | --- |
 | [1-overview.md](1-overview.md) | 개요 | |
 | [2-domain.md](2-domain.md) | 도메인 요구사항 | DR-1 ~ DR-14 |
-| [3-functional/](3-functional/README.md) | 기능 요구사항 | FR-1 ~ FR-171 |
-| [4-nonfunctional.md](4-nonfunctional.md) | 비기능 요구사항 | NFR-1 ~ NFR-29 |
+| [3-functional/](3-functional/README.md) | 기능 요구사항 | FR-1 ~ FR-175 |
+| [4-nonfunctional.md](4-nonfunctional.md) | 비기능 요구사항 | NFR-1 ~ NFR-30 |
 | [5-use-cases.md](5-use-cases.md) | 사용사례 | UC-1 ~ UC-11 |
 | [6-interfaces.md](6-interfaces.md) | 외부 인터페이스 | |
 | [7-decisions.md](7-decisions.md) | 확정과 미결 | |
