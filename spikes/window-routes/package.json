@@ -1,0 +1,22 @@
+{
+  "name": "spike-window-routes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build",
+    "start": "next start -p 3210",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@mdx-js/mdx": "3.1.1",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "playwright-core": "1.65.1",
+    "typescript": "^5"
+  }
+}
