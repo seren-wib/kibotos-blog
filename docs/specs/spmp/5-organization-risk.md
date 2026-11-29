@@ -39,4 +39,4 @@
 | 같은 cluster의 다른 프로젝트가 자원을 다 쓴다 (2026-11-30 추가) | worker 노드 하나를 여러 프로젝트가 같이 써서 블로그 Pod가 밀려나거나 빌드 Job이 못 뜬다 | 블로그 Helm values와 Job manifest에 CPU·메모리 requests와 limits를 적는다. namespace별 ResourceQuota와 LimitRange는 seren-infra가 건다 |
 | 글만 바꾼 빌드가 같은 image tag를 덮는다 (2026-11-30 추가) | Argo CD가 바뀐 것을 못 보고, 되돌릴 직전 image가 사라진다 | tag를 코드 sha와 콘텐츠 hash로 만든다(FR-273). 되돌리기는 직전 tag로 한다(FR-278) |
 | rolling update 동안 옛 Pod와 새 Pod가 섞인다 (2026-11-30 추가) | 열려 있던 탭이 옛 JS chunk를 받으려다 404를 받는다 (NFR-7) | 빌드 Job이 직전 image 2개의 `.next/static`을 새 image에 넣는다(FR-276). 새 Pod는 준비가 끝난 뒤에만 요청을 받는다(FR-280) |
-| control plane VM 비용이 달마다 10달러 한도를 넘는다 (2026-11-30 추가) | 체험 크레딧이 끝나는 2027-02-28 뒤에는 달마다 35.28달러 안팎(4.1)이 실제 지출이 된다 | 비용과 한도는 seren-infra 몫이다. 블로그가 지는 것은 cluster가 없어질 때 블로그도 내려간다는 위험이고, 그때는 CDN 캐시와 점검 화면이 맡는다. 한도는 8.2 미결 |
+| control plane VM 비용이 달마다 10달러 한도를 넘는다 (2026-11-30 추가) | 만료일까지는 체험 크레딧으로 내서 0원이지만(8.1), 체험 크레딧이 끝나는 2027-02-28 뒤에는 달마다 35.28달러 안팎(4.1)이 실제 지출이 된다 | 비용과 한도는 seren-infra 몫이다. 블로그가 지는 것은 cluster가 없어질 때 블로그도 내려간다는 위험이고, 그때는 CDN 캐시와 점검 화면이 맡는다. 만료 뒤에 어떻게 낼지는 8.2 미결 |
