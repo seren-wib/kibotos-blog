@@ -65,7 +65,7 @@
 | `FR-169 favicon is 200` | FR-169 | favicon 요청이 200이다. 모서리 픽셀의 alpha는 4절이 본다 |
 | `FR-101, FR-158, FR-159, FR-160 tool window addresses are 200` | FR-101, FR-158, FR-159, FR-160 | `/<locale>/about/`, `/<locale>/playground/`, 언어 6개의 `/<locale>/playground/<lang>/`, `/<locale>/glossary/`가 200이다 |
 | `FR-249, NFR-19 the privacy address serves the full policy in server HTML` | FR-249, NFR-19 | `/kr/privacy/`와 `/en/privacy/`가 200이고, JavaScript 없이 받은 HTML에 방침의 마지막 항목이 있다. `/en/` 쪽 본문에 한글이 없다. 사이트맵에는 이 주소가 없다 (SDD 4.10.11) |
-| `FR-250 the policy HTML has the seven section titles` | FR-250 | 수집 항목, 수집 목적, 보유 기간, 정보를 받는 제3자, 자동 수집 장치와 거부 방법, 국외 이전, 연락처의 제목이 있다 |
+| `FR-250 the policy HTML has the ten section titles` | FR-250 | 수집 항목, 수집 목적, 보유 기간과 파기, 정보를 받는 제3자, 처리를 맡긴 업체, 자동 수집 장치와 거부 방법, 국외 이전, 방문자의 권리와 행사 방법, 동의 선택이 기기에만 저장된다는 것, 책임자와 연락처의 제목이 있다 |
 | `FR-251 the policy table lists exactly the tools of the collected list` | FR-251 | 방침 HTML의 표에 든 도구 이름과 `collected.ts`의 도구 이름이 같다 |
 | `FR-252 the policy has the ad paragraph and the ad settings link` | FR-252 | 광고 문단이 있고 `https://www.google.com/settings/ads`로 가는 링크가 있다 |
 | `FR-254 the policy shows its last updated date` | FR-254 | `YYYY-MM-DD` 날짜가 있고 방침 문안 frontmatter의 `updated` 값과 같다 |
@@ -128,12 +128,12 @@ Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 �
 | `NFR-22 check:assets finds no picture, font or cursor missing from the asset list` | NFR-22 | `docs/assets.md`와 `public/`의 파일을 대조해 빠진 것이 0개다 |
 | `NFR-23 check:test-names finds no test without a requirement ID` | NFR-23 | Vitest와 Playwright가 찍은 테스트 이름 중 요구사항 ID로 시작하지 않는 것이 0개다 |
 | `NFR-32 check:strings finds no Hangul literal outside the dictionaries` | NFR-32 | 사전 파일 밖 컴포넌트 소스의 한글 문자열 리터럴이 0개다 |
-| `DR-17 check:collected finds no CSP origin missing from the collected list` | FR-251 | 기본 빌드의 CSP와, 광고 설정 값과 GA4 측정 ID를 준 CSP의 외부 출처마다 `collected.ts`에 그 도구의 줄이 있다. AdSense와 GA4의 줄이 여기서 확인된다. 없으면 0이 아닌 코드로 끝나고 출처가 출력된다 |
+| `DR-17 check:collected finds no CSP origin missing from the collected list` | FR-251 | 기본 빌드의 CSP와, 광고 설정 값과 GA4 측정 ID를 준 CSP의 외부 출처마다 `collected.ts`에 그 출처를 `origins`에 가진 도구의 줄이 있다. AdSense와 GA4의 줄이 여기서 확인된다. 없으면 0이 아닌 코드로 끝나고 출처가 출력된다 |
 | `NFR-11 check:repo and gitleaks find no secret or internal address` | NFR-11 | gitleaks 0건, 사설 IP 대역과 tailnet 주소 패턴 0건이다 |
 
 - `check:assets` (NFR-22): `public/`에서 git에 든 그림, 글꼴, 커서 파일만 본다. 빌드가 만드는 것(`public/og/`, `public/data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `static/images` 연결)은 뺀다 (SDD 2.1). 그 파일들은 콘텐츠에서 나온 것이라 자산 목록의 대상이 아니다.
 - `check:strings` (NFR-32): 정규식이 아니라 TypeScript compiler API로 소스를 읽어 AST에서 찾는다. 보는 노드는 문자열 리터럴, template literal, JSX 안의 글자(JSXText), `aria-label`과 `title` 같은 JSX 속성 값이다. 주석은 AST에 없어서 걸리지 않는다. 대상은 `src/`에서 `src/i18n/`의 사전 파일을 뺀 것이다.
-- `check:collected` (DR-17): `scripts/check-collected.ts`가 `contentSecurityPolicy`가 만든 값에서 외부 출처를 뽑아 `missingCollectedTools`에 넘긴다. 광고 설정 값과 GA4 측정 ID를 준 경우와 안 준 경우를 둘 다 본다. 외부 출처를 더하고 목록을 안 고친 PR이 여기서 실패한다. CSP에 출처가 드러나지 않는 수집은 이 검사가 못 본다 (1.5).
+- `check:collected` (DR-17): `scripts/check-collected.ts`가 `contentSecurityPolicy`가 만든 값에서 외부 출처를 뽑아 `missingCollectedTools`에 넘긴다. 맞추는 기준은 도구 이름이 아니라 `CollectedItem`의 `origins`다. 광고 설정 값과 GA4 측정 ID를 준 경우와 안 준 경우를 둘 다 본다. 외부 출처를 더하고 목록을 안 고친 PR이 여기서 실패한다. CSP에 출처가 드러나지 않는 수집은 이 검사가 못 본다 (1.5).
 - `check:repo` (NFR-11): git에 든 파일 전체(문서와 테스트 포함)에서 다음 패턴을 찾는다. `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`(tailnet이 쓰는 대역)에 드는 IPv4 주소와 `.ts.net`으로 끝나는 이름이다. 문서에 예시로 적어야 하는 값은 `scripts/check-repo.allow`에 파일 경로와 값을 한 줄씩 적어 허용하고, 이 파일을 고치는 PR은 리뷰에서 줄마다 본다.
 - gitleaks (NFR-11): PR에서는 그 PR의 커밋 범위를, `main` push에서는 전체 이력을 본다. 전체 이력을 보려면 checkout이 `fetch-depth: 0`이어야 한다. 규칙과 허용 목록은 `.gitleaks.toml` 하나에 둔다.
 - 패턴으로 못 잡는 것: 알려진 접미사가 없는 내부 host 이름(기기 이름, 사설 DNS 이름)은 어떤 패턴에도 걸리지 않는다. 이것은 PR 리뷰에 기댄다. NFR-11의 "0건"은 위 패턴과 gitleaks 규칙에 대한 것이다.

@@ -106,7 +106,8 @@
 | `FR-256 ConsentCard has no button other than accept and reject` | FR-256 | 카드 안 `button`이 "수락"과 "거부" 둘뿐이다 |
 | `FR-257, FR-258 ConsentCard is rendered only while consent is unset` | FR-257, FR-258 | 상태가 `unset`이면 보이고, "수락"이나 "거부"를 누르면 사라지며, `accepted`나 `rejected`로 시작하면 처음부터 없다 |
 | `FR-259 AdSlot renders nothing unless consent is accepted` | FR-259 | 광고 설정 값이 있어도 `unset`과 `rejected`에서는 아무것도 그리지 않고 script 요소를 붙이지 않는다. `accepted`에서는 그린다 |
-| `FR-260, FR-263, FR-265 Ga4 adds the gtag script only with a measurement ID and accepted consent` | FR-260, FR-263, FR-265 | 측정 ID가 있고 동의가 `accepted`일 때만 gtag script 요소가 하나 붙고 `gtag('config', <측정 ID>)`가 정확히 한 번 불린다. 다시 그려져도 늘지 않는다. `unset`, `rejected`, 측정 ID 없음에서는 script도 호출도 없다 |
+| `FR-260, FR-263, FR-265 Ga4 adds the gtag script only with a measurement ID and accepted consent` | FR-260, FR-263, FR-265 | 측정 ID가 있고 동의가 `accepted`일 때만 gtag script 요소가 하나 붙고 `gtag('js', …)`와 `gtag('config', <측정 ID>)`가 한 번씩 불린다. 다시 그려져도 늘지 않는다. `unset`, `rejected`, 측정 ID 없음에서는 script도 호출도 없다 |
+| `FR-270 ConsentCard shows again for a rejected choice older than one year` | FR-270 | 가짜 시계 기준 366일 전의 거부가 저장돼 있으면 카드가 보이고, 364일 전이면 보이지 않는다. 366일 전의 수락이면 보이지 않는다 |
 | `FR-214 the info dialog shows logo, name, tagline, repo link and font licence` | FR-214 | 다섯 요소가 있고 레포 링크의 `href`가 사이트 설정의 레포 주소다 |
 | `FR-219 the properties dialog shows name, kind, address and the post count of a folder` | FR-219 | `dev` 폴더 아이콘의 대화상자에 이름, "폴더", 주소, 준 글 수가 있다 |
 
@@ -253,12 +254,15 @@
 
 #### 광고 단위, 개인정보 동의, GA4 (광고 빌드)
 
-가짜 광고 설정 값과 가짜 GA4 측정 ID를 준 빌드에서 돈다. "기본 빌드"라고 적은 행만 기본 빌드에서 돈다. 표의 "수락한 브라우저"는 `addInitScript`로 localStorage `consent`에 `accepted`를 넣고 시작한 것이고, "거부한 브라우저"는 `rejected`를 넣은 것이며, "선택 전"은 저장소가 빈 것이다 (1.2). 광고 단위는 수락한 브라우저에만 보이므로 (FR-259) 광고를 보는 행은 수락한 브라우저로 돈다.
+가짜 광고 설정 값과 가짜 GA4 측정 ID를 준 빌드에서 돈다. "기본 빌드"라고 적은 행만 기본 빌드에서 돈다. 표의 "수락한 브라우저"는 `addInitScript`로 localStorage `consent`에 `accepted`를 넣고 시작한 것이고, "거부한 브라우저"는 `rejected`를 넣은 것이며, "선택 전"은 저장소가 빈 것이다. 동의 상태를 적지 않은 행은 기본값인 거부로 돈다 (1.2). 광고 단위는 수락한 브라우저에만 보이므로 (FR-259) 광고를 보는 행은 수락한 브라우저로 돈다.
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
-| `FR-149 an accepted browser sees one square ad slot after the whole body` | FR-149 | 수락한 브라우저의 글 창에 광고 단위 요소가 1개이고, 본문 전체의 마지막 요소 뒤, 이전·다음 글 앞에 있다. viewport 폭 1920과 390 둘 다에서 그려진 폭과 높이가 같고 본문 단보다 넓지 않다. 정사각형의 최대 크기는 값으로 보지 않는다 |
+| `FR-149 an accepted browser sees one square ad slot after the whole body` | FR-149 | 수락한 브라우저의 글 창에 광고 단위 요소가 1개이고, 본문 전체의 마지막 요소 뒤, 이전·다음 글 앞에 있다. viewport 폭 1920과 390 둘 다에서 그려진 폭과 높이가 같고 본문 단보다 넓지 않다. 정사각형의 최대 폭 값은 구현 때 정하므로 값은 보지 않는다. `ins` 요소에 `data-ad-format`과 `data-full-width-responsive` 속성이 없다 (SDD 4.10.9) |
 | `FR-149 two open post windows each have exactly one ad slot` | FR-149 | 수락한 브라우저에서 글 창 두 개를 같이 열면 창마다 광고 단위 요소가 1개씩이다. 창 수에 따른 상한이 없다 |
+| `FR-149 the ad is requested once, and only while its post window is shown` | FR-149 | 수락한 브라우저에서 글 창을 열자마자 최소화하면 대역 AdSense script가 센 `adsbygoogle.push` 횟수가 0이고, 창을 다시 보이면 1이 된다. 다시 최소화했다 보여도 늘지 않는다 (SDD 4.10.9) |
+| `FR-259, FR-263 accepting mid-session shows the ad and loads gtag without a reload` | FR-259, FR-263 | 선택 전 브라우저로 글 창을 열어 둔 채 "수락"을 누르면, 문서를 다시 불러오지 않고 그 글 창에 광고 단위가 생기며 gtag script 요청이 1건 나간다 (SDD 4.10.12) |
+| `FR-259, FR-260 rejecting in another tab makes this tab leave accepted and reload` | FR-259, FR-260 | 한 context에 수락한 페이지 둘을 열고 한쪽의 방침 창에서 다시 골라 거부하면, 다른 쪽 페이지가 `storage` 이벤트를 받아 문서를 다시 불러오고 그 뒤 AdSense 출처와 GA4 출처로 나가는 요청이 0건이다 |
 | `FR-269 there is no ad slot inside the post body or on non-post screens` | FR-269 | 수락한 브라우저에서 h2가 3개인 fixture 글의 본문 요소 안에 광고 단위 요소가 0개이고, 홈과 폴더 창과 용어사전 창에 광고 단위 요소가 0개다 |
 | `FR-228 the ad slot is preceded by the ad label` | FR-228 | 수락한 브라우저에서 광고 단위 바로 앞에 "광고"(EN: "Advertisement")가 있다 |
 | `FR-230 the ad script is requested only on screens with a post window` | FR-230 | 수락한 브라우저에서 홈, 카테고리 폴더, 용어사전 주소를 열어 둔 동안 AdSense 출처 요청이 0건이고, 글 창을 열면 생긴다 |
@@ -268,10 +272,13 @@
 | `FR-260 unset and rejected browsers send nothing to GA4` | FR-260 | 저장소가 빈 브라우저와 거부한 브라우저로 화면을 돈 뒤 `www.googletagmanager.com`과 `*.google-analytics.com`으로 나가는 요청이 0건이고 `document.cookie`가 비어 있다. 대역 beacon(FR-175)은 선택과 무관하게 불린다 |
 | `FR-263 an accepted browser requests the gtag script once` | FR-263 | 수락한 브라우저로 홈을 열면 gtag script 요청이 1건이다. 창을 더 열어도 늘지 않는다 |
 | `FR-265 an accepted browser on the default build sends nothing to GA4` | FR-265 | 측정 ID 없는 기본 빌드에서 수락한 브라우저로 홈을 열면 GA4 출처로 나가는 요청이 0건이다 |
-| `FR-266 an accepted browser's dataLayer holds only the config call` | FR-266 | 수락한 브라우저에서 글 창을 열고 검색하고 바깥 링크를 누른 뒤 `window.dataLayer`에 사이트가 넣은 항목이 `js`와 측정 ID `config`뿐이다. 화면 조회와 자동 측정은 실제 gtag script의 일이라 여기서 보이지 않고 8절 25가 본다 |
+| `FR-266 an accepted browser's dataLayer holds only js, config and scroll entries` | FR-266 | 수락한 브라우저에서 글 창을 열어 끝까지 내리고 검색하고 바깥 링크를 누른 뒤 `window.dataLayer`에 사이트가 넣은 항목이 `js`, 측정 ID `config`, 글 창의 `scroll` 이벤트뿐이다. 화면 조회와 자동 측정은 실제 gtag script의 일이라 여기서 보이지 않고 8절 25가 본다 |
+| `FR-271 scrolling a post body to 90 percent sends one scroll event` | FR-271 | 수락한 브라우저에서 글 창 본문을 끝까지 내리면 `dataLayer`에 `scroll` 이벤트가 그 글 주소와 함께 한 번 들어가고, 다시 올렸다 내려도 늘지 않는다. 절반만 내리면 0번이다. 글 창이 둘이면 창마다 한 번이다. 본문이 창보다 짧은 글은 열자마자 한 번이다. 거부한 브라우저에서는 0번이다 |
 | `FR-255 the consent card shows on a first visit` | FR-255 | 저장소가 빈 브라우저로 홈을 열면 카드가 보이고 네 요소가 있다. 방침 링크의 `href`가 `/<locale>/privacy/`다 |
 | `FR-256 the consent card stays across windows and reloads until a choice is made` | FR-256 | 카드가 보이는 채로 글 창을 열고 닫고 문서를 다시 불러와도 카드가 있다 |
 | `FR-257 accepting closes the card for this and later visits` | FR-257 | 수락 뒤 카드가 없고, 문서를 다시 불러와도 없다 |
 | `FR-258 rejecting closes the card for this and later visits` | FR-258 | 거부 뒤 카드가 없고, 문서를 다시 불러와도 없다 |
 | `FR-261 choosing again from the policy window brings the card back` | FR-261 | 수락한 브라우저에서 방침 창의 "동의 다시 선택"을 누르면 문서가 다시 불리고 카드가 보인다. 거기서 거부하면 그 뒤 글 창에서 AdSense 출처와 GA4 출처로 나가는 요청이 0건이다 |
 | `FR-262 the consent card does not block the screen` | FR-262 | 카드가 보이는 채로 바탕화면 아이콘을 더블클릭하면 창이 열리고, 글 창 본문을 스크롤할 수 있다 |
+| `FR-262 the card leaves the end of a post reachable at width 390` | FR-262 | 폭 390에서 카드가 보이는 채로 글 창을 끝까지 내리면 이전·다음 글 링크와 댓글 자리가 카드의 사각형과 겹치지 않는다. 창 영역 아래에 카드 높이만큼 여백이 있다 (SDD 4.10.12, SCR-20) |
+| `FR-270 the card comes back a year after a rejection` | FR-270 | 거부를 저장한 뒤 clock을 366일 뒤로 두고 다시 열면 카드가 보이고, 364일 뒤면 보이지 않는다. 수락을 저장하고 366일 뒤로 두면 보이지 않는다 |

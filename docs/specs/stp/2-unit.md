@@ -123,12 +123,14 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-216 menuPosition keeps the menu inside the viewport` | FR-216 | 오른쪽 아래 끝 좌표를 줘도 네 변이 viewport 안이다 |
 | `FR-213 sortIcons orders by name and back to the default order` | FR-213 | `name`이면 사전 순서, `default`면 FR-2의 순서다 |
 | `FR-218 iconPath returns the window address, or home for the latest posts icon` | FR-218 | 용어사전은 `/<locale>/glossary/`, 최신 글은 홈 주소다 |
-| `DR-17 missingCollectedTools lists CSP origins that have no line in the collected list` | FR-251 | 목록에 줄이 없는 외부 출처를 주면 그 출처가 나오고, 전부 있으면 빈 배열이다 |
-| `FR-266 the source calls gtag in one place and passes no user identifier` | FR-266 | `src/`를 TypeScript AST로 읽어 `gtag` 호출을 찾으면 `Ga4`의 측정 ID 설정(`config`) 하나뿐이고, 인자에 `user_id`와 사용자 속성(`user_properties`)이 없다. `dataLayer.push`를 직접 부르는 곳도 없다 |
-| `FR-261 clearConsent removes the GA cookies of this site` | FR-261 | `_ga`와 `_ga_`로 시작하는 이름을 돌려주는 가짜 쿠키 접근자를 넣어 부르면 그 이름들에 `remove`가 불리고 다른 쿠키에는 불리지 않는다 (SDD 5.6.11) |
+| `DR-17 missingCollectedTools lists CSP origins that no collected item names in its origins` | FR-251 | 어느 항목의 `origins`에도 없는 외부 출처를 주면 그 출처가 나오고, 전부 있으면 빈 배열이다 |
+| `FR-266 the source calls gtag only for js, config and the post scroll event` | FR-266 | `src/`를 TypeScript AST로 읽어 `gtag` 호출을 찾으면 시작 호출(`js`), 측정 ID 설정(`config`), 글 창 스크롤 이벤트(FR-271) 셋뿐이고, 인자에 `user_id`와 사용자 속성(`user_properties`)이 없다. `dataLayer.push`를 직접 부르는 곳도 없다 |
+| `FR-271 reachedDepth is true at 90 percent and for a body that does not scroll` | FR-271 | `scrollTop + clientHeight`가 `scrollHeight`의 90% 이상이면 참, 절반이면 거짓이다. `scrollHeight`가 `clientHeight` 이하인 짧은 글은 참이다 |
+| `FR-261, NFR-30 removeAnalyticsCookies removes _ga cookies for the host and the registrable domain` | FR-261, NFR-30 | `_ga`, `_ga_ABC`, 다른 이름을 돌려주는 가짜 쿠키 접근자를 넣어 부르면 `_ga`와 `_ga_`로 시작하는 이름마다 `remove`가 두 번 불린다. 한 번은 `domain` 없이, 한 번은 준 `domain`으로, 둘 다 `path: '/'`다. 다른 이름에는 불리지 않는다 |
 | `FR-255 readConsent returns unset for a missing, broken or unreadable value` | FR-255 | 값이 없거나 JSON이 아니거나 저장소가 던지면 `unset`이다 |
+| `FR-270 readConsent expires a rejected choice after one year and never an accepted one` | FR-270 | 가짜 날짜 기준 거부가 366일 전이면 `unset`, 364일 전이면 `rejected`다. 수락은 366일 전이어도 `accepted`다 |
 | `FR-257, FR-258 writeConsent stores the choice with the date and readConsent returns it` | FR-257, FR-258 | `accepted`나 `rejected`를 쓰면 `consent`에 `{ choice, date }`가 있고 읽은 값이 그 선택이다. 쓰기에 실패해도 던지지 않는다 |
-| `FR-261 clearConsent removes the stored choice` | FR-261 | 지운 뒤 읽은 값이 `unset`이다 |
+| `FR-261 clearConsent removes the stored choice` | FR-261 | 지운 뒤 읽은 값이 `unset`이다. 쿠키는 건드리지 않는다. 쿠키는 다시 불러온 문서에서 `removeAnalyticsCookies`가 지운다 (SDD 4.10.12) |
 | `FR-229 adConfig returns nothing without publisher and slot ids` | FR-229 | 게시자 ID나 글 끝 광고 단위 ID가 없으면 광고 자리가 없다 |
 | `FR-247 wrapTitle wraps to three lines and ends with an ellipsis` | FR-247 | 80자 제목에서 줄이 3개이고 마지막 줄이 `…`로 끝난다 |
 | `FR-224 generateOgImages draws each card with the category name and title of its locale` | FR-224 | fixture의 KR 글과 EN 번역본에 대해 카드 생성 함수가 받는 카테고리 이름과 제목이 각각 그 언어의 값이다 |

@@ -57,8 +57,8 @@ tools/
 | giscus (`giscus.app`) | Playwright가 그 출처의 요청을 가로채 빈 문서를 준다. 테스트는 요청의 query(repo, 찾는 낱말, 테마)를 본다 | FR-72, FR-73, FR-111 |
 | Compiler Explorer (`godbolt.org`) | 단위와 컴포넌트는 가짜 `fetch`, 브라우저 테스트는 요청 가로채기로 정해 둔 응답을 준다 | FR-98, NFR-12 |
 | Cloudflare Web Analytics (`static.cloudflareinsights.com`, `cloudflareinsights.com`) | 빌드에 가짜 token을 준다. beacon script 요청을 가로채, 문서를 열 때와 `history.pushState`가 불릴 때 보고 요청을 한 건씩 보내는 대역 script를 준다. 테스트는 보고 요청 건수를 센다. 동의와 무관하게 돌고, GA4가 들어온 뒤에도 같이 돈다 (SDD 4.10.13) | FR-175, NFR-30 |
-| AdSense (`pagead2.googlesyndication.com`) | 가짜 게시자 ID와 광고 단위 ID를 준 빌드에서 그 출처의 요청을 가로채 빈 script를 준다. 테스트는 그 출처로 나간 요청의 건수를 센다. 광고가 그려져야 하는 테스트는 동의를 수락한 상태로 시작한다 (아래). 실제 광고는 오지 않는다 | FR-149, FR-230, FR-231, FR-259 |
-| Google Analytics 4 (`www.googletagmanager.com`, `*.google-analytics.com`) | 가짜 측정 ID를 준 빌드에서 gtag script 요청을 가로채 빈 script를 준다. 테스트는 그 요청의 건수와, 사이트가 `gtag()`로 넣은 `window.dataLayer` 항목을 본다. 실제 gtag script가 하는 일(화면 조회 세기, 자동 측정, 쿠키 쓰기, 수집 주소로 보내기)은 빈 script에서 일어나지 않으므로 FR-264와 FR-267은 8절 25가 실제 속성으로 본다 | FR-260, FR-263, FR-265, FR-266 |
+| AdSense (`pagead2.googlesyndication.com`) | 가짜 게시자 ID와 광고 단위 ID를 준 빌드에서 그 출처의 요청을 가로채 대역 script를 준다. 대역은 `window.adsbygoogle.push`가 불린 횟수를 센다. 테스트는 그 출처로 나간 요청의 건수와 `push` 횟수를 본다. 광고가 그려져야 하는 테스트는 동의를 수락한 상태로 시작한다 (아래). 실제 광고는 오지 않는다 | FR-149, FR-230, FR-231, FR-259 |
+| Google Analytics 4 (`www.googletagmanager.com`, `*.google-analytics.com`) | 가짜 측정 ID를 준 빌드에서 gtag script 요청을 가로채 빈 script를 준다. 테스트는 그 요청의 건수와, 사이트가 `gtag()`로 넣은 `window.dataLayer` 항목(`js`, `config`, 글 창의 `scroll` 이벤트)을 본다. 실제 gtag script가 하는 일(화면 조회 세기, 자동 측정, 쿠키 쓰기, 수집 주소로 보내기)은 빈 script에서 일어나지 않으므로 FR-264와 FR-267은 8절 25가 실제 속성으로 본다 | FR-260, FR-263, FR-265, FR-266, FR-271 |
 | Cloudflare API (cache 비우기) | 배포 명령 테스트에서 `curl`을 가짜 명령으로 바꿔 부른 인자만 기록한다 | FR-141 |
 | 점검 화면 Worker가 부르는 원래 경로 | `handle(request, fetchOrigin)`의 `fetchOrigin`에 가짜 응답을 넣는다 | FR-232, FR-237 |
 
@@ -69,14 +69,14 @@ tools/
 - 시간은 가짜 타이머. 단위와 컴포넌트는 Vitest의 가짜 타이머(`vi.useFakeTimers`, `vi.setSystemTime`), 브라우저는 Playwright의 clock을 쓴다. 대상은 트레이의 날짜와 시각(FR-14, FR-15), NEW! 표시(FR-147), 바탕 장면의 빛 효과(FR-180 ~ FR-183), 안 읽은 공지의 30일(FR-201), 부팅 화면의 1.5초(FR-209)다. 시간대는 Playwright의 `timezoneId`로 바꾼다 (FR-196).
 - 시크릿은 가짜 값만. CI에는 시크릿이 없다 (SDD 10). 테스트 빌드가 받는 값은 가짜 beacon token과 가짜 광고 설정 값뿐이고 둘 다 공개 값의 자리다.
 - 광고와 GA4 테스트는 빌드 두 벌로 돈다 (SDD 10). 기본 빌드는 광고 설정 값과 GA4 측정 ID가 없고, 광고 빌드는 가짜 광고 설정 값과 가짜 `NEXT_PUBLIC_GA_MEASUREMENT_ID`를 같이 준다. 측정 ID용 빌드를 따로 두지 않는 것은 CI의 빌드 횟수를 셋으로 지키기 위해서다 (7.1). 그래서 "광고만 있고 GA4는 없는 빌드"와 그 반대는 빌드로 확인하지 않고, 두 값이 서로 독립인 것은 `contentSecurityPolicy`의 단위 테스트(2.5)와 컴포넌트 테스트(4.1)가 본다. 기본 빌드가 전환 때의 운영 상태와 같다.
-- 동의 상태는 테스트가 정해서 시작한다. `addInitScript`로 페이지가 뜨기 전에 localStorage `consent`에 `{ choice, date }`를 넣는다. 수락한 경우는 `accepted`, 거부한 경우는 `rejected`를 넣고, 선택 전은 저장소를 비워 둔다. `AdSlot`과 `Ga4`는 동의가 `accepted`일 때만 일하므로 (FR-259, FR-260), 광고나 GA4가 있어야 하는 테스트는 전부 수락한 상태로 시작한다. 그 밖의 테스트는 저장소가 빈 채로 돈다. 그때는 동의 카드가 떠 있고, 카드가 다른 조작을 막지 않는다는 것(FR-262)을 모든 테스트가 같이 확인하는 셈이다.
+- 동의 상태는 테스트가 정해서 시작한다. 기본값은 거부다. 모든 테스트가 `addInitScript`로 페이지가 뜨기 전에 localStorage `consent`에 `{ choice: 'rejected', date }`를 넣는다. 날짜는 테스트의 가짜 시계 기준 오늘이다(1년이 지나면 FR-270이 카드를 다시 띄운다). 동의 카드가 떠 있으면 카드가 클릭을 가로채고 화면 캡처에 찍히기 때문이다. 저장소를 비운 채 시작하는 것은 동의 카드를 보는 행(FR-255 ~ FR-258, FR-261, FR-262, FR-270, UC-15)뿐이다. `AdSlot`과 `Ga4`는 동의가 `accepted`일 때만 일하므로 (FR-259, FR-260), 광고나 GA4가 있어야 하는 행은 `accepted`를 넣고 시작한다. 저장소의 키를 세는 행(NFR-30, 6.5의 키)은 `consent` 키가 미리 들어 있다는 것을 감안한다.
 - 클립보드는 세 엔진의 권한 모델이 달라, 페이지가 뜨기 전에 `navigator.clipboard.writeText`를 기록 함수로 바꿔 넣고 부른 값을 본다 (FR-63, FR-93, FR-218).
 - 코드 coverage 수치는 목표로 두지 않는다. 추적 기준은 요구사항 ID다. 테스트 행이 없는 요구사항과 요구사항 ID가 없는 테스트가 gap이고, 스크립트가 둘 다 센다 (1.5).
 - 측정값이 목표인 요구사항(NFR-1, NFR-2, NFR-3, NFR-5, NFR-33, NFR-34)의 수치는 구현 전에 잡은 값이다 (SRS 7.2). 잰 값은 9절에 적는다.
 
 ### 1.3 명령
 
-`CONTENT_DIR=tests/fixtures/content`를 넣어 주는 것은 `test:`로 시작하는 script뿐이다. `build`, `check:content`, `generate`는 `CONTENT_DIR`을 넣지 않고 환경에 있는 값을 그대로 쓴다. 값이 없으면 실패한다. 이 셋이 fixture를 기본값으로 가지면 "`CONTENT_DIR` 없이 실패한다"는 테스트(3.1의 NFR-25 행)가 통과할 수 없고, 서버에서 환경 변수가 빠졌을 때 fixture로 빌드된 사이트가 나간다 (SDD 4.7.1). 빌드가 필요한 `test:` script는 자기가 `CONTENT_DIR`을 준 채로 `build`를 부른다. 개발자가 로컬에서 `build`를 직접 돌릴 때는 `CONTENT_DIR`을 직접 준다. 이름은 구현 첫 PR에서 `package.json`에 넣는다.
+`CONTENT_DIR=tests/fixtures/content`를 넣어 주는 것은 `test:`로 시작하는 script뿐이다. `build`, `check:content`, `generate`는 `CONTENT_DIR`을 넣지 않고 환경에 있는 값을 그대로 쓴다. 값이 없으면 실패한다. 이 셋이 fixture를 기본값으로 가지면 "`CONTENT_DIR` 없이 실패한다"는 테스트(3.1의 NFR-25 행)가 통과할 수 없고, 서버에서 환경 변수가 빠졌을 때 fixture로 빌드된 사이트가 나간다 (SDD 4.7.1). 빌드가 필요한 `test:` script는 자기가 `CONTENT_DIR`을 준 채로 `build`를 부른다. 로컬에서 `build`를 직접 돌릴 때는 `CONTENT_DIR`을 직접 준다. 이름은 구현 첫 PR에서 `package.json`에 넣는다.
 
 | 명령 | 내용 |
 | --- | --- |
@@ -98,7 +98,7 @@ tools/
 | `npm run check:trace` | SRS의 FR, NFR, DR마다 테스트나 이 문서의 리허설 행이 있는지 대조한다. DR은 1.5의 표에 적힌 것도 센다 |
 | `npm run check:strings` | 사전 파일 밖 컴포넌트 소스의 한글 문자열을 TypeScript AST로 찾는다 (NFR-32, 3.8) |
 | `npm run check:assets` | `docs/assets.md`와 `public/`의 그림, 글꼴, 커서 파일을 대조한다. 빌드가 만든 것은 뺀다 (NFR-22, 3.8) |
-| `npm run check:collected` | CSP의 외부 출처마다 수집하는 데이터 목록(`src/data/privacy/collected.ts`)에 그 도구의 줄이 있는지 본다 (DR-17, 3.8) |
+| `npm run check:collected` | CSP의 외부 출처마다 수집하는 데이터 목록(`src/data/privacy/collected.ts`)에 그 출처를 `origins`에 가진 도구의 줄이 있는지 본다 (DR-17, 3.8) |
 | `npm run check:repo` | 레포 전체에서 사설 IP 대역과 tailnet 주소 패턴을 찾는다 (NFR-11, 3.8). 시크릿 검사는 gitleaks가 맡는다 |
 
 ### 1.4 fixture 콘텐츠
@@ -122,11 +122,11 @@ SRS 검증이 fixture에 기대하는 것을 모은 것이다. 구현 PR이 필�
 
 ### 1.5 요구사항 대조
 
-2026-11-29에 SRS의 FR-1 ~ FR-269와 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 396개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
+2026-11-29에 SRS의 FR-1 ~ FR-271과 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 405개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
 
 | 종류 | SRS에 있는 수 | 표 행에 나오는 수 | 빠진 것 |
 | --- | --- | --- | --- |
-| FR | 268 (FR-1 ~ FR-269에서 삭제된 FR-227을 뺀 수) | 268 | 없음 |
+| FR | 270 (FR-1 ~ FR-271에서 삭제된 FR-227을 뺀 수) | 270 | 없음 |
 | NFR | 37 | 37 | 없음 |
 
 삭제된 요구사항은 SRS에 ID가 남고 요구사항 칸이 "(삭제"로 시작한다. 대조 스크립트는 그런 행을 "빠진 것"으로 세지 않고, 거꾸로 삭제된 ID가 테스트 행이나 리허설 행에 남아 있으면 오류로 센다. 지금 삭제된 것은 FR-227(본문 안 광고) 하나다. 그 행들은 지웠고 FR-269가 본문 안에 광고가 없는 것을 본다. `check:trace`도 같은 규칙을 쓴다.
