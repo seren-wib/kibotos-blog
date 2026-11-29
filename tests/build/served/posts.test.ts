@@ -28,7 +28,7 @@ describe('post addresses', () => {
     const page = await html('/kr/blog/dev/git/git-rebase/');
     expect(page).toContain('<link rel="canonical" href="https://kibotos.dev/kr/blog/dev/git/git-rebase/"');
     expect(page).toContain('hrefLang="x-default" href="https://kibotos.dev/en/blog/dev/git/git-rebase/"');
-    const ld = /<script type="application/ld+json">(.*?)</script>/.exec(page)?.[1];
+    const ld = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)?.[1];
     expect(JSON.parse(ld ?? '{}')).toMatchObject({ '@type': 'BlogPosting', url: 'https://kibotos.dev/kr/blog/dev/git/git-rebase/' });
   });
 
