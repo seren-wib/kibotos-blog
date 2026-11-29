@@ -1,0 +1,155 @@
+/* Loading, fetch error and 404 dialog (SDD 7.12). Colors and sizes come from tokens.css only. */
+
+.loading-pane,
+.fetch-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.loading-pane p,
+.fetch-error p {
+  margin: 0;
+}
+
+.loading-progress {
+  width: 60%;
+  height: 14px;
+  background: var(--well);
+  border: var(--border-width) solid var(--line);
+  overflow: hidden;
+}
+
+.loading-progress > span {
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--select);
+  animation: loading-progress 1.2s steps(6) infinite;
+}
+
+@keyframes loading-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-progress > span {
+    animation: none;
+  }
+}
+
+.state-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  height: var(--list-row);
+  padding: 3px 12px;
+  box-sizing: border-box;
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+  background: var(--face);
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.state-button:active {
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
+  background: var(--face-pressed);
+}
+
+/* 404 dialog (SDD 7.12.2): red ✕ icon, message and address, OK and Post list. */
+.error-dialog {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.error-dialog-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.error-icon {
+  position: relative;
+  flex: none;
+  width: var(--error-icon);
+  height: var(--error-icon);
+  border: var(--border-width) solid var(--line);
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.error-icon::before,
+.error-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60%;
+  height: 4px;
+  background: var(--danger-ink);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.error-icon::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.error-dialog-text p {
+  margin: 0;
+}
+
+.error-dialog-text .error-dialog-message {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.error-dialog-path {
+  color: var(--ink-sub);
+  overflow-wrap: anywhere;
+}
+
+.error-dialog-path code {
+  color: var(--ink);
+}
+
+.error-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* global-not-found: no shell, one dialog on the plain sky colour (SDD 4.1.6). */
+.error-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--sky);
+}
+
+.error-page > .window {
+  position: relative;
+  width: min(460px, calc(100vw - 32px));
+  height: auto;
+  min-height: 220px;
+}

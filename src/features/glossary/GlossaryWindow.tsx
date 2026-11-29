@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GlossaryTerm } from '../../content/types';
 import { useDictionary, useShellData } from '../../shell/ShellProvider';
+import { FetchError } from '../states/FetchError';
 import { _knownLetter, findTerms, LETTERS, letterOf, loadLetter, loadNames, type TermName } from './glossaryStore';
 import { TermEntry } from './TermEntry';
 import { useWindowAddress } from './useWindowAddress';
@@ -155,10 +156,7 @@ export function GlossaryWindow() {
         <div className="glossary-results" aria-label={t.results}>
           {namesFailed ? (
             <p className="glossary-note">
-              {t.failed}{' '}
-              <button type="button" className="list-button" onClick={() => void fetchNames().catch(() => {})}>
-                {t.retry}
-              </button>
+              <FetchError inline message={t.failed} retry={t.retry} onRetry={() => void fetchNames().catch(() => {})} />
             </p>
           ) : !names ? (
             <p className="glossary-note" role="status">
@@ -197,10 +195,7 @@ export function GlossaryWindow() {
                     </p>
                   ) : section.status === 'error' ? (
                     <p className="glossary-note">
-                      {t.failed}{' '}
-                      <button type="button" className="list-button" onClick={() => fetchSection(letter)}>
-                        {t.retry}
-                      </button>
+                      <FetchError inline message={t.failed} retry={t.retry} onRetry={() => fetchSection(letter)} />
                     </p>
                   ) : (
                     <ul>

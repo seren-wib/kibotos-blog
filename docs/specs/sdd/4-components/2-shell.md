@@ -11,6 +11,8 @@
 
 `layout.tsx`는 server component다. 빌드 때 언어마다 한 번 돌아 아래 데이터를 만들고 `ShellProvider`(client)에 넘긴다. 이 데이터는 모든 페이지의 HTML에 들어가고, 창을 열 때는 다시 받지 않는다.
 
+(2026-11-30 추가) 셸 데이터는 build 산출물에서 읽는다 (요청 때 콘텐츠 폴더를 읽지 않는다). `npm run generate`가 콘텐츠 폴더에서 `buildShellData`(`src/shell/data.ts`)로 값을 만들어 `public/data/<locale>/shell.json`에 쓰고, `layout.tsx`는 `getShellData`(`src/shell/builtData.ts`)로 그 파일만 읽는다. 이유: `layout.tsx`는 셸 안 404(4.1.6)에서 요청 때도 그려지는데 image에는 콘텐츠 폴더가 없다 (FR-272). `builtData.ts`는 콘텐츠 읽기 모듈(`src/content/posts.ts` 등)을 import하지 않고, 단위 테스트가 요청 때 도는 모듈에서 그 import가 없는지 본다. 근거는 12.1 (Claude Opus 5.5 결정, 개발자 위임, 2026-11-30)
+
 ```ts
 type ShellData = {
   locale: 'kr' | 'en';

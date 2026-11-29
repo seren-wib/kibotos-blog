@@ -35,7 +35,7 @@ const config: NextConfig = {
 };
 ```
 
-모든 `[locale]`, `[parent]`, `[category]`, `[slug]`, `[lang]` 페이지는 `generateStaticParams`로 빌드 때 전부 만들고 `dynamicParams = false`다. 빌드 때 없던 주소는 서버가 그리지 않고 404를 준다. 요청을 받아 그리는 페이지가 없으므로 서버 응답에 `Set-Cookie`가 붙을 일이 없다 (NFR-13).
+모든 `[locale]`, `[parent]`, `[category]`, `[slug]`, `[lang]` 페이지는 `generateStaticParams`로 빌드 때 전부 만들고 `dynamicParams = false`다. 빌드 때 없던 주소는 서버가 그리지 않고 404를 준다. 요청을 받아 그리는 페이지가 없으므로 서버 응답에 `Set-Cookie`가 붙을 일이 없다 (NFR-13). (2026-11-30 추가) 예외는 `/<locale>/` 아래 404다. `[...rest]`와 `not-found.tsx`가 셸 layout과 함께 요청 때 그려지고, 셸 데이터는 build 산출물에서 읽는다 (4.1.6, 4.2.1). 이 응답에도 `Set-Cookie`가 없다(빌드 테스트).
 
 #### 4.8.2 정적 페이지 (FR-117 ~ FR-120)
 

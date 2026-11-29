@@ -5,6 +5,7 @@ import { useWindows } from '../../windows/useWindows';
 import { WindowLink } from '../../windows/WindowLink';
 import { findTerms, loadNames, type TermName } from '../glossary/glossaryStore';
 import { useWindowAddress } from '../glossary/useWindowAddress';
+import { FetchError } from '../states/FetchError';
 import { loadIndex, searchPosts } from './search';
 import { suggest } from './suggest';
 import type { SearchIndex } from './types';
@@ -98,10 +99,7 @@ export function SearchWindow() {
       {load.status === 'loading' || !results ? (
         load.status === 'error' ? (
           <p className="search-note">
-            {t.failed}{' '}
-            <button type="button" className="list-button" onClick={() => setAttempt((n) => n + 1)}>
-              {t.retry}
-            </button>
+            <FetchError inline message={t.failed} retry={t.retry} onRetry={() => setAttempt((n) => n + 1)} />
           </p>
         ) : (
           <p className="search-note" role="status">

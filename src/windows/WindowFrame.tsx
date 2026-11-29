@@ -1,14 +1,20 @@
 'use client';
 import { useRef, type PointerEvent, type ReactNode } from 'react';
+import { FetchError } from '../features/states/FetchError';
+import { LoadingPane } from '../features/states/LoadingPane';
 import { activeWindow } from './reducer';
 import type { WindowState } from './types';
 import { useWindowsContext } from './useWindows';
 
 type Drag = { id: number; x: number; y: number; dx: number; dy: number };
 
-/** Window frame: title bar, three window buttons and the body (SDD 7.2, FR-21 ~ FR-28, FR-112). */
+/** Dialog frames: fixed size, only the close button (SDD 7.12.2, 4.10.6). */
+const DIALOGS: readonly WindowState['kind'][] = ['error', 'info'];
+
+/** Window frame: title bar, three window buttons and the body (SDD 7.2, FR-21 ~ FR-28, FR-112, 4.1.2). */
 export function WindowFrame({ window: w, title, children }: { window: WindowState; title?: string; children?: ReactNode }) {
-  const { state, dispatch, labels, titleOf, defaultIds } = useWindowsContext();
+  const { state, dispatch, retry, labels, titleOf, defaultIds } = useWindowsContext();
+  const dialog = DIALOGS.includes(w.kind);
   const ref = useRef<HTMLElement>(null);
   const drag = useRef<Drag | null>(null);
   const active = activeWindow(state)?.id === w.id;
@@ -46,6 +52,7 @@ export function WindowFrame({ window: w, title, children }: { window: WindowStat
       data-active={active}
       data-maximized={w.maximized}
       data-status={w.status}
+      data-dialog={dialog ? '' : undefined}
       data-default-window={defaultIds.has(w.id) ? '' : undefined}
       style={{ left: w.rect.x, top: w.rect.y, width: w.rect.w, height: w.rect.h, zIndex: w.z }}
       onPointerDown={() => dispatch({ type: 'focus', id: w.id })}
@@ -58,32 +65,30 @@ export function WindowFrame({ window: w, title, children }: { window: WindowStat
         onPointerUp={onBarUp}
         onPointerCancel={onBarUp}
         onDoubleClick={(e) => {
-          if (!(e.target as HTMLElement).closest('button')) dispatch({ type: 'toggleMaximize', id: w.id });
+          if (!dialog && !(e.target as HTMLElement).closest('button')) dispatch({ type: 'toggleMaximize', id: w.id });
         }}
       >
         <span className="window-icon" data-icon={w.kind} aria-hidden="true" />
         <h2 id={headingId} className="window-title">
           {title ?? titleOf(w)}
         </h2>
-        <button type="button" className="window-button" data-action="minimize" aria-label={labels.minimize}
-          onClick={() => dispatch({ type: 'minimize', id: w.id })} />
-        <button type="button" className="window-button" data-action={w.maximized ? 'restore' : 'maximize'}
-          aria-label={w.maximized ? labels.restore : labels.maximize}
-          onClick={() => dispatch({ type: 'toggleMaximize', id: w.id })} />
+        {!dialog && (
+          <>
+            <button type="button" className="window-button" data-action="minimize" aria-label={labels.minimize}
+              onClick={() => dispatch({ type: 'minimize', id: w.id })} />
+            <button type="button" className="window-button" data-action={w.maximized ? 'restore' : 'maximize'}
+              aria-label={w.maximized ? labels.restore : labels.maximize}
+              onClick={() => dispatch({ type: 'toggleMaximize', id: w.id })} />
+          </>
+        )}
         <button type="button" className="window-button" data-action="close" aria-label={labels.close}
           onClick={() => dispatch({ type: 'close', id: w.id })} />
       </div>
       <div className="window-body">
         {w.status === 'loading' ? (
-          <div className="window-loading" data-loading role="status">
-            <svg className="window-hourglass" viewBox="0 0 16 16" width="32" height="32" aria-hidden="true">
-              <path d="M3 1h10v2h-1v3l-2 2 2 2v3h1v2H3v-2h1v-3l2-2-2-2V3H3z" fill="currentColor" />
-            </svg>
-            <div className="window-progress" aria-hidden="true">
-              <span />
-            </div>
-            <p>{labels.loading}</p>
-          </div>
+          <LoadingPane label={labels.loading} />
+        ) : w.status === 'error' ? (
+          <FetchError message={labels.failed} retry={labels.retry} onRetry={() => retry(w.id)} />
         ) : (
           children
         )}

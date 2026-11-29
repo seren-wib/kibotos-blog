@@ -92,46 +92,6 @@
   overflow: auto;
 }
 
-.window-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  height: 100%;
-}
-
-.window-progress {
-  width: 60%;
-  height: 14px;
-  background: var(--well);
-  border: var(--border-width) solid var(--line);
-  overflow: hidden;
-}
-
-.window-progress > span {
-  display: block;
-  width: 30%;
-  height: 100%;
-  background: var(--select);
-  animation: window-progress 1.2s steps(6) infinite;
-}
-
-@keyframes window-progress {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(340%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .window-progress > span {
-    animation: none;
-  }
-}
-
 html[data-busy],
 html[data-busy] * {
   cursor: url('/cursors/hourglass.svg') 8 8, progress !important;

@@ -12,8 +12,12 @@ const LATEST = 50;
 const feedUrl = (locale: Locale, tag?: string) =>
   `/${locale === 'kr' ? '' : `${locale}/`}${tag ? `tags/${tag}/` : ''}feed.xml`;
 
-/** The data every page of a language carries, built once per language at build time (SDD 4.2.1). */
-export async function getShellData(locale: Locale): Promise<ShellData> {
+/**
+ * The data every page of a language carries, built from the content folder once per language at build
+ * time (SDD 4.2.1). `npm run generate` writes it to data/<locale>/shell.json; the layout reads that file
+ * through `getShellData` (builtData.ts), so a request never reads the content folder.
+ */
+export async function buildShellData(locale: Locale): Promise<ShellData> {
   const [tree, posts, glossary] = await Promise.all([getTree(locale), getPosts(locale), getGlossary()]);
   const byDate = [...posts].sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order);
   const tags = [...new Set(posts.flatMap((p) => p.tags.map((t) => slug(t))))].sort();

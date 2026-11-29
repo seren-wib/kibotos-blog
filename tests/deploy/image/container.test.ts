@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { flight } from '../../build/served/fetch';
 import { engineDir } from '../../../src/features/playground/engines';
 import { docker, listeningPorts, removeContainer, runBlog, status, waitFor200 } from './docker';
 
@@ -33,6 +34,16 @@ describe('blog container', () => {
     expect(await status(`${base}/en/blog/cs-fundamentals/data-structures/ch10-heap/`)).toBe(200);
     expect(await status(`${base}/data/kr/posts.json`)).toBe(200);
     expect(await status(`${base}/static/images/dev/git-graph.png`)).toBe(200);
+  });
+
+  // The 404 inside the shell arrives in the RSC payload (SDD 4.1.6); the payload holds the shell layout and its data.
+  it('FR-114, FR-272 with no content mount an unknown address answers 404 with the shell layout', async () => {
+    for (const path of ['/kr/does-not-exist/', '/kr/blog/dev/git/no-such-post/', '/kr/blog/no-such-parent/']) {
+      const response = await fetch(`${base}${path}`, { redirect: 'manual' });
+      const payload = flight(await response.text());
+      expect(response.status, path).toBe(404);
+      expect(payload, path).toContain('"totalPosts":8');
+    }
   });
 
   it('NFR-10, FR-100 the image serves the playground engines the build copied', async () => {

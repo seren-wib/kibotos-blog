@@ -26,6 +26,12 @@ import { _beginRouterPush, _endRouterPush, _pushPath, pathOfWindow, syncUrl, win
 import { WindowFrame } from './WindowFrame';
 
 const PHONE = '(max-width: 640px)';
+/**
+ * How long a route window waits for its server-rendered body before it shows the fetch error
+ * (SDD 4.1.2). The router gives no failure signal for a payload that never arrives: a request
+ * that fails outright makes Next.js load the address as a new document instead.
+ */
+export const LOAD_TIMEOUT_MS = 10_000;
 const isRoute = (kind: WindowKind) => kind === 'post' || kind === 'folder';
 
 /** Fixed layer over the desktop area that holds window frames (SDD 7.0). */
@@ -43,6 +49,7 @@ export function WindowManager({
   views = {},
   labels,
   titleOf,
+  loadTimeoutMs = LOAD_TIMEOUT_MS,
 }: {
   /** The `@window` parallel route slot. Its `RouteWindow`s draw nothing themselves. */
   windowSlot?: ReactNode;
@@ -52,6 +59,8 @@ export function WindowManager({
   labels?: Partial<WindowLabels>;
   /** Turns a window into its visible title; client windows hold a dictionary key. */
   titleOf?: (w: WindowState) => string;
+  /** Wait before a loading route window shows the fetch error. */
+  loadTimeoutMs?: number;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -109,6 +118,48 @@ export function WindowManager({
     else delete document.documentElement.dataset.busy;
   }, [busy]);
 
+  // A route window whose body has not arrived in time shows the fetch error (4.1.2).
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const loading = new Set(state.windows.filter((w) => w.status === 'loading').map((w) => w.id));
+    for (const [id, timer] of timers.current)
+      if (!loading.has(id)) {
+        clearTimeout(timer);
+        timers.current.delete(id);
+      }
+    for (const id of loading)
+      if (!timers.current.has(id))
+        timers.current.set(
+          id,
+          setTimeout(() => {
+            timers.current.delete(id);
+            dispatch({ type: 'fail', id });
+          }, loadTimeoutMs),
+        );
+  }, [state.windows, loadTimeoutMs]);
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      for (const timer of pending.values()) clearTimeout(timer);
+      pending.clear();
+    };
+  }, []);
+
+  const retry = useCallback(
+    (id: string) => {
+      const w = stateRef.current.windows.find((x) => x.id === id);
+      if (!w || w.status !== 'error' || w.path === null) return;
+      dispatch({ type: 'retry', id });
+      if (location.pathname === w.path) {
+        router.refresh();
+      } else {
+        _beginRouterPush();
+        router.push(w.path);
+      }
+    },
+    [router],
+  );
+
   const openTarget = useCallback(
     (t: OpenTarget) => {
       const existing = stateRef.current.windows.find((w) => w.id === t.id);
@@ -150,6 +201,7 @@ export function WindowManager({
       dispatch,
       open,
       openTarget,
+      retry,
       locale,
       bodies,
       setBody,
@@ -157,7 +209,7 @@ export function WindowManager({
       titleOf: titleOf ?? ((w) => w.title),
       defaultIds,
     }),
-    [state, open, openTarget, locale, bodies, setBody, labels, titleOf, defaultIds],
+    [state, open, openTarget, retry, locale, bodies, setBody, labels, titleOf, defaultIds],
   );
 
   return (
