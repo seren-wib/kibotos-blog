@@ -2,7 +2,7 @@
 
 #### 5.5.1 페이지
 
-전부 `generateStaticParams`를 갖고 `dynamicParams = false`다. "가로챈 route"는 `@window/(.)blog/` 아래 같은 이름의 파일이다.
+전부 `generateStaticParams`를 갖고 `dynamicParams = false`다. "가로챈 route"는 `@window/(.)blog/` 아래 같은 이름의 파일이다. 글 주소의 두 페이지는 `src/features/post/route.ts`의 `postStaticParams`, `postOf`를 같이 쓴다 (2026-11-30 추가).
 
 | 파일 (`src/app/[locale]/` 아래) | 주소 | 그리는 것 | 요구사항 |
 | --- | --- | --- | --- |

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run check:content && npm run copy-images && npm run generate && next build",
     "start": "next start",
     "check:content": "tsx --conditions=react-server scripts/check-content.ts",
     "copy-images": "tsx --conditions=react-server scripts/copy-images.ts",
