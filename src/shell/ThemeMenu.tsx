@@ -1,7 +1,8 @@
 'use client';
 import { DropdownMenu } from './DropdownMenu';
 import { useDictionary } from './ShellProvider';
-import { useTheme, type ThemeMode } from './theme';
+import type { ThemeMode } from './theme';
+import { useTheme } from './useTheme';
 
 const MODES: ThemeMode[] = ['light', 'dark', 'system'];
 const ICON: Record<ThemeMode, string> = { light: 'sun', dark: 'moon', system: 'monitor' };
