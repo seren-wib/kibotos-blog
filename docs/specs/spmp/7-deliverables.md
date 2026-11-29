@@ -9,6 +9,6 @@
 | 테스트 계획서 (STP) | `docs/specs/stp/` | 2 설계 | 머지 (2026-11-29, PR #11. 이후 변경 PR #15, #16). (2026-11-29 변경. 이전에는 "작성, 개발자 확인 전", 그 전에는 작성 전) |
 | README, CONTRIBUTING, CLAUDE.md | 레포 루트 | 레포 문서 | README.md, CONTRIBUTING.md, CLAUDE.md 있음. README.md의 Quickstart는 블로그 코드가 아직 없어 창 route 스파이크를 돌린다 (2026-11-29 변경. 이전에는 "CLAUDE.md만 있음") |
 | 코드와 테스트 (2026-11-29 변경. 이전에는 "1차 코드와 테스트"였다) | 레포 | 3 구현 | 작성 전 |
-| 설치 계획서 (SIP) | `docs/specs/sip/` | 4 배포 | 작성 전 |
+| 설치 계획서 (SIP) | `docs/specs/sip/` | 4 배포 | 작성, 개발자 확인 전 (2026-11-29, 이슈 #21). Drive Doc 있음 (2026-11-29 변경. 이전에는 작성 전) |
 | 유지보수 계획서 (SMP) | `docs/specs/smp/` | 5 유지보수 | 작성 전 |
 | UI 시안 | Claude Design 캔버스 (private) | 선행 | 확정 (2026-11-29, v49, artboard 24개) |

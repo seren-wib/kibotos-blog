@@ -26,7 +26,7 @@ CI는 GitHub Actions다. fixture 콘텐츠로 빌드하고 테스트만 한다. 
 - 남이 만든 action은 commit SHA로 고정한다. tag는 주인이 옮길 수 있어, 옮겨진 tag가 CI에서 다른 코드를 돌릴 수 있다.
 - 테스트가 외부로 요청을 보내지 않으므로 (1.2) CI의 결과는 외부 서비스 상태와 무관하다. 외부로 나가는 것은 `npm ci`, Playwright 브라우저 내려받기, gitleaks 실행 파일 내려받기뿐이다.
 - 문서만 바뀐 PR에서 작업을 건너뛰는 설정은 두지 않는다. 필수 검사가 건너뛴 상태로 남으면 merge가 막힌다. 작업마다 걸리는 시간은 아직 안 쟀다. 구현 뒤에 재고, 길면 그때 줄이는 방법을 정한다.
-- `docs-sync` 워크플로는 이 문서의 범위가 아니다. Drive 폴더와 Google Docs가 생기기 전까지 HTML만 빌드한다 (SPMP 8.2).
+- `docs-sync` 워크플로는 이 문서의 범위가 아니다. Drive 폴더와 Google Docs가 생기기 전까지 HTML만 빌드한다 (SPMP 8.2). (2026-11-29 변경. Docs가 생겼다. `docs/specs/`, `docs/images/`, `.github/google-docs.json`을 건드린 push가 `main`에 들어갈 때마다 Docs를 덮어쓴다. 위 줄은 옛 상태로 남긴다)
 
 ### 7.2 필수 검사
 

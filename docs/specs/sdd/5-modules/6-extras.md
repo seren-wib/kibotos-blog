@@ -149,9 +149,25 @@
 
 ##### handle
 
-- 시그니처: `handle(request: Request, fetchOrigin: (request: Request) => Promise<Response>): Promise<Response>` (`handle.ts`)
-- 반환·예외: 원래 응답, 또는 점검 응답. `fetchOrigin`이 던져도 점검 응답을 돌려준다.
-- 요구사항: FR-232, FR-237, FR-248
+- 시그니처: `handle(request: Request, fetchOrigin: (request: Request) => Promise<Response>, fallback: { origins: string[], key: string }): Promise<Response>` (`handle.ts`) (2026-11-29 변경. 셋째 인자 `fallback`을 더했다)
+- 반환·예외: 원래 응답, 대비 hostname의 응답(`X-Kibotos-Origin: fallback`), 또는 점검 응답. `fetchOrigin`이 던져도 점검 응답을 돌려준다. `fallbackRequest`가 `null`을 돌려주면(요청이 `GET`, `HEAD`가 아니면) 대비 hostname을 부르지 않고 점검 응답이다. 원래 응답에는 `X-Kibotos-Origin`을 붙이지 않는다.
+- 요구사항: FR-232, FR-237, FR-248, NFR-38
+
+##### fallbackRequest
+
+(2026-11-29 추가)
+
+- 시그니처: `fallbackRequest(request: Request, origin: string, key: string): Request | null`
+- 반환·예외: host만 `origin`으로 바꾸고 `X-Kibotos-Fallback: <key>`를 붙인 요청. method가 `GET`, `HEAD`가 아니면 `null`.
+- 요구사항: NFR-38
+
+##### restoreLocation
+
+(2026-11-29 추가)
+
+- 시그니처: `restoreLocation(response: Response, origin: string): Response`
+- 반환·예외: `Location`의 host가 `origin`이면 `kibotos.dev`로 바꾼 응답. 나머지는 그대로.
+- 요구사항: NFR-38
 
 ##### isOriginDown
 
@@ -184,9 +200,11 @@ shell script라 함수 대신 명령으로 적는다.
 | 명령 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `deploy` | 4.9.2의 순서. 노드 목록이 있으면 4.9.6의 순서로 모든 노드에 올린 뒤 전환 | FR-141, FR-238, NFR-37 |
-| `deploy node add <이름>` | 노드에 지금 release를 올리고, 상태 확인 뒤 요청을 받게 한다. 붙은 노드는 다른 노드의 `cloudflared`가 끊기면 요청을 이어 받는다 | FR-239, NFR-36, NFR-38 |
-| `deploy node remove <이름>` | 노드가 요청을 그만 받게 하고 프로세스를 내린다 | FR-240, NFR-36 |
-| `deploy status` | 노드마다 이름, release, 상태를 한 줄씩 찍는다 | FR-241 |
+| `deploy node add <이름>` | 노드에 지금 release를 올리고, Node.js major를 보고, 상태 확인 뒤 그 노드의 `cloudflared`를 `enable --now` 한다. 붙은 노드는 기본 노드가 답하지 못할 때 Worker가 넘긴 요청을 받는다 (2026-11-29 변경. 이전에는 "다른 노드의 `cloudflared`가 끊기면 요청을 이어 받는다") | FR-239, NFR-36, NFR-38 |
+| `deploy node remove <이름>` | 그 노드의 `cloudflared`를 `disable --now` 하고 프로세스를 내린 뒤 목록에서 뺀다 (2026-11-29 변경. 순서와 disable을 적었다) | FR-240, NFR-36 |
+| `deploy node remove --force <이름>` (2026-11-29 추가) | SSH가 닿지 않는 노드를 이름 확인 뒤 목록에서만 뺀다. 닿으면 거절한다 | FR-240 |
+| `deploy status` | 노드마다 이름, release, 상태를 한 줄씩 찍고 마지막 백업 시각을 찍는다 (2026-11-29 변경. 백업 시각을 더했다) | FR-241, NFR-27 |
+| `deploy/backup.sh` (2026-11-29 추가) | 콘텐츠 폴더를 검사하고 `rclone sync`를 돌린 뒤 성공 시각을 쓴다 (4.9.7) | NFR-27 |
 
 #### 5.6.10 `src/data/privacy/`, `src/features/privacy/` (2026-11-29 추가)
 
