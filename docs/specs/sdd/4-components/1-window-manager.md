@@ -42,7 +42,7 @@ type WindowState = {
   kind: WindowKind;
   path: string | null;   // 이 창의 주소. 주소를 바꾸지 않는 창은 null
   title: string;
-  status: 'loading' | 'ready';
+  status: 'loading' | 'ready' | 'error';  // error: 서버가 그린 본문이 제때 안 왔다 (4.1.2, 2026-11-30 추가)
   minimized: boolean;
   maximized: boolean;
   rect: { x: number; y: number; w: number; h: number };
@@ -70,6 +70,7 @@ type WindowsState = { windows: WindowState[]; nextZ: number; phone: boolean };
   3. 없는 route 창이면 `status: 'loading'`인 창을 먼저 더하고 `router.push(path)`를 부른다. Next.js가 가로챈 route의 RSC payload를 받아 `@window` 슬롯에 그리면, 그 안의 `RouteWindow`가 본문을 창 저장소에 넘기고 창이 `ready`가 된다 (FR-33).
 - 응답: 창이 맨 앞에 열린다. 문서는 다시 로드되지 않는다 (FR-32).
 - 오류: RSC payload를 못 받으면 창 안에 "받아 오지 못했어요"와 다시 시도 버튼을 보여준다. 창은 닫지 않는다.
+  - (2026-11-30 추가) 못 받은 것은 시간으로 판정한다. `loading` 창이 10초(`LOAD_TIMEOUT_MS`) 안에 `register`되지 않으면 `fail`로 `status: 'error'`가 된다. router는 오지 않는 payload에 실패 신호를 주지 않고, 요청 자체가 실패하면 Next.js가 그 주소를 새 문서로 다시 받는다. 다시 시도는 `retry`로 `loading`에 돌아가고 `router.push(path)`를 다시 부른다(지금 주소가 이미 그 창의 주소면 `router.refresh()`). 늦게 온 본문이 `register`되면 `error`에서도 `ready`가 된다. `error` 창은 `<html data-busy>`에 들어가지 않는다 (Claude Opus 5.5 결정, 2026-11-30)
 
 주소 규칙은 하나다. **주소는 가장 마지막에 주소를 바꾸며 연 창을 가리킨다.** 앞으로 가져오기, 최소화, 최대화, 이동은 주소를 바꾸지 않는다. 창 안에서 주소를 바꾸는 조작(플레이그라운드 언어 바꾸기 등)도 그 창이 지금 주소의 주인일 때만 주소를 바꾼다.
 
@@ -124,10 +125,12 @@ type WindowsState = { windows: WindowState[]; nextZ: number; phone: boolean };
 #### 4.1.6 로딩과 오류 (FR-112 ~ FR-116)
 
 - 로딩: `status: 'loading'`인 창은 본문 자리에 모래시계, 진행 막대, "서버에서 받아 오고 있어요"를 그린다 (FR-112, DR-9). `loading` 창이 하나라도 있으면 `<html data-busy>`가 붙고 CSS가 커서를 모래시계로 바꾼다 (FR-113).
-- 404 (2026-11-29 변경. 이전에는 `not-found.tsx` 하나로 된다고 적었다. 3.1의 추가 check에서 안 되는 것을 확인했다):
+- 404 (2026-11-30 변경. 아래 다섯 줄이 이전 설계다. `[locale]/not-found.tsx`는 요청 때 셸 layout을 그리는데, 셸 데이터(`getShellData`)는 콘텐츠 폴더를 읽고 서버에는 `CONTENT_DIR`이 없다(10, 4.8 "요청을 받아 그리는 페이지가 없다"). fixture 빌드에서 이 두 파일을 두자 `/kr/does-not-exist/`와 기존 빌드 테스트의 없는 글·폴더 주소(FR-117, FR-118 검사)가 404 대신 500을 냈다. 그래서 지금은 빌드 때 만든 `src/app/global-not-found.tsx` 하나가 모든 404를 받는다. `[locale]/not-found.tsx`와 `[...rest]/page.tsx`는 두지 않는다. 대화상자는 셸 없이 `--sky` 바탕 위에 그리고, `ErrorDialog`가 브라우저에서 주소와 언어(`/en/`이면 영어)를 읽는다. "확인"은 `/<locale>/`, "글 목록"은 `/<locale>/posts/` 링크다(글 목록 창이 직접 진입으로 열린다). 응답은 404, `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`(Next.js 기본), `Set-Cookie` 없음이다. FR-114의 "셸 위에"는 지키지 못한다. 셸 안 404로 돌아가려면 셸 데이터를 빌드 산출물에서 읽게 바꿔야 하고 그건 구조 변경이라 개발자 결정으로 남긴다 (Claude Opus 5.5 결정, 2026-11-30))
+- (이전 설계, 2026-11-29 변경. 이전에는 `not-found.tsx` 하나로 된다고 적었다. 3.1의 추가 check에서 안 되는 것을 확인했다):
   - `/<locale>/` 아래에서 어느 route에도 안 맞는 주소는 catch-all `src/app/[locale]/[...rest]/page.tsx`가 받아 `notFound()`를 부른다. 그러면 `src/app/[locale]/not-found.tsx`가 셸 layout 안에서 404 응답으로 그려진다. `generateStaticParams`에 없는 slug, 점이 든 경로(`/kr/foo.php`)도 여기로 온다. 대화상자는 RSC payload로 와서 hydration 뒤에 보인다. JavaScript가 꺼져 있으면 보이지 않는다(상태 코드는 404 그대로다).
   - 언어 접두사가 없는 주소는 `proxy.ts`가 `/kr`을 붙여 보내 위로 간다 (FR-164). 단 점이 든 주소(`/foo.php`)는 `proxy.ts`가 건드리지 않아 어느 layout에도 안 맞는다. 이 주소는 `src/app/global-not-found.tsx`가 셸 없이 작은 오류 대화상자와 `/kr/` 링크만 그린다. 이 파일은 Next.js의 실험 기능(`experimental.globalNotFound`)이다 (12.1).
-  - 창 관리자의 첫 상태는 `error` 창이다. 대화상자는 `location.pathname`을 보여준다 (FR-114). "확인"은 `/<locale>/`로 가는 링크다 (FR-115). "글 목록"은 `error` 창을 닫고 글 목록 창을 연다 (FR-116).
+  - 창 관리자의 첫 상태는 `error` 창이다. 대화상자는 `location.pathname`을 보여준다 (FR-114). "확인"은 `/<locale>/`로 가는 링크다 (FR-115). "글 목록"은 `error` 창을 닫고 글 목록 창을 연다 (FR-116). (2026-11-30: 창 관리자 안의 `error` 창과 이 동작은 그대로 남아 있다. 지금은 서버가 이 상태로 그리는 주소가 없다)
+  - (2026-11-30 추가) `error`와 `info`는 대화상자 틀이다. 제목 막대에 닫기 버튼만 있고 더블클릭으로 최대화하지 않는다 (Claude Opus 5.5 결정, 2026-11-30)
   - `not-found.tsx`는 `[locale]` 아래 모든 페이지의 RSC payload에 같이 실려 나간다(Next.js 문서). 그래서 server component로 작게 둔다.
   - 404 응답은 `Cache-Control: private, no-store`라 edge에 남지 않는다.
 
@@ -140,6 +143,9 @@ stateDiagram-v2
   없음 --> 보통: open (client 창)
   없음 --> 최대화: 직접 진입, 폰 폭에서 open
   로딩 --> 보통: RouteWindow 등록
+  로딩 --> 받기실패: 10초 안에 등록 없음 (fail)
+  받기실패 --> 로딩: 다시 시도 (retry)
+  받기실패 --> 보통: 늦게 RouteWindow 등록
   보통 --> 최대화: toggleMaximize
   최대화 --> 보통: toggleMaximize
   보통 --> 최소화: minimize, minimizeAll
@@ -156,6 +162,8 @@ stateDiagram-v2
 | 없음 | `open` (route 창) | 로딩 |
 | 없음 | `open` (client 창) | 보통 (폰 폭이면 최대화) |
 | 로딩 | `RouteWindow` 등록 | 보통 (폰 폭이면 최대화) |
+| 로딩 | 10초 안에 등록 없음 (`fail`) (2026-11-30 추가) | 받기 실패 |
+| 받기 실패 | 다시 시도 (`retry`) (2026-11-30 추가) | 로딩 |
 | 보통 | `toggleMaximize` | 최대화 |
 | 최대화 | `toggleMaximize` | 보통 (`restore` 자리) |
 | 보통, 최대화 | `minimize`, `minimizeAll`, 맨 앞에서 `taskbarClick` | 최소화 |

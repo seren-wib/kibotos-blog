@@ -13,9 +13,7 @@
 | `blog/[parent]/[category]/[slug]/page.tsx` + 가로챈 route | 글 주소 | `RouteWindow` 안의 `PostView` | FR-117, FR-119 |
 | `posts/page.tsx`, `glossary/page.tsx`, `about/page.tsx`, `rss/page.tsx`, `search/page.tsx` | client 창 주소 | `ClientWindowRoute` | FR-101, FR-152, FR-160 |
 | `playground/[[...lang]]/page.tsx` | `/<locale>/playground/`, `/<locale>/playground/<lang>/` | `ClientWindowRoute` | FR-158, FR-159 |
-| `[...rest]/page.tsx` | `/<locale>/` 아래 어느 route에도 안 맞는 주소 | `notFound()`를 부른다 (2026-11-29 추가) | FR-114 |
-| `not-found.tsx` | `notFound()`가 불린 주소 | 404 응답. 창 관리자가 오류 대화상자를 연다 | FR-114 |
-| `src/app/global-not-found.tsx` (`[locale]` 밖) | 어느 layout에도 안 맞는 주소(점이 든 경로) | 셸 없는 오류 대화상자 (2026-11-29 추가) | FR-114 |
+| `src/app/global-not-found.tsx` | 빌드 때 만든 페이지가 없는 모든 주소 | 404 응답, 셸 없는 오류 대화상자 (2026-11-30 변경. 이전에는 `[locale]` 밖 주소만 받고, `[locale]/[...rest]/page.tsx`와 `[locale]/not-found.tsx`가 셸 안 대화상자를 그렸다. 그 둘은 요청 때 셸 데이터를 읽어 500을 내서 뺐다, 4.1.6) | FR-114 |
 | `@window/default.tsx` | | `null` | |
 
 #### 5.5.2 `src/seo/metadata.ts`
