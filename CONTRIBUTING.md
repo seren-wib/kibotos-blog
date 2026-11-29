@@ -80,10 +80,10 @@ ci: add the pull request checks
   dispatch.
 - `ci` ([ci.yml](.github/workflows/ci.yml)), STP section 7: on every pull request and every
   push to `main`, with fixture content and no secrets. Its jobs today are `static`, `unit`,
-  `build` and `image` (builds the `Dockerfile` with `docker buildx`, no push, and runs the
-  container tests). `e2e` (chromium, firefox, webkit), `ads`, `lighthouse` and `contract`
-  (checks out seren-infra and runs `scripts/check-contract.ts` against SDD 10) are added
-  with their first test.
+  `build`, `e2e` (screen and end-to-end tests on chromium, firefox and webkit) and `image`
+  (builds the `Dockerfile` with `docker buildx`, no push, and runs the container tests).
+  `ads`, `lighthouse` and `contract` (checks out seren-infra and runs
+  `scripts/check-contract.ts` against SDD 10) are added with their first test.
 - `main` has no branch protection yet. Once `ci.yml` is on `main`, the required checks
   become `static`, `unit`, `build`, `e2e`, `ads`, `image` and `contract`; `contract` only
   after seren-infra has `projects/kibotos-blog/`. `lighthouse` stays optional.

@@ -1,5 +1,5 @@
 # Pull request and main checks (STP 7). Fixture content only, no secrets, no deploy, no image push.
-# Jobs from STP 7.1 that have nothing to run yet (e2e, ads, lighthouse, contract) are added with their first test.
+# Jobs from STP 7.1 that have nothing to run yet (ads, lighthouse, contract) are added with their first test.
 name: ci
 
 on:
@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run check:strings
+      - run: npm run check:assets
 
   unit:
     runs-on: ubuntu-24.04
@@ -65,6 +67,36 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 3
+
+  # Screen and end-to-end tests on the three engines, against `next start` of the build job's output (STP 7.1).
+  e2e:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      E2E_BROWSER: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run test:screen
+      # tests/e2e/ has no scenario yet.
+      - run: npm run test:e2e -- --pass-with-no-tests
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-${{ matrix.engine }}
+          path: test-results/
 
   image:
     needs: build
