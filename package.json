@@ -14,6 +14,7 @@
     "generate": "tsx --conditions=react-server scripts/generate.ts",
     "lint": "eslint .",
     "check:assets": "tsx scripts/check-assets.ts",
+    "check:strings": "tsx scripts/check-strings.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit --project components",
     "test:unit": "vitest run --project unit",
