@@ -124,4 +124,30 @@ export type Dictionary = {
   };
   /** Counts (FR-188). Plural forms come from `Intl.PluralRules`. */
   count: { posts: (n: number) => string; terms: (n: number) => string };
+  /** The RSS window (SDD 7.9). `all` names a full feed by its language, `tag` a tag feed. */
+  rss: {
+    feeds: string;
+    all: (language: string) => string;
+    tag: (tag: string) => string;
+    copy: string;
+    copied: string;
+    preview: string;
+    choose: string;
+    loading: string;
+    failed: string;
+    retry: string;
+    empty: string;
+  };
+  /** The profile window (SDD 7.10). */
+  profile: {
+    tabs: string;
+    intro: string;
+    interests: string;
+    skills: string;
+    contact: string;
+    github: string;
+    linkedin: string;
+    email: string;
+    rss: string;
+  };
 };
