@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -116,6 +116,15 @@ describe('WindowFrame', () => {
     expect(frames().every((f) => f.hasAttribute('data-default-window'))).toBe(true);
   });
 
+  it('FR-114 the error window is a dialog frame with only the close button', () => {
+    setup('/kr/nope/');
+    expect(frame('error').dataset.dialog).toBe('');
+    const labels = Array.from(frame('error').querySelectorAll('button')).map((b) => b.getAttribute('aria-label'));
+    expect(labels).toEqual(['Close']);
+    fireEvent.doubleClick(frame('error').querySelector('[data-title-bar]')!);
+    expect(frame('error').dataset.maximized).toBe('false');
+  });
+
   it('FR-29 client windows draw their view from the views table', () => {
     setup('/kr/');
     expect(screen.getByTestId('view-glossary').textContent).toBe('glossary body');
@@ -188,6 +197,87 @@ describe('opening windows', () => {
     }
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<Bare />)).toThrow();
+  });
+});
+
+describe('load failure', () => {
+  const id = 'post:/kr/blog/dev/git/x/';
+  const openLate = () => {
+    nav.pathname = '/kr/';
+    window.history.replaceState(null, '', '/kr/');
+    render(
+      <WindowManager views={views} loadTimeoutMs={1000}>
+        <WindowLink href="/kr/blog/dev/git/x/" windowTitle="X">
+          X
+        </WindowLink>
+      </WindowManager>,
+    );
+    fireEvent.click(screen.getByText('X', { selector: 'a' }));
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('FR-33 a route window whose body does not arrive in time shows the fetch error and stays open', () => {
+    openLate();
+    act(() => {
+      vi.advanceTimersByTime(999);
+    });
+    expect(frame(id).dataset.status).toBe('loading');
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(frame(id).dataset.status).toBe('error');
+    expect(frame(id).querySelector('[data-loading]')).toBeNull();
+    expect(frame(id).querySelector('[role="alert"]')?.textContent).toContain('Could not load');
+    expect(frame(id).querySelector('h2')?.textContent).toBe('X');
+  });
+
+  it('FR-113 a failed window does not keep the document busy', () => {
+    openLate();
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(document.documentElement.dataset.busy).toBeUndefined();
+  });
+
+  it('FR-33 retry asks the router for the window body again and shows the loading pane', () => {
+    openLate();
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    fireEvent.click(within(frame(id)).getByRole('button', { name: 'Try again' }));
+    expect(frame(id).dataset.status).toBe('loading');
+    expect(nav.router.push).toHaveBeenCalledTimes(2);
+    expect(nav.router.push).toHaveBeenLastCalledWith('/kr/blog/dev/git/x/');
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(frame(id).dataset.status).toBe('error');
+  });
+
+  it('FR-33 a body that arrives before the timeout cancels the failure', () => {
+    nav.pathname = '/kr/';
+    window.history.replaceState(null, '', '/kr/');
+    const slot = (
+      <RouteWindow path="/kr/blog/dev/git/x/" title="Post X">
+        <article>post body</article>
+      </RouteWindow>
+    );
+    render(
+      <WindowManager views={views} windowSlot={slot} loadTimeoutMs={1000}>
+        <WindowLink href="/kr/blog/dev/git/x/">X</WindowLink>
+      </WindowManager>,
+    );
+    fireEvent.click(screen.getByText('X', { selector: 'a' }));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(frame(id).dataset.status).toBe('ready');
   });
 });
 
