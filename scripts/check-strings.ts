@@ -12,6 +12,8 @@ const DICTIONARIES = 'src/i18n/';
 const NOT_SCREEN = new Set([
   // The old blog's address table: its Korean keys are old URLs, and no screen draws them.
   'src/redirects/legacy.ts',
+  // The profile window's content per language (SDD 4.6.3): its kr half is Korean content, like a post.
+  'src/data/profile.ts',
 ]);
 
 export const isScreenSource = (file: string) =>
