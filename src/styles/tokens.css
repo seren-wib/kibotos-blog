@@ -30,6 +30,22 @@
   --post-small-size: 12px;
   --post-gap: 24px;
   --post-gap-small: 8px;
+
+  /* Post tables, chips and folders (SDD 7.3 ~ 7.5) */
+  --ink-sub: #3d4a5c;
+  --link: #245edc;
+  --ai: #7a3dff;
+  --level-1: #bfe4ff;
+  --level-2: #ffe27a;
+  --level-3: #ffb8cf;
+  --chip-ink: #0e1a2b;
+  --list-gap: 8px;
+  --list-row: 28px;
+  --tree-width: 220px;
+  --folder-tile: 96px;
+  --folder-icon: 48px;
+  --file-icon: 16px;
+  --file-column: 220px;
 }
 
 [data-theme='dark'] {
@@ -42,4 +58,8 @@
   --well: #121826;
   --title-bar: linear-gradient(180deg, #4a6fd0 0%, #1e3f9e 12%, #18368c 50%, #122a6e 100%);
   --title-bar-off: linear-gradient(180deg, #56627e 0%, #3b4660 50%, #323c53 100%);
+
+  /* Post tables */
+  --ink-sub: #8a93a3;
+  --link: #8ec5ff;
 }
