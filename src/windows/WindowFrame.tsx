@@ -1,5 +1,6 @@
 'use client';
 import { useRef, type PointerEvent, type ReactNode } from 'react';
+import { LoadingPane } from '../features/states/LoadingPane';
 import { activeWindow } from './reducer';
 import type { WindowState } from './types';
 import { useWindowsContext } from './useWindows';
@@ -74,19 +75,7 @@ export function WindowFrame({ window: w, title, children }: { window: WindowStat
           onClick={() => dispatch({ type: 'close', id: w.id })} />
       </div>
       <div className="window-body">
-        {w.status === 'loading' ? (
-          <div className="window-loading" data-loading role="status">
-            <svg className="window-hourglass" viewBox="0 0 16 16" width="32" height="32" aria-hidden="true">
-              <path d="M3 1h10v2h-1v3l-2 2 2 2v3h1v2H3v-2h1v-3l2-2-2-2V3H3z" fill="currentColor" />
-            </svg>
-            <div className="window-progress" aria-hidden="true">
-              <span />
-            </div>
-            <p>{labels.loading}</p>
-          </div>
-        ) : (
-          children
-        )}
+        {w.status === 'loading' ? <LoadingPane label={labels.loading} /> : children}
       </div>
     </section>
   );

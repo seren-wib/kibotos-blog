@@ -3,6 +3,7 @@ import type { MouseEvent, ReactNode } from 'react';
 import type { PostMeta } from '../../content/types';
 import { useDictionary, useShellData } from '../../shell/ShellProvider';
 import { WindowLink } from '../../windows/WindowLink';
+import { FetchError } from '../states/FetchError';
 import { AiChip } from './AiChip';
 import './posts.css';
 
@@ -87,10 +88,7 @@ export function PostTable({
           {status === 'error' && (
             <tr className="post-table-note" role="alert">
               <td colSpan={4}>
-                {t.failed}{' '}
-                <button type="button" className="list-button" onClick={onRetry}>
-                  {t.retry}
-                </button>
+                <FetchError inline message={t.failed} retry={t.retry} onRetry={onRetry} />
               </td>
             </tr>
           )}
