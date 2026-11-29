@@ -103,6 +103,6 @@ Languages와 화면 모드는 같은 `DropdownMenu` 컴포넌트를 쓴다.
 
 - 경로: 모든 화면.
 - 입력: `public/cursors/`의 SVG 세 개.
-- 처리: 전역 CSS 한 파일(`src/styles/cursors.css`)이 정한다. `html`은 화살표 커서, `a`와 `button`과 `[role="button"]`은 손가락 커서(hotspot 11 0), `<html data-busy>`일 때는 모래시계 커서(hotspot 8 8)다. 입력칸은 브라우저의 `text` 커서를 그대로 쓴다. 각 규칙은 뒤에 표준 커서 이름(`default`, `pointer`, `progress`)을 붙여 파일을 못 받았을 때도 동작한다.
+- 처리: 전역 CSS 한 파일(`src/styles/cursors.css`)이 정한다. `html`은 화살표 커서, `a`와 `button`과 `[role="button"]`은 손가락 커서(hotspot 11 0), `<html data-busy>`일 때는 모래시계 커서(hotspot 16 16)다. (2026-11-30 변경. 이전 값 8 8은 16칸 viewBox 기준이었고, hotspot은 그려지는 32px 기준이라 가운데가 16 16이다) 입력칸은 브라우저의 `text` 커서를 그대로 쓴다. 각 규칙은 뒤에 표준 커서 이름(`default`, `pointer`, `progress`)을 붙여 파일을 못 받았을 때도 동작한다.
 - 응답: 커서 그림.
 - 오류: 해당 없음.

@@ -18,6 +18,10 @@
   --bevel-width: 3px;
   --window-button-width: 22px;
   --window-button-height: 20px;
+
+  /* Shell (SDD 4.2, 7.1). The window layer reads both heights. */
+  --top-bar-height: 32px;
+  --taskbar-height: 36px;
 }
 
 [data-theme='dark'] {
