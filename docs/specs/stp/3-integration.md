@@ -4,7 +4,7 @@
 
 앱을 띄우는 방법은 다음과 같다.
 
-- 빌드 한 벌: `tests/build/`의 global setup이 `CONTENT_DIR=tests/fixtures/content`, 가짜 `NEXT_PUBLIC_CF_BEACON_TOKEN`, 임시 `OG_CACHE_DIR`로 `npm run build`를 한 번 돌리고 `next start`를 빈 포트에 띄운다. 테스트는 그 포트에 `fetch`를 `redirect: 'manual'`로 보낸다. 끝나면 프로세스를 내린다.
+- 빌드 한 벌: `npm run test:build`가 `CONTENT_DIR=tests/fixtures/content`, 가짜 `NEXT_PUBLIC_CF_BEACON_TOKEN`, 임시 `OG_CACHE_DIR`로 `npm run build`를 한 번 돌리고, `tests/build/`의 global setup이 `CONTENT_DIR` 없이 `next start`를 빈 포트에 띄운다. 테스트는 그 포트에 `fetch`를 `redirect: 'manual'`로 보낸다. 끝나면 프로세스를 내린다. (2026-11-30 변경. 이전에는 global setup이 빌드까지 한다고 적었다)
 - 광고 빌드: `npm run test:ads`가 가짜 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`와 가짜 `NEXT_PUBLIC_GA_MEASUREMENT_ID`를 더해 한 번 더 빌드한다. GA4 테스트도 이 빌드를 쓴다 (1.2). 3.6의 "광고 빌드" 행과 4.2의 광고와 동의 행이 이 빌드에서 돈다.
 - 깨진 콘텐츠: fixture 폴더를 임시 폴더로 복사하고 깨진 파일 하나를 더한 뒤, 그 폴더를 `CONTENT_DIR`로 주고 `npm run check:content`나 `npm run generate`를 자식 프로세스로 돌린다. 종료 코드와 출력을 본다.
 - 빌드 Job script: 임시 폴더에 작업 폴더, fixture를 복사한 콘텐츠 폴더, 공유 카드 cache 폴더를 만들고 `PATH` 앞에 가짜 `npm`, `kubectl`, `crane`, `buildctl`을 둔다. 가짜 명령은 부른 인자를 기록하고 테스트가 정한 출력과 종료 코드를 준다. `git`은 진짜를 쓰고, 테스트가 임시 git 저장소를 만들어 커밋을 쌓는다. 실제 cluster, GHCR, BuildKit은 없다. (2026-11-30 변경. 이전에는 임시 배포 루트(`repo/`, `releases/`, `current`, `env`, `nodes`)와 가짜 `git`, `npm`, `systemctl`, `nginx`, `curl`, `ssh`, `rsync`였다)
@@ -47,6 +47,8 @@
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
 | `FR-117 every fixture post address is 200` | FR-117 | fixture 글 주소가 전부 200이다 |
+| `FR-117 a draft post and an unknown slug are 404` | FR-117 | draft 글 주소와 없는 slug 주소가 404다 (2026-11-30 추가) |
+| `FR-71 post HTML links previous and next in chapter order` | FR-71 | 서버 HTML의 이전·다음 링크가 장 순서와 같고 첫 글에 이전이, 끝 글에 다음이 없다. 4.1의 FR-71 행은 화면에 붙었는지를 본다 (2026-11-30 추가) |
 | `FR-118 parent and category addresses are 200, also for an empty category` | FR-118 | 두 주소가 200이고 글 0편 카테고리 주소도 200이다 |
 | `FR-119, NFR-19 post HTML holds the title and the last paragraph without JavaScript` | FR-119, NFR-19 | 받은 HTML에 본문 마지막 문단의 글자가 있다 |
 | `FR-120 category HTML holds every post link of the category` | FR-120 | 받은 HTML에 그 카테고리 글 링크가 전부 있다 |

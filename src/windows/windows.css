@@ -29,7 +29,8 @@
 }
 
 .window[data-maximized='true'] {
-  inset: 0;
+  /* The frame's inline left and top hold the restore place; they must not win over inset. */
+  inset: 0 !important;
   width: auto !important;
   height: auto !important;
   max-width: none;
