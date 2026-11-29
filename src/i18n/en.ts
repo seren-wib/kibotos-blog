@@ -60,6 +60,7 @@ export const en: Dictionary = {
     notices: 'Notices',
     privacy: 'Privacy policy',
   },
+  post: { lastmod: 'Updated', prev: 'Previous', next: 'Next', neighbors: 'Previous and next posts' },
   count: {
     posts: counted('post', 'posts'),
     terms: counted('term', 'terms'),

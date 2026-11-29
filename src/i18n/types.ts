@@ -56,6 +56,8 @@ export type Dictionary = {
     notices: string;
     privacy: string;
   };
+  /** Post window head and the previous and next links (SDD 7.6). */
+  post: { lastmod: string; prev: string; next: string; neighbors: string };
   /** Counts (FR-188). Plural forms come from `Intl.PluralRules`. */
   count: { posts: (n: number) => string; terms: (n: number) => string };
 };

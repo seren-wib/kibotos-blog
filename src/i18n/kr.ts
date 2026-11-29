@@ -56,6 +56,7 @@ export const kr: Dictionary = {
     notices: '공지사항',
     privacy: '개인정보처리방침',
   },
+  post: { lastmod: '수정', prev: '이전 글', next: '다음 글', neighbors: '이전 글과 다음 글' },
   count: {
     posts: (n) => `글 ${n}편`,
     terms: (n) => `용어 ${n}개`,

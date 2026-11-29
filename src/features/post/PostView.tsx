@@ -2,16 +2,11 @@ import type { MDXComponents } from 'mdx/types';
 import type { ComponentType } from 'react';
 import { compilePost } from '../../content/mdx';
 import { getNeighbors } from '../../content/posts';
-import type { Locale, Post, PostMeta } from '../../content/types';
+import type { Post, PostMeta } from '../../content/types';
+import { getDictionary } from '../../i18n';
 import { WindowLink } from '../../windows/WindowLink';
 import { mdxComponents } from './mdxComponents';
 import './post.css';
-
-// Screen strings of the post window. They move to the dictionaries (src/i18n/) with the shell.
-const LABELS: Record<Locale, { lastmod: string; prev: string; next: string; neighbors: string }> = {
-  kr: { lastmod: '수정', prev: '이전 글', next: '다음 글', neighbors: '이전 글과 다음 글' },
-  en: { lastmod: 'Updated', prev: 'Previous', next: 'Next', neighbors: 'Previous and next posts' },
-};
 
 /** Level chip text; posts with no level show a dash (DR-7). */
 const levelText = (level: Post['level']) => (level === null ? '—' : `Lv${level}`);
@@ -33,7 +28,7 @@ function Neighbor({ post, side, label }: { post: PostMeta | null; side: 'prev' |
 export async function PostView({ post }: { post: Post }) {
   const [{ Body }, { prev, next }] = await Promise.all([compilePost(post), getNeighbors(post)]);
   const Content = Body as ComponentType<{ components?: MDXComponents }>;
-  const t = LABELS[post.locale];
+  const t = getDictionary(post.locale).post;
 
   return (
     <div className="post" lang={post.locale === 'kr' ? 'ko' : 'en'}>
