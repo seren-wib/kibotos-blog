@@ -79,7 +79,7 @@ zone 설정은 seren-infra가 기본값을 갖고 대조한다. 블로그는 아
 | Automatic HTTPS Rewrites (2026-11-30 추가) | 끔 | 켜면 edge가 HTML 안의 `http://` 링크를 고친다. 블로그 HTML은 처음부터 HTTPS 주소만 내므로 얻는 것이 없고, edge가 본문을 고치지 않는다는 원칙만 깨진다 | NFR-45 |
 | 관리형 robots.txt (2026-11-30 추가) | 끔 | 켜면 edge가 origin의 `robots.txt` 앞에 Cloudflare가 정한 줄을 붙인다. `robots.txt`는 빌드가 만든 파일이 그대로 나가야 한다 | FR-125, NFR-45 |
 
-뒤의 세 줄은 응답 본문(HTML, script, `robots.txt`)을 edge가 고치는 기능이다. image가 응답을 정하고 앞단은 넘기기만 한다는 4.9.1의 원칙을 edge의 본문 처리에도 지키는 값이다 (2026-11-30 추가, NFR-45, Claude Opus 5.5 결정, 개발자 위임. 블로그 Lead). 이전 zone 대조 목록에 같이 있던 AI 봇 차단은 본문을 고치지 않고 봇 요청만 막으므로 필수 값에 넣지 않는다. SIP 3.3의 5가 대조할 때 같이 보고 켜져 있으면 개발자에게 알린다.
+뒤의 세 줄은 응답 본문(HTML, script, `robots.txt`)을 edge가 고치는 기능이다. image가 응답을 정하고 앞단은 넘기기만 한다는 4.9.1의 원칙을 edge의 본문 처리에도 지키는 값이다 (2026-11-30 추가, NFR-45, Claude Opus 5.5 결정, 개발자 위임. 블로그 Lead). 이전 zone 대조 목록에 같이 있던 AI 봇 차단은 본문을 고치지 않고 봇 요청만 막으므로 필수 값에 넣지 않는다. AI 봇 차단만은 SIP 3.3의 5가 대조할 때 같이 보고 켜져 있으면 개발자에게 알린다. 표의 일곱 값은 다르면 대조가 실패한다.
 
 origin이 붙이는 `Cache-Control`은 다음과 같다. edge가 이 값을 따른다.
 
