@@ -12,3 +12,11 @@ next-env.d.ts
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# Written by the build from the content folder (SDD 2.1)
+/public/data/
+/public/feed.xml
+/public/en/
+/public/tags/
+/public/sitemap.xml
+/public/static/images/
