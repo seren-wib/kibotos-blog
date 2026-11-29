@@ -550,7 +550,7 @@ CodeMirror 편집기다. 고정폭 글꼴과 줄 번호를 쓴다.
 +----------------------------------------------+
 ```
 
-- 데이터: 없음. Cloudflare Worker가 내는 HTML 하나다 (4.12.3).
+- 데이터: 없음. seren-infra 공용 점검 Worker가 내는, 블로그가 빌드한 HTML 하나다 (4.12.3). (2026-11-30 변경. 이전에는 "Cloudflare Worker가 내는 HTML")
 - 셸이 없다. 서버가 응답하지 못하는 동안에는 셸의 파일(JS, CSS, 글꼴, 바탕 그림)도 받을 수 없을 수 있기 때문이다. 단색 바탕(`--sky`의 Light 값) 위 대화상자 하나다.
 - CSS는 문서 안 `<style>`에 있고 토큰 값을 숫자로 옮겨 적는다. 글꼴은 기기의 고정폭 글꼴이다. script가 없다. favicon은 빈 `data:` 주소라 따로 받지 않는다.
 - 영어 주소에서는 "Server maintenance", "The server is under maintenance", "Please come back in a little while", "Try again"이다 (FR-233).

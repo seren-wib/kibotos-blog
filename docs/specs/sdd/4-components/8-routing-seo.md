@@ -4,7 +4,7 @@
 | --- | --- |
 | 책임 | 주소마다 무엇을 주는지 정한다: 정적 페이지, redirect, 404. 색인에 필요한 메타(canonical, hreflang, JSON-LD, Open Graph), 사이트맵, 피드, `robots.txt`, `ads.txt`, 방문 분석 beacon을 맡는다 |
 | 제공 인터페이스 | SRS 6.1의 주소 전부. FR-117 ~ FR-134, FR-162 ~ FR-169, FR-172, FR-175. 사용사례: UC-2, UC-7, UC-10 |
-| 의존 | 콘텐츠 파이프라인(글, 트리, 피드와 사이트맵 생성), 배포와 edge(`/`의 edge redirect) |
+| 의존 | 콘텐츠 파이프라인(글, 트리, 피드와 사이트맵 생성), 빌드와 edge(`/`의 edge redirect) (2026-11-30 변경. 이전 부품 이름은 "배포와 edge") |
 | 구현 모듈 | `src/app/[locale]/**/page.tsx`의 `generateStaticParams`와 `generateMetadata`, `src/seo/metadata.ts`, `jsonld.ts`, `src/redirects/legacy.ts`, `src/proxy.ts`, `next.config.ts`, `scripts/generate-feeds.ts`, `generate-sitemap.ts`, `src/shell/Analytics.tsx` |
 
 #### 4.8.1 구성
