@@ -8,6 +8,7 @@
 | Requirement (`DR`, `FR`, `NFR`, `UC`) | `docs/specs/srs/` (policy in `7-decisions.md`) |
 | Design or technical choice | `docs/specs/sdd/` (reason in `12-rationale.md`) |
 | Test, CI, rehearsal or acceptance plan | `docs/specs/stp/` |
+| Installation steps, environments, deploy and switch procedure | `docs/specs/sip/` |
 | System architecture picture | `docs/images/system-architecture.drawio.svg` |
 | Experiment that settles a design question | `spikes/<name>/`, result in SDD section 3 |
 | Post, image, glossary entry, notice | Not this repo. It lives in the server content folder. |
@@ -49,7 +50,7 @@ the pull request title.
 ```
 
 - `type` is one of: `feat`, `fix`, `docs`, `refactor`, `style`, `test`, `chore`, `ci`
-- `scope` is one of: `spmp`, `srs`, `sdd`, `stp`, `spikes`. Omit it for root files,
+- `scope` is one of: `spmp`, `srs`, `sdd`, `stp`, `sip`, `spikes`. Omit it for root files,
   `.github/`, `docs/images/` or changes touching several. A pull request that adds a new
   code folder or workflow adds its scope here.
 - `summary`: English, imperative verb, lowercase, no trailing period, 50 characters or fewer.
@@ -60,6 +61,7 @@ docs(spmp): update the schedule
 docs(srs): add the failover requirement
 docs(sdd): record the replica spike results
 docs(stp): add the failover rehearsal
+docs(sip): add the DNS switch steps
 chore(spikes): update window route dependencies
 ci: add the pull request checks
 ```

@@ -8,6 +8,7 @@ kibotos.dev blog, rebuilt without a starter and self-hosted on a home server. St
 | Requirements (SRS) | `docs/specs/srs/` | [Docs](https://docs.google.com/document/d/1D5EEoFr6ZUjY8jRJk0_8EtbeXLbSW8P_okpRbuqF598/edit) |
 | Design (SDD) | `docs/specs/sdd/` | [Docs](https://docs.google.com/document/d/1CYnQbXI76uFgWS78zEQe4WORBfv0TXeOI2Ect4DWRdk/edit) |
 | Test plan (STP) | `docs/specs/stp/` | [Docs](https://docs.google.com/document/d/1I7U5xtAFeGdcPRjb9XBt7a6Dtrs7OIq6B3KqWQfnKGU/edit) |
+| Installation plan (SIP) | `docs/specs/sip/` | [Docs](https://docs.google.com/document/d/1r9tPsLscWNZ7CCRKhlawuGNTiRt9_s6_bfpEFPW1_YA/edit) |
 
 Drive folder: `projects-docs/kibotos-blog`.
 
