@@ -9,7 +9,7 @@
 | 의존 | 배포와 edge(Cloudflare 설정), 셸(화면 문자열 사전) |
 | 구현 모듈 | `workers/maintenance/src/index.ts`, `handle.ts`, `page.ts`, `workers/maintenance/wrangler.toml` |
 
-이 부품은 스파이크로 확인하기 전이다 (3.3). 아래 설계는 Cloudflare 문서를 근거로 한 것이고, 스파이크 결과에 따라 고친다.
+3.3 스파이크에서 이 설계대로 짠 Worker가 서버가 떠 있을 때 응답을 바꾸지 않고, 서버가 꺼졌을 때 cache에 없는 주소에 1.03초 안에 503을 주는 것을 확인했다. 고친 것은 없다. (2026-11-29 변경. 이전에는 "스파이크로 확인하기 전이다"라고 적었다)
 
 #### 4.12.1 구성
 
