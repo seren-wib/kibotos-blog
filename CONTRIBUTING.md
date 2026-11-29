@@ -53,10 +53,11 @@ the pull request title.
 ```
 
 - `type` is one of: `feat`, `fix`, `docs`, `refactor`, `style`, `test`, `chore`, `ci`
-- `scope` is one of: `spmp`, `srs`, `sdd`, `stp`, `sip`, `spikes`, `deploy`, `windows`, `shell`, `scene`, `i18n`. `deploy` covers
+- `scope` is one of: `spmp`, `srs`, `sdd`, `stp`, `sip`, `spikes`, `deploy`, `windows`, `routing`, `shell`, `scene`, `i18n`. `deploy` covers
   `Dockerfile`, `deploy/` (the build Job scripts, `deploy/build.sh`, `cloudflare.yaml`) and
   their tests in `tests/deploy/`. `windows` covers `src/windows/` and its tests in
-  `tests/unit/windows/` and `tests/components/windows/`; `shell`, `scene` and `i18n` cover `src/<scope>/` and the tests of the same name. Omit the scope for root files, `.github/`, `docs/images/`
+  `tests/unit/windows/` and `tests/components/windows/`. `routing` covers `src/redirects/`,
+  `src/seo/`, `src/proxy.ts`, `tests/fixtures/legacy/` and their tests in `tests/unit/routing/`. `shell`, `scene` and `i18n` cover `src/<scope>/` and the tests of the same name. Omit the scope for root files, `.github/`, `docs/images/`
   or changes touching several. A pull request that adds a new code folder or workflow adds
   its scope here.
 - `summary`: English, imperative verb, lowercase, no trailing period, 50 characters or fewer.

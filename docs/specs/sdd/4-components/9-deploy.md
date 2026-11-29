@@ -25,7 +25,7 @@ main 새 커밋(blog-build-poll) ─┴─> 빌드 Job (콘텐츠 노드) ──
 ```
 
 - 블로그 Pod는 image 하나로 뜨고 상태를 갖지 않는다 (DR-16). 콘텐츠 폴더, 환경 변수 파일, release 디렉터리를 보지 않는다. 필요한 것은 전부 image 안에 있다 (FR-272).
-- image 안의 구조: `/app/.next/`(빌드 결과와 옛 chunk), `/app/public/`(레포의 정적 파일, 빌드가 만든 데이터 파일과 공유 카드, 콘텐츠 폴더 `images/`를 복사한 `public/static/images/`), `/app/node_modules/`(`--omit=dev`), `/app/package.json`, `/app/next.config.ts`. 콘텐츠 폴더의 mdx 원본은 넣지 않는다. 빌드 결과에 본문이 다 들어 있고, `draft: true`인 글의 원본이 image로 새 나가지 않게 하려는 것이다. 실행은 `node` 사용자로 `next start -H 0.0.0.0 -p $PORT`다.
+- image 안의 구조: `/app/.next/`(빌드 결과와 옛 chunk), `/app/public/`(레포의 정적 파일, 빌드가 만든 데이터 파일과 공유 카드, 콘텐츠 폴더 `images/`를 복사한 `public/static/images/`), `/app/node_modules/`(`--omit=dev`), `/app/package.json`, `/app/next.config.ts`, `next.config.ts`가 import하는 `/app/src/redirects/legacy.ts`와 `/app/src/seo/headers.ts`(2026-11-30 추가. `next start`가 config를 다시 읽어 TypeScript로 import한 파일이 runtime에 있어야 한다. 함수 안에서 늦게 import하면 Next.js가 config를 읽은 뒤 TypeScript 읽기를 꺼서 `next build`가 깨진다. 두 파일은 아무것도 import하지 않고, `tests/deploy/config-imports.test.ts`가 그것과 허용 목록을 지킨다. Claude 결정(블로그 Lead, 2026-11-30)). 콘텐츠 폴더의 mdx 원본은 넣지 않는다. 빌드 결과에 본문이 다 들어 있고, `draft: true`인 글의 원본이 image로 새 나가지 않게 하려는 것이다. 실행은 `node` 사용자로 `next start -H 0.0.0.0 -p $PORT`다.
 - base image는 Node.js 24 LTS의 Debian slim image이고 digest로 고정한다 (NFR-39). 버전을 올리는 것은 `Dockerfile`의 한 줄이다.
 - image 하나가 응답 헤더, redirect, cache 헤더를 전부 정한다. Gateway와 `cloudflared`는 넘기기만 한다. 그래서 로컬과 CI의 `next start`가 cluster와 같은 응답을 낸다. (2026-11-30 변경. 이전에는 이 원칙을 nginx에 대해 적었다)
 - 재부팅이나 노드 장애 뒤 Pod를 다시 띄우는 것은 Kubernetes가 한다. (2026-11-30 변경. 이전에는 systemd가 `current` release의 프로세스, nginx, `cloudflared`를 다시 띄운다고 적었다)

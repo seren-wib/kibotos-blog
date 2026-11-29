@@ -15,6 +15,9 @@ WORKDIR /app
 # Files stay owned by root and read-only for the `node` user. The only writable path is /app/.next/cache,
 # which the cluster mounts as an emptyDir (SDD 4.9.8).
 COPY package.json next.config.ts ./
+# `next start` loads next.config.ts again, so the files it imports come too. They import nothing.
+COPY src/redirects/legacy.ts ./src/redirects/legacy.ts
+COPY src/seo/headers.ts ./src/seo/headers.ts
 COPY node_modules ./node_modules
 COPY public ./public
 COPY .next ./.next

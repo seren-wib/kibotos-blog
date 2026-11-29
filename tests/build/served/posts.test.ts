@@ -24,6 +24,14 @@ describe('post addresses', () => {
     expect(page).toContain('알림 상자.');
   });
 
+  it('FR-121, FR-122, FR-167 post HTML holds the canonical, the alternates and BlogPosting JSON-LD', async () => {
+    const page = await html('/kr/blog/dev/git/git-rebase/');
+    expect(page).toContain('<link rel="canonical" href="https://kibotos.dev/kr/blog/dev/git/git-rebase/"');
+    expect(page).toContain('hrefLang="x-default" href="https://kibotos.dev/en/blog/dev/git/git-rebase/"');
+    const ld = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)?.[1];
+    expect(JSON.parse(ld ?? '{}')).toMatchObject({ '@type': 'BlogPosting', url: 'https://kibotos.dev/kr/blog/dev/git/git-rebase/' });
+  });
+
   it('FR-57, FR-58 post HTML shows title, category, level, date and lastmod', async () => {
     const basics = await html('/kr/blog/dev/git/git-basics/');
     expect(field(basics, 'category')).toBe('dev/git');
