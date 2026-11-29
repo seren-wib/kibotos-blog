@@ -15,4 +15,4 @@
 | [9-deploy.md](9-deploy.md) | 빌드와 edge (2026-11-30 변경. 이전에는 "배포와 edge, 노드", FR-141, FR-172, FR-238 ~ FR-241이었다) | FR-141, FR-172, FR-272 ~ FR-284, FR-287 |
 | [10-extras.md](10-extras.md) | 부가 화면 (2026-11-29 변경. 이전에는 "부가 화면 (2차)", FR-142 ~ FR-149, FR-189 ~ FR-190이었다) | FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-271 |
 | [11-backdrop.md](11-backdrop.md) | 바탕 장면, 달토끼 | FR-178 ~ FR-183, FR-189, FR-222, FR-223 |
-| [12-maintenance.md](12-maintenance.md) | 점검 화면 (2026-11-29 추가) | FR-232 ~ FR-237, FR-248, FR-285, FR-286 |
+| [12-maintenance.md](12-maintenance.md) | 점검 판정 설정 (2026-11-29 추가. 2026-11-30 변경. 이전에는 "점검 화면", FR-232 ~ FR-237, FR-248이었다) | FR-237, FR-248, FR-285, FR-286 |

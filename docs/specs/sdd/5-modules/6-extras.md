@@ -145,28 +145,24 @@
 - 반환·예외: 밤 장면이고 viewport 좌표 `point`가 달 원판 안이면 참. 낮 장면이면 언제나 거짓.
 - 요구사항: FR-189, FR-222
 
-#### 5.6.8 `src/maintenance/` (2026-11-30 변경. 이전에는 `workers/maintenance/`였고 `handle`, `fallbackRequest`, `restoreLocation`, `isOriginDown`, `maintenanceResponse`가 있었다. 요청 처리는 seren-infra 공용 점검 Worker로 갔고, 대비 hostname 함수 둘은 장애 대비 노드와 함께 없어졌다. 4.12)
+#### 5.6.8 `src/maintenance/` (2026-11-30 변경. 이전에는 `workers/maintenance/`였고 `handle`, `fallbackRequest`, `restoreLocation`, `isOriginDown`, `maintenanceResponse`, `maintenanceLocale`, `renderMaintenancePage`가 있었다. 요청 처리와 점검 화면은 seren-infra 공용 점검 Worker로 갔고, 대비 hostname 함수 둘은 장애 대비 노드와 함께 없어졌다. 4.12)
 
 | 타입 | 책임 | 요구사항 |
 | --- | --- | --- |
-| `MaintenanceRules` | `{ nonPagePrefixes: string[], nonPageHeaders: string[], pickLocale: { prefix: string, locale: Locale }[], defaultLocale: Locale }`. seren-infra 점검 Worker 설정 형식의 블로그 몫 (`rules.ts`의 `rules`) | FR-286, FR-233 |
+| `MaintenanceRules` | `{ localePrefixes: string[], defaultLocale: Locale, nonPagePrefixes: string[], nonPageHeaders: string[] }`. seren-infra 점검 Worker 설정의 블로그 몫 (`rules.ts`의 `rules`). 키 이름은 그 Worker 설정을 따른다 | FR-285, FR-286 |
 
 ##### isPageRequest
 
 - 시그니처: `isPageRequest(rules: MaintenanceRules, request: Request): boolean` (`rules.ts`)
 - 반환·예외: 경로의 마지막 조각에 점이 없고, `rules.nonPagePrefixes` 아래가 아니며, `rules.nonPageHeaders`의 헤더가 없으면 참. 블로그 레포에서 규칙을 표본 주소로 검증하는 데 쓴다.
-- 요구사항: FR-236, FR-286
+- 요구사항: FR-286
 
-##### maintenanceLocale, renderMaintenancePage
-
-- 시그니처: `maintenanceLocale(pathname: string): Locale` (`rules.ts`), `renderMaintenancePage(locale: Locale): string` (`page.ts`)
-- 반환·예외: 주소의 언어, 그 언어의 점검 화면 HTML 문자열 하나. HTML은 다른 파일을 가리키지 않고 CSP `meta`를 갖는다.
-- 요구사항: FR-232, FR-233, FR-235, FR-285
+(2026-11-30 뺌: `maintenanceLocale`, `renderMaintenancePage`. 점검 화면의 언어 선택과 HTML은 seren-infra가 갖는다. 4.12.3)
 
 ##### buildMaintenance
 
 - 시그니처: `buildMaintenance(outDir: string): Promise<void>` (`scripts/build-maintenance.ts`)
-- 반환·예외: `outDir`에 `kr.html`, `en.html`, `config.json`(`rules`)을 쓴다. 쓰기 실패는 던진다.
+- 반환·예외: `outDir`에 `config.json`(`rules`)을 쓴다. 쓰기 실패는 던진다.
 - 요구사항: FR-285, FR-286
 
 #### 5.6.9 `deploy/` (2026-11-30 변경. 이전 제목은 "`deploy/` (노드)"였고 `deploy`, `deploy node add`, `deploy node remove`, `deploy node remove --force`, `deploy status`, `deploy/backup.sh`가 있었다. 노드 명령은 FR-238 ~ FR-241과 함께 삭제했고, 백업 script는 seren-infra로 옮겼다)

@@ -40,7 +40,7 @@
 | 콘텐츠 노드 label | `content=kibotos-blog` (seren-infra가 붙인다) | FR-282 |
 | 콘텐츠 폴더 | seren-infra의 PersistentVolume `kibotos-blog-content`(`ReadOnlyMany`)를 PVC `blog-content`로 받아 `/content`에 `readOnly`로 mount | FR-282 |
 | 공유 카드 cache | PVC `blog-og-cache`, StorageClass `local-path`, 1 GiB, `/og-cache` | FR-283 |
-| 화면이 아닌 경로 패턴, 점검 HTML, 주소 → 언어 규칙 | `dist/maintenance/`의 `config.json`, `kr.html`, `en.html` (4.12) | FR-285, FR-286 |
+| 화면이 아닌 경로 패턴, locale prefix 목록 | `dist/maintenance/config.json` (4.12). 점검 HTML은 seren-infra가 갖는다 | FR-285, FR-286 |
 | 백업 대상 폴더, 검사 규칙, 주기 | 콘텐츠 폴더 전체, 4.9.7의 검사 규칙, 하루 한 번 | NFR-27, FR-284 |
 | access log, L7 flow (`route.accessLog`, `route.l7Flow`) | 둘 다 `false` | NFR-44, DR-12 |
 | egress (`egressTo`) | 빌드 Job: GitHub(`github.com`), GHCR(`ghcr.io`와 그 blob 저장소), npm registry. cache 비우기 Job: Cloudflare API(`api.cloudflare.com`), `SITE_URL`과 `WARM_ORIGIN`의 host. 블로그 Pod: 없음 | 9.4 |

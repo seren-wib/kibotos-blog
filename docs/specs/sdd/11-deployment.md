@@ -29,7 +29,7 @@ preview 환경은 두지 않는다. 새 image는 readiness probe를 통과한 Po
 | cache 비우기 Job | 같은 namespace | Argo CD PostSync hook (4.9.9) |
 | 콘텐츠 폴더 | 콘텐츠 노드의 디스크 | 글쓴이가 파일을 넣는다. seren-infra가 PersistentVolume으로 내주고 콘텐츠 백업 CronJob이 Google Drive로 동기화한다 (NFR-27) |
 | edge 규칙 (cache, redirect, noindex) | Cloudflare | 대시보드에서 한 번 넣는다. 값은 `deploy/cloudflare.yaml`. zone 설정은 seren-infra 기본값 (4.9.3) |
-| 점검 화면 HTML과 규칙 | seren-infra 공용 점검 Worker | 운영자가 `dist/maintenance/`를 seren-infra 레포에 PR로 넣으면 그 레포의 CI가 배포한다 (4.12.1) |
+| 점검 판정 설정 | seren-infra 공용 점검 Worker | 운영자가 `dist/maintenance/config.json`을 seren-infra 레포에 PR로 넣으면 그 레포의 CI가 배포한다 (4.12.1) |
 
 ### 11.4 전환
 
