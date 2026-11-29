@@ -115,7 +115,7 @@ test('FR-99 reset brings back the example code', async ({ page }) => {
   await expect(content).toContainText('console.log');
   await content.click();
   await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.type('let changed = 1;');
+  await page.keyboard.insertText('let changed = 1;');
   await expect(content).toHaveText('let changed = 1;');
   await win(page).getByRole('button', { name: '초기화' }).click();
   await expect(content).toContainText('console.log');
