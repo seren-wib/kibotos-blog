@@ -1,4 +1,4 @@
-### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-262)
+### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-268)
 
 (2026-11-29 변경. 이전에는 제목이 "부가 화면 (2차)"였고, 1차 설계가 막지 않게 잡아 둔 자리만 표 하나로 적었다. 차수를 없애고 기능마다 소절을 채웠다. 달토끼는 바탕 장면 부품(4.11.6)에, 점검 화면은 4.12에 있다.)
 
@@ -206,8 +206,8 @@ sequenceDiagram
 - 응답: 작업 표시줄 바로 위, 화면 오른쪽 아래에 붙는 작은 상자다(폰 폭에서는 폭 전체). 한두 문장, 방침 링크, "수락"과 "거부" 버튼. `position: fixed`이고 화면을 덮는 배경을 깔지 않는다 (FR-262).
 - 오류: localStorage를 못 쓰는 브라우저에서는 선택이 저장되지 않아 상태가 늘 `unset`이다. 카드가 방문마다 뜨고 광고와 쿠키는 없다.
 - 서버 HTML에는 카드가 없다. 선택이 브라우저에만 있기 때문이다. 종의 점, NEW! 표시와 같은 규칙이다. JavaScript가 꺼져 있으면 카드도 없고 광고와 분석 script도 돌지 않는다.
-- 동의를 보는 곳은 둘이다. `AdSlot`(4.10.9)은 `adConfig`가 있고 상태가 `accepted`일 때만 그린다. 아니면 `null`이라 script도 붙지 않는다 (FR-259). 쿠키를 쓰는 방문 분석 script를 넣는 컴포넌트도 `accepted`일 때만 넣는다 (FR-260). 그 도구는 정해지지 않았다 (12.2). 쿠키를 쓰지 않는 Cloudflare Web Analytics(4.8.8)는 동의를 보지 않는다.
-- `accepted`에서 `unset`이나 `rejected`로 바뀌면 이미 불린 AdSense script와 그것이 쓴 쿠키는 그 문서에 남아 있다. `clearConsent`는 저장 값을 지운 뒤 문서를 다시 불러온다. 다시 불러온 문서에서는 script가 붙지 않는다. 이미 쓰인 광고 쿠키를 이 사이트가 지울 수 있는지는 확인하지 않았다 (12.2).
+- 동의를 보는 곳은 둘이다. `AdSlot`(4.10.9)은 `adConfig`가 있고 상태가 `accepted`일 때만 그린다. 아니면 `null`이라 script도 붙지 않는다 (FR-259). 쿠키를 쓰는 방문 분석(GA4) script를 넣는 `Ga4`도 `accepted`일 때만 넣는다 (FR-260, 4.10.13). 쿠키를 쓰지 않는 Cloudflare Web Analytics(4.8.8)는 동의를 보지 않는다.
+- `accepted`에서 `unset`이나 `rejected`로 바뀌면 이미 불린 AdSense script와 그것이 쓴 쿠키는 그 문서에 남아 있다. `clearConsent`는 저장 값을 지우고, 이 사이트 도메인에 있는 GA4 쿠키(`_ga`, `_ga_`로 시작하는 것)를 지운 뒤 문서를 다시 불러온다. 다시 불러온 문서에서는 script가 붙지 않는다. 이미 쓰인 광고 쿠키를 이 사이트가 지울 수 있는지는 확인하지 않았다 (12.2).
 - 부팅 화면(4.10.5)이 떠 있는 동안에는 부팅 화면이 카드 위를 덮는다. 부팅 화면이 닫히면 카드가 보인다.
 
 | 상태 | 이벤트 | 다음 상태 |
@@ -217,3 +217,18 @@ sequenceDiagram
 | `unset` | 화면 이동, 다시 불러오기, 다시 방문 | `unset` |
 | `accepted` (카드 없음, 광고 있음) | 방침 창의 "동의 다시 선택" | `unset` (문서를 다시 불러온다) |
 | `rejected` (카드 없음, 광고와 쿠키 없음) | 방침 창의 "동의 다시 선택" | `unset` |
+
+#### 4.10.13 GA4 방문 분석 (FR-260, FR-263 ~ FR-267)
+
+2026-11-29 추가.
+
+- 경로: 모든 화면. 동의 상태가 `accepted`가 된 뒤.
+- 입력: `NEXT_PUBLIC_GA_MEASUREMENT_ID` (10절), 동의 상태, 창 관리자의 주소 변경.
+- 처리: `Ga4`(`src/shell/Ga4.tsx`)는 client component다. 측정 ID가 없거나 동의 상태가 `accepted`가 아니면 아무것도 하지 않는다 (FR-260, FR-265). 둘 다 맞으면 `https://www.googletagmanager.com/gtag/js?id=<측정 ID>` script를 한 번 붙이고 `gtag('config', <측정 ID>, { send_page_view: false })`로 자동 화면 조회를 끈다. 화면 조회는 직접 보낸다. 창 관리자가 주소를 바꿀 때(`syncUrl`) 방문 분석 beacon(4.8.8)과 같은 자리에서 `gtag('event', 'page_view', { page_location: ga4Location(location) })`을 한 번 부른다 (FR-264).
+- 응답: 화면에 보이는 것이 없다.
+- 오류: script를 못 받으면(차단 포함) 아무 일도 일어나지 않는다. 던지지 않는다.
+- `ga4Location(url)`은 주소에서 query와 hash를 뗀다. 검색 결과 창의 `?q=<검색어>`가 Google로 나가지 않는다 (FR-266). 용어 위치의 `#<slug>`도 뗀다.
+- GA4 속성 설정에서 자동 측정(enhanced measurement)은 스크롤만 켜고, 화면 조회의 "browser history 변화로 세기"도 끈다. 켜 두면 직접 보내는 것과 겹쳐 두 번 센다. 광고 맞춤 기능(Google signals)과 Google Ads 연결은 켜지 않는다 (FR-267). 이것은 코드가 아니라 계정 설정이라 SIP가 적용 절차를, STP 인수 체크리스트가 확인을 맡는다.
+- 동의 상태를 Google의 consent mode로 넘기지 않는다. 수락하지 않으면 script 자체가 없으므로 넘길 것이 없다.
+- 서버 HTML에는 GA4 script가 없다. 동의가 브라우저에만 있기 때문이다.
+- CSP에는 측정 ID가 있는 빌드에서만 GA4 출처가 들어간다 (9.1).

@@ -15,6 +15,7 @@
 | rclone 설정 | 시크릿. Google Drive 접근 token | 서버의 rclone 설정 파일. 서버 구축 작업이 관리한다 | 서버 |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` (2026-11-29 추가) | 공개 값. AdSense 게시자 ID. 없으면 광고 단위와 광고 script를 넣지 않고 CSP에 AdSense 출처도 넣지 않는다 (FR-229) | 서버의 환경 변수 파일. 사이트 승인 전에는 비워 둔다. 테스트는 가짜 값을 준 빌드와 뺀 빌드를 둘 다 돌린다 | 로컬, CI(가짜 값), 서버 |
 | `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE` (2026-11-29 추가) | 공개 값. 본문 끝과 본문 안 광고 단위 ID. 없는 자리는 그리지 않는다 | 서버의 환경 변수 파일. 테스트는 가짜 값 | 로컬, CI(가짜 값), 서버 |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` (2026-11-29 추가) | 공개 값. GA4 측정 ID. 없으면 GA4 script를 넣지 않고 CSP에 GA4 출처도 넣지 않는다 (FR-265) | 서버의 환경 변수 파일. 테스트는 가짜 값을 준 빌드와 뺀 빌드를 둘 다 돌린다 | 로컬, CI(가짜 값), 서버 |
 | `OG_CACHE_DIR` (2026-11-29 추가) | 설정. 공유 카드 이미지 cache 폴더. 없으면 레포의 `.cache/og/`(git에 넣지 않는다) | 서버의 환경 변수 파일. 배포 루트의 `og-cache/`를 가리킨다 | 로컬, CI, 서버 |
 | 노드 SSH 키 (2026-11-29 추가) | 시크릿. 기본 노드가 추가 노드에 닿을 때 쓴다 | 기본 노드의 SSH 설정. 서버 구축 작업이 관리한다 | 서버 |
 | `CLOUDFLARE_ACCOUNT_ID`, Worker 배포 token (2026-11-29 추가) | 설정과 시크릿. `wrangler deploy`가 쓴다. token은 Workers 편집 권한만 갖는다 | 운영자 개발 기기의 환경 변수. 레포와 서버에 없다 | 로컬 (배포할 때만) |
