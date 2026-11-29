@@ -132,4 +132,13 @@ export const kr: Dictionary = {
     posts: (n) => `글 ${n}편`,
     terms: (n) => `용어 ${n}개`,
   },
+  states: {
+    loading: '서버에서 받아 오고 있어요',
+    failed: '받아 오지 못했어요',
+    retry: '다시 시도',
+    notFound: '주소를 찾을 수 없어요',
+    requested: '들어온 주소',
+    ok: '확인',
+    posts: '글 목록',
+  },
 };

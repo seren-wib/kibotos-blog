@@ -136,4 +136,13 @@ export const en: Dictionary = {
     posts: counted('post', 'posts'),
     terms: counted('term', 'terms'),
   },
+  states: {
+    loading: 'Loading from the server',
+    failed: 'Could not load',
+    retry: 'Try again',
+    notFound: 'This address does not exist',
+    requested: 'Requested address',
+    ok: 'OK',
+    posts: 'Post list',
+  },
 };

@@ -124,4 +124,14 @@ export type Dictionary = {
   };
   /** Counts (FR-188). Plural forms come from `Intl.PluralRules`. */
   count: { posts: (n: number) => string; terms: (n: number) => string };
+  /** Loading pane, fetch error and the 404 dialog (SDD 7.12, FR-112 ~ FR-116). */
+  states: {
+    loading: string;
+    failed: string;
+    retry: string;
+    notFound: string;
+    requested: string;
+    ok: string;
+    posts: string;
+  };
 };
