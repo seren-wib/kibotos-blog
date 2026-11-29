@@ -32,14 +32,14 @@ DB는 없다. 서버가 받는 쓰기 요청도 없다.
 7. (2026-11-29 추가) 2 ~ 3단계 앞에 점검 화면 Worker가 있다. Worker는 요청을 그대로 넘기고, 돌아온 응답이 서버에 닿지 못했다는 뜻(Tunnel 끊김, 프로세스 없음)이면 503 점검 화면을 준다 (4.12).
 8. (2026-11-29 추가) 추가 노드가 붙어 있으면 3단계의 Tunnel 요청은 노트북 서버나 추가 노드 중 한 곳의 `cloudflared`로 간다. 어느 노드든 같은 release를 내므로 응답이 같다 (DR-16).
 
-브라우저가 서버를 거치지 않고 직접 부르는 외부 서비스는 giscus(댓글), Compiler Explorer(플레이그라운드의 C, C++), Cloudflare Web Analytics(beacon) 셋이고, 광고 설정 값이 있는 빌드에서는 글 창이 Google AdSense를 부른다 (2026-11-29 변경. AdSense를 더했다).
+브라우저가 서버를 거치지 않고 직접 부르는 외부 서비스는 giscus(댓글), Compiler Explorer(플레이그라운드의 C, C++), Cloudflare Web Analytics(beacon) 셋이고, 개인정보 동의를 수락한 방문자의 브라우저는 Google Analytics 4를, 그 방문자의 글 창은 Google AdSense를 부른다. 둘 다 설정 값이 있는 빌드에서만이다 (2026-11-29 변경. AdSense와 GA4를 더했다).
 
 ### 1.3 데이터가 있는 곳
 
 | 데이터 | 위치 | 누가 쓰는가 | 누가 읽는가 |
 | --- | --- | --- | --- |
 | 글 mdx, 용어사전 jsonl, 이미지, 카테고리 트리 | 서버의 콘텐츠 폴더 (레포 밖) | 글쓴이 | 빌드 |
-| 테스트용 콘텐츠 | 레포 `tests/fixtures/content/` | 개발자 | 테스트, CI 빌드 (NFR-25) |
+| 테스트용 콘텐츠 | 레포 `tests/fixtures/content/` | Claude | 테스트, CI 빌드 (NFR-25) |
 | 빌드 결과 (HTML, RSC payload, JS, CSS) | 서버의 release 디렉터리 `.next/` | 빌드 | Next.js 프로세스 |
 | 정적 데이터 파일 (글 목록, 용어사전 글자 파일, 검색 색인, 피드, 사이트맵) | 서버의 release 디렉터리 `public/` | 빌드 | 브라우저, RSS 리더, 크롤러 |
 | 응답 cache | Cloudflare edge | edge | edge |
