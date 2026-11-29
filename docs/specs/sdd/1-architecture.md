@@ -1,8 +1,8 @@
 ## 1. 아키텍처
 
-![시스템 아키텍처: 방문자의 요청이 Cloudflare edge를 거쳐 Tunnel로 노트북 서버의 cloudflared, nginx, Next.js에 닿고, 운영자의 배포 명령이 콘텐츠 폴더를 읽어 새 빌드를 만든 뒤 nginx를 전환하고 Cloudflare cache를 비운다](../../images/system-architecture.drawio.svg)
+![시스템 아키텍처: 방문자의 요청이 Cloudflare edge와 점검 화면 Worker를 거쳐 Tunnel로 노트북 서버의 cloudflared, nginx, Next.js에 닿고, 서버의 cloudflared가 끊기면 같은 Tunnel에 붙은 Google Cloud VM이 넘겨받으며, 운영자의 배포 명령이 콘텐츠 폴더를 읽어 새 빌드를 만들고 VM에 같은 release를 보낸 뒤 nginx를 전환하고 Cloudflare cache를 비운다](../../images/system-architecture.drawio.svg)
 
-(2026-11-29 추가) 위 그림에는 같은 날 더한 점검 화면 Worker와 Google Cloud 노드가 아직 없다. 그림은 따로 고친다 (12.2).
+(2026-11-29 변경. 이전에는 위 그림에 같은 날 더한 점검 화면 Worker와 Google Cloud 노드가 아직 없고 그림은 따로 고친다고 적었다) 위 그림은 둘을 담는다. Google Cloud VM은 장애 대비 노드이고, 점선은 평소 요청이 지나지 않는 길이다.
 
 ### 1.1 배포 단위
 
