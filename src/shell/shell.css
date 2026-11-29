@@ -104,6 +104,14 @@
   width: 64px;
   height: 64px;
   border: var(--border-width) solid transparent;
+  box-sizing: content-box;
+}
+/* Hand-drawn pixel art from public/icons, kept sharp at 2x (DR-13). */
+.desktop-icon-picture img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
 }
 .desktop-icon[aria-pressed='true'] .desktop-icon-picture {
   border-color: var(--select);

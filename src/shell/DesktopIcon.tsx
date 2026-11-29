@@ -1,5 +1,8 @@
 'use client';
 
+// Hand-drawn pictures under public/icons (DR-13). Every other id is a top category and gets the folder.
+const PICTURES = new Set(['latest', 'glossary', 'playground', 'profile']);
+
 /** One desktop icon: a button with a picture, a name and an optional count (FR-3, FR-4, FR-6, FR-7). */
 export function DesktopIcon({
   id,
@@ -34,7 +37,10 @@ export function DesktopIcon({
         if (!phone) onOpen();
       }}
     >
-      <span className="desktop-icon-picture" aria-hidden="true" />
+      <span className="desktop-icon-picture" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- 64px pixel art, no resizing needed */}
+        <img src={`/icons/${PICTURES.has(id) ? id : 'folder'}.svg`} alt="" width={64} height={64} draggable={false} />
+      </span>
       <span className="desktop-icon-name">{name}</span>
       {sub && <span className="desktop-icon-sub">{sub}</span>}
     </button>

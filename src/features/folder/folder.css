@@ -64,8 +64,8 @@
 .folder-item-folder .folder-item-icon {
   width: var(--folder-icon);
   height: var(--folder-icon);
-  border: var(--border-width) solid var(--line);
-  background: var(--level-2);
+  background: url('/icons/folder-large.svg') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }
 .folder-item-sub {
   color: var(--ink-sub);
@@ -80,8 +80,7 @@
   flex: none;
   width: var(--file-icon);
   height: var(--file-icon);
-  border: 1px solid var(--line);
-  background: var(--well);
+  background: url('/icons/file.svg') center / 100% 100% no-repeat;
 }
 .folder-item-name {
   min-width: 0;

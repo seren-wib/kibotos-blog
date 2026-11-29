@@ -11,24 +11,25 @@ describe('scene effects', () => {
     expect(_prng(7)()).toBe(_prng(7)());
   });
 
-  it('FR-180 the glow breathes on an 8 second sine and the disc does not move', () => {
+  it('FR-180 the glow breathes on a 4.5 second sine (canvas v49) and the disc does not move', () => {
     const a = sceneAt('light', 0, view, false);
-    const b = sceneAt('light', 2_000, view, false);
-    const c = sceneAt('light', 8_000, view, false);
+    const b = sceneAt('light', 1_122, view, false);
+    const c = sceneAt('light', 4_488, view, false);
     expect(b.glow).not.toBeCloseTo(a.glow);
     expect(c.glow).toBeCloseTo(a.glow);
     expect(b.disc).toEqual(a.disc);
     expect(a.disc).toEqual(celestialPosition(view));
   });
 
-  it('FR-181 there are 150 stars at night with their own 2 to 7 second periods', () => {
+  it('FR-181 there are 150 stars at night with their own 2.1 to 12.6 second periods (canvas v49)', () => {
     const stars = _stars();
     expect(stars).toHaveLength(150);
     for (const s of stars) {
-      expect(s.period).toBeGreaterThanOrEqual(2_000);
-      expect(s.period).toBeLessThanOrEqual(7_000);
+      expect(s.period).toBeGreaterThanOrEqual(2_094);
+      expect(s.period).toBeLessThanOrEqual(12_566);
     }
     expect(new Set(stars.map((s) => s.period)).size).toBeGreaterThan(100);
+    expect(Math.max(...stars.map((s) => s.period))).toBeGreaterThan(10_000);
     const a = sceneAt('dark', 0, view, false).stars;
     const b = sceneAt('dark', 1_000, view, false).stars;
     expect(a).toHaveLength(150);
@@ -36,7 +37,7 @@ describe('scene effects', () => {
     expect(sceneAt('light', 0, view, false).stars).toEqual([]);
   });
 
-  it('FR-182 meteors start every 4 to 10 seconds and cross in 0.8 seconds', () => {
+  it('FR-182 meteors start every 4 to 10 seconds and cross in 0.7 seconds (canvas v49)', () => {
     const times = _meteorTimes(60_000);
     for (let i = 1; i < times.length; i++) {
       const gap = times[i] - times[i - 1];
@@ -56,17 +57,17 @@ describe('scene effects', () => {
     expect(seen).toBeLessThanOrEqual(15);
     const start = times[0];
     expect(sceneAt('dark', start + 400, view, false).meteors).toHaveLength(1);
-    expect(sceneAt('dark', start + 900, view, false).meteors).toHaveLength(0);
+    expect(sceneAt('dark', start + 750, view, false).meteors).toHaveLength(0);
     expect(sceneAt('light', start + 400, view, false).meteors).toEqual([]);
   });
 
-  it('FR-183 the barn light changes on a 5 second period at night and is null by day', () => {
+  it('FR-183 the barn light changes on a 5.7 second period at night (canvas v49) and is null by day', () => {
     const a = sceneAt('dark', 0, view, false).barn!;
-    const b = sceneAt('dark', 1_250, view, false).barn!;
+    const b = sceneAt('dark', 1_428, view, false).barn!;
     expect(a).toBeGreaterThanOrEqual(0);
     expect(a).toBeLessThanOrEqual(1);
     expect(b).not.toBeCloseTo(a);
-    expect(sceneAt('dark', 5_000, view, false).barn).toBeCloseTo(a);
+    expect(sceneAt('dark', 5_712, view, false).barn).toBeCloseTo(a);
     expect(sceneAt('light', 0, view, false).barn).toBeNull();
   });
 
