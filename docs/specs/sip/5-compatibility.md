@@ -1,6 +1,6 @@
 ## 5. 호환 확인 기록
 
-실행 환경 위험을 실제로 확인한 기록이다. 지금은 전부 설계 전 스파이크(SDD 3절)에서 나온 것이고, 블로그 코드로 확인한 것은 없다.
+실행 환경 위험을 실제로 확인한 기록이다. 지금은 전부 설계 전 스파이크(SDD 3절)에서 나온 것이고, 블로그 코드나 블로그 image로 확인한 것은 없다. 아래 표의 노트북 서버와 Google Cloud VM 기록은 Kubernetes 구조로 바꾸기 전의 것이다. 이력으로 남긴다. (2026-11-30 변경. 뒤 두 문장을 더했다)
 
 | 날짜 | 환경 | 확인 | 결과 |
 | --- | --- | --- | --- |
@@ -12,8 +12,8 @@
 
 ### 5.1 발견
 
-1. 운영 버전인 Node.js 24 LTS를 Linux에서 확인한 기록은 아직 없다. Node.js 24의 확인은 Windows(SDD 3.1)였고, 서버와 VM의 확인은 22.22.1이었다. 3.2의 2 뒤에 4.1의 확인을, 3.8의 7에서 SDD 3.1의 검사를 Linux와 Node.js 24에서 돌리고 여기에 적는다.
-2. Cloudflare 계정의 Browser Cache TTL이 기본값이면 `max-age`가 없는 응답에 `max-age=14400`이 붙는다. "Respect Existing Headers"로 둔다 (SDD 4.9.3).
-3. Tunnel이 끊긴 직후 Worker가 받는 상태는 502였고 2분 뒤에는 530이었다. Worker는 둘 다 바꾼다 (SDD 4.12.2).
-4. 한 Tunnel의 `cloudflared` 여럿에는 요청이 나뉘지 않았고, 어느 쪽이 받을지 고를 수도 없었다(1,000건이 전부 VM). 그래서 추가 노드는 장애 대비 노드이고, 노드마다 Tunnel을 두어 평소 요청은 기본 노드가 받게 한다 (SDD 4.9.6, 12.1). 이 구조는 아직 돌려 보지 않았다 (3.8의 7).
+1. 운영 버전인 Node.js 24 LTS를 Linux에서 확인한 기록은 아직 없다. Node.js 24의 확인은 Windows(SDD 3.1)였고, 서버와 VM의 확인은 22.22.1이었다. 첫 `Dockerfile` 빌드 뒤 그 image(Node.js 24 Debian slim)에서 SDD 3.1의 HTTP 검사를 다시 돌리고 여기에 적는다 (4.1, SDD 12.2). (2026-11-30 변경. 이전에는 서버에 Node.js 24를 깐 뒤와 추가 노드에서 다시 돌린다고 적었다)
+2. Cloudflare 계정의 Browser Cache TTL이 기본값이면 `max-age`가 없는 응답에 `max-age=14400`이 붙는다. "Respect Existing Headers"로 둔다 (SDD 4.9.3). 이 값은 블로그가 seren-infra에 주는 zone 필수 값이다 (NFR-43, 3.3의 5). (2026-11-30 변경. 뒤 문장을 더했다)
+3. Tunnel이 끊긴 직후 Worker가 받는 상태는 502였고 2분 뒤에는 530이었다. 둘 다 점검 화면으로 바꿔야 한다. 이 판정은 seren-infra 공용 점검 Worker로 갔고, Gateway가 backend 없을 때 내는 코드도 seren-infra가 cluster 구축 뒤 잰다 (SDD 4.12.2). (2026-11-30 변경. 이전에는 "Worker는 둘 다 바꾼다 (SDD 4.12.2)"였다)
+4. 한 Tunnel의 `cloudflared` 여럿에는 요청이 나뉘지 않았고, 어느 쪽이 받을지 고를 수도 없었다(1,000건이 전부 VM). (2026-11-30 변경. 이전에는 이 발견으로 추가 노드를 장애 대비 노드로 두고 노드마다 Tunnel을 두기로 했다고 적었다. 그 구조는 돌려 보지 않은 채 Kubernetes 구조로 바뀌었다. cluster에서 Tunnel 뒤 요청을 나누는 것은 Gateway와 Service이고 seren-infra가 정한다)
 5. HTML이 cache된 주소는 `rsc` 헤더만 붙은 요청에도 같은 HTML을 준다. `_rsc` query를 cache key에서 빼지 않는다 (SDD 3.2).
