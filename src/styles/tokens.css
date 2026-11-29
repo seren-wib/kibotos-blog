@@ -18,6 +18,14 @@
   --bevel-width: 3px;
   --window-button-width: 22px;
   --window-button-height: 20px;
+
+  /* Post window (SDD 7.6) */
+  --post-column: 72ch;
+  --post-toc-width: 220px;
+  --post-title-size: 24px;
+  --post-small-size: 12px;
+  --post-gap: 24px;
+  --post-gap-small: 8px;
 }
 
 [data-theme='dark'] {
