@@ -27,7 +27,8 @@ export type WindowState = {
   kind: WindowKind;
   path: string | null;
   title: string;
-  status: 'loading' | 'ready';
+  /** `error`: the server-rendered body did not arrive in time (SDD 4.1.2). */
+  status: 'loading' | 'ready' | 'error';
   minimized: boolean;
   maximized: boolean;
   rect: Rect;
@@ -45,6 +46,9 @@ type Target = { id: string; kind: WindowKind; path: string | null; title: string
 export type WindowAction =
   | ({ type: 'open' } & Target)
   | { type: 'register'; id: string; title: string; meta: WindowState['meta'] }
+  | { type: 'fail'; id: string }
+  | { type: 'retry'; id: string }
+  | { type: 'notFound' }
   | { type: 'close'; id: string }
   | { type: 'minimize'; id: string }
   | { type: 'toggleMaximize'; id: string }

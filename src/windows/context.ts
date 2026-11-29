@@ -10,6 +10,9 @@ export type WindowLabels = {
   restore: string;
   close: string;
   loading: string;
+  /** Fetch error of a route window body (SDD 4.1.2). */
+  failed: string;
+  retry: string;
 };
 
 export const DEFAULT_LABELS: WindowLabels = {
@@ -18,6 +21,8 @@ export const DEFAULT_LABELS: WindowLabels = {
   restore: 'Restore',
   close: 'Close',
   loading: 'Loading from the server',
+  failed: 'Could not load',
+  retry: 'Try again',
 };
 
 export type WindowView = ComponentType<{ window: WindowState }>;
@@ -29,6 +34,8 @@ export type WindowsContextValue = {
   dispatch: (action: WindowAction) => void;
   open: (kind: WindowKind, params?: Record<string, string>) => void;
   openTarget: (target: OpenTarget) => void;
+  /** Asks the router again for the body of a route window that failed (SDD 4.1.2). */
+  retry: (id: string) => void;
   locale: Locale;
   bodies: Record<string, ReactNode>;
   setBody: (id: string, body: ReactNode) => void;
