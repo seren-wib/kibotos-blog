@@ -11,7 +11,7 @@
 | `MenuItem` | `{ id, label, bold?: boolean, children?: MenuItem[], run?: () => void }` | FR-145, FR-146 |
 | `IconOrder` | `'default' \| 'name'` | FR-213 |
 | `AdPosition` | (2026-11-29 같은 날 뺌. 광고 자리가 본문 끝 하나라 타입이 필요 없다) | FR-149 |
-| `NodeStatus` | `{ name, release, state: 'active' \| 'failed' \| 'unreachable' }` | FR-241 |
+| `NodeStatus` | (삭제, 2026-11-30, 노드 상태 명령이 없어졌다. Pod 상태는 Argo CD와 kubectl로 본다) | FR-241 (삭제) |
 
 #### 5.6.2 `src/content/notices.ts`
 

@@ -41,7 +41,7 @@ main 새 커밋(blog-build-poll) ─┴─> 빌드 Job (콘텐츠 노드) ──
 
 | 순서 | container (image) | 하는 일 | 실패하면 |
 | --- | --- | --- | --- |
-| 1 | `fetch` (tools image) | `main`의 커밋을 `git clone --depth 1`로 받아 빈 작업 폴더(`emptyDir`)에 둔다. 코드 sha7은 그 커밋의 앞 7자다 | 0이 아닌 코드. 사이트는 그대로다 |
+| 1 | `fetch` (tools image) | `main`을 `git clone --filter=blob:none`(이력은 받고 파일 내용은 그 커밋 것만)으로 빈 작업 폴더(`emptyDir`)에 받는다. 코드 sha7은 `docs/`, `spikes/`, `*.md` 밖을 바꾼 마지막 커밋의 앞 7자다. 그 커밋으로 checkout한다. 문서만 바뀐 커밋으로는 tag가 바뀌지 않아 cache를 비우지 않는다 (11.1) | 0이 아닌 코드. 사이트는 그대로다 |
 | 2 | `fetch` | 콘텐츠 hash7을 만든다: `content-hash.mjs`가 콘텐츠 폴더의 파일을 상대 경로 순으로 정렬해 "경로, 파일 내용의 SHA-256"을 한 줄씩 적은 목록의 SHA-256을 내고 그 앞 7자를 쓴다. tag = `<코드 sha7>-<콘텐츠 hash7>` (FR-273) | 같음 |
 | 3 | `fetch` | 이 Job보다 먼저 만들어진 빌드 Job(label `app.kubernetes.io/name=blog-build`) 중 아직 도는 것이 있으면 끝날 때까지 10초 간격으로 기다린다 (FR-275). 그다음 tag가 GHCR에 이미 있으면 "바뀐 것 없음"을 찍고 남은 단계를 건너뛰고 0으로 끝난다. poll로 시작했고 코드 sha7이 `latest-build`의 `org.kibotos.code-sha` label과 같아도 건너뛴다 | 같음 |
 | 4 | `build` (base image와 같은 Node.js 24 image) | `npm ci`. 그다음 `CONTENT_DIR`, `OG_CACHE_DIR`, `blog-build-env`를 주고 `npm run build`(콘텐츠 검사 → 이미지 복사 → 정적 데이터 파일 → `next build`, 4.7.1). 빌드가 끝나면 이 빌드가 만든 `.next/static` 파일 목록을 `.next/static-own.txt`로 남기고 `npm prune --omit=dev` | 0이 아닌 코드. image를 push하지 않으므로 이전 image가 계속 나간다 (NFR-6). 콘텐츠 검사의 오류 목록이 Job log에 남는다 |
