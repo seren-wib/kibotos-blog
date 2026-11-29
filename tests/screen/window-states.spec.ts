@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 // STP 4, SDD 4.1.2, 4.1.6, 7.12. The 404 dialog, the loading pane and the fetch error of a route
 // window, and the window layer between the top bar and the taskbar. Runs against `next start` of
-// the fixture build.
+// the fixture build, started without CONTENT_DIR as in the image (FR-272).
 const win = (page: Page, id: string) => page.locator(`section.window[data-window-id="${id}"]`);
 const dialog = (page: Page) => page.locator('section.window[data-kind="error"]:visible');
 const firstPost = (page: Page) => win(page, 'latest').locator('tbody tr[data-path] a.post-table-link').first();
@@ -32,13 +32,14 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
 });
 
-test('FR-114 an unknown address answers 404 with the error dialog and the address', async ({ page }) => {
+test('FR-114 an unknown address answers 404 with the error dialog on top of the shell', async ({ page }) => {
   const response = await page.goto('/kr/does-not-exist/');
   expect(response?.status()).toBe(404);
+  await expect(page.getByRole('toolbar', { name: '작업 표시줄' })).toBeVisible();
+  await expect(page.locator('.top-bar')).toBeVisible();
   await expect(dialog(page)).toHaveCount(1);
   await expect(dialog(page).getByRole('alertdialog')).toContainText('주소를 찾을 수 없어요');
   await expect(dialog(page).locator('[data-field="path"]')).toHaveText('/kr/does-not-exist/');
-  await expect(page.locator('.taskbar')).toHaveCount(0);
   await page.screenshot({ path: 'test-results/error-dialog-kr.png' });
 });
 
@@ -47,6 +48,14 @@ test('FR-114 an English address shows the English dialog', async ({ page }) => {
   await expect(dialog(page)).toHaveCount(1);
   await expect(dialog(page)).toContainText('This address does not exist');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('FR-114, FR-117 an unknown post slug shows the shell and the error dialog, not a post window', async ({ page }) => {
+  const response = await page.goto('/kr/blog/dev/git/no-such-post/');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('toolbar', { name: '작업 표시줄' })).toBeVisible();
+  await expect(dialog(page)).toHaveCount(1);
+  await expect(page.locator('section.window[data-kind="post"]')).toHaveCount(0);
 });
 
 test('FR-115 OK goes to the home of the language', async ({ page }) => {

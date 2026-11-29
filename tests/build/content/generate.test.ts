@@ -28,6 +28,17 @@ describe('generate', () => {
     expect(json('data/en/posts.json')).toHaveLength(7);
   });
 
+  it('FR-3, FR-272 shell.json holds the shell data of each language for the request-time layout', () => {
+    for (const [locale, total] of [['kr', 8], ['en', 7]] as const) {
+      const shell = json(`data/${locale}/shell.json`);
+      expect(shell.locale).toBe(locale);
+      expect(shell.totalPosts).toBe(total);
+      expect(shell.tree.length).toBeGreaterThan(0);
+      expect(shell.latest[0]).not.toHaveProperty('body');
+      expect(shell.feeds[0].id).toBe('all');
+    }
+  });
+
   it('FR-137 glossary letter files hold the fixture terms', () => {
     expect(json('data/glossary/t.json')).toEqual([
       { slug: 'tailscale', term: 'Tailscale', categories: ['network'], ko: 'WireGuard 기반 mesh VPN.', en: 'A mesh VPN built on WireGuard.' },
@@ -60,7 +71,7 @@ describe('generate', () => {
   it('FR-162 sitemap.xml is byte-identical across two builds of the same content', () => {
     const second = tempDir();
     expect(npmRun('generate', FIXTURE_DIR, ['--out', second]).code).toBe(0);
-    for (const file of ['sitemap.xml', 'feed.xml', 'data/kr/posts.json', 'data/kr/search.json', 'data/glossary/names.json']) {
+    for (const file of ['sitemap.xml', 'feed.xml', 'data/kr/posts.json', 'data/kr/shell.json', 'data/kr/search.json', 'data/glossary/names.json']) {
       expect(readFileSync(path.join(second, file)).equals(readFileSync(path.join(out, file))), file).toBe(true);
     }
   }, 120_000);

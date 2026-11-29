@@ -34,6 +34,16 @@ describe('blog container', () => {
     expect(await status(`${base}/static/images/dev/git-graph.png`)).toBe(200);
   });
 
+  it('FR-114, FR-272 with no content mount an unknown address answers 404 with the shell and the error dialog', async () => {
+    for (const path of ['/kr/does-not-exist/', '/kr/blog/dev/git/no-such-post/', '/kr/blog/no-such-parent/']) {
+      const response = await fetch(`${base}${path}`, { redirect: 'manual' });
+      const page = await response.text();
+      expect(response.status, path).toBe(404);
+      expect(page, path).toContain('class="taskbar"');
+    }
+    expect(await (await fetch(`${base}/kr/does-not-exist/`)).text()).toContain('class="error-dialog"');
+  });
+
   it('FR-279 the container listens on one port only', async () => {
     expect(await status(`${base}/kr/`)).toBe(200);
     expect(listeningPorts(id)).toEqual([3000]);
