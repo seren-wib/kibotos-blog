@@ -9,6 +9,7 @@ Drive 폴더: 내 드라이브/projects-docs/kibotos-blog
 | 프로젝트 계획서 (SPMP) | [spmp/](spmp/README.md) | 만들기 전 | |
 | 요구사항 명세서 (SRS) | [srs/](srs/README.md) | 만들기 전 | DR-1 ~ DR-17, FR-1 ~ FR-271, NFR-1 ~ NFR-37, UC-1 ~ UC-15 |
 | 설계 명세서 (SDD) | [sdd/](sdd/README.md) | 만들기 전 | SCR-01 ~ SCR-20 |
+| 테스트 계획서 (STP) | [stp/](stp/README.md) | 만들기 전 | |
 
 스파이크 코드: `spikes/window-routes/`, `spikes/server-exposure/` (SDD 3절). `spikes/maintenance-worker/`, `spikes/tunnel-replica/`는 돌리기 전이라 아직 없다.
 

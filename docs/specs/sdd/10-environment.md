@@ -4,7 +4,7 @@
 
 | 이름 | 종류 | 설정 위치 | 환경 |
 | --- | --- | --- | --- |
-| `CONTENT_DIR` | 설정. 콘텐츠 폴더의 경로. 없으면 빌드가 실패한다 | 로컬과 CI는 npm script가 `tests/fixtures/content`로 준다. 서버는 환경 변수 파일 | 로컬, CI, 서버 |
+| `CONTENT_DIR` | 설정. 콘텐츠 폴더의 경로. 없으면 빌드가 실패한다 | 로컬과 CI는 `test:`로 시작하는 npm script만 `tests/fixtures/content`로 준다. `build`, `check:content`, `generate`는 넣지 않고 환경의 값을 쓴다 (4.7.1, STP 1.3). 서버는 환경 변수 파일 (2026-11-29 변경. 이전에는 "로컬과 CI는 npm script가 `tests/fixtures/content`로 준다"고만 적어, `build`도 fixture를 기본값으로 갖는 것으로 읽혔다) | 로컬, CI, 서버 |
 | `SITE_URL` | 설정. canonical, 사이트맵, 피드의 절대 주소 앞부분 | 코드의 기본값이 `https://kibotos.dev`. 로컬 확인 때만 `.env.local`로 바꾼다 | 로컬, CI, 서버 |
 | `NEXT_PUBLIC_CF_BEACON_TOKEN` | 공개 값. Cloudflare Web Analytics 사이트 token. 없으면 beacon을 넣지 않는다 | 서버의 환경 변수 파일. 테스트는 가짜 값 | 서버 |
 | `NEXT_PUBLIC_GISCUS_REPO`, `NEXT_PUBLIC_GISCUS_REPO_ID`, `NEXT_PUBLIC_GISCUS_CATEGORY`, `NEXT_PUBLIC_GISCUS_CATEGORY_ID` | 공개 값. 옛 레포의 Discussions를 가리킨다 | `src/data/site.ts`의 상수. 환경마다 다르지 않아 환경 변수로 두지 않는다 | 전부 |

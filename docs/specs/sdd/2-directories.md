@@ -33,12 +33,16 @@ kibotos-blog/
     styles/         # 디자인 토큰(CSS custom property), 전역 CSS
     data/           # 프로필 내용, 플레이그라운드 예시 코드, 사이트 설정, 개인정보처리방침 문안과 수집하는 데이터 목록
     proxy.ts        # / 의 언어 redirect, 언어 접두사와 끝 슬래시를 한 번에 고치는 redirect
-  scripts/          # 빌드 전 단계: 콘텐츠 검사, 정적 데이터 파일·피드·사이트맵·공유 카드 이미지 생성, 이미지 폴더 연결
+  scripts/          # 빌드 전 단계: 콘텐츠 검사, 정적 데이터 파일·피드·사이트맵·공유 카드 이미지 생성, 이미지 폴더 연결. 레포 검사 스크립트(check-test-names, check-trace, check-strings, check-assets, check-repo)도 여기 둔다 (2026-11-29 추가, STP 3.8)
   deploy/           # 서버에서 도는 배포 명령과 systemd·nginx 설정 틀 (호스트 이름과 주소는 들어가지 않는다)
   workers/maintenance/   # 점검 화면 Cloudflare Worker (2026-11-29 추가. 계정 ID는 들어가지 않는다)
   public/           # 레포에 든 정적 파일: 글꼴, 바탕 장면 그림, 로고, 아이콘, 커서, favicon, ads.txt, robots.txt, 플레이그라운드 실행 엔진
   tests/            # 테스트. 이름은 요구사항 ID로 시작한다 (NFR-23)
+    unit/ build/ deploy/ components/ screen/ e2e/   # 계층마다 폴더 하나 (2026-11-29 추가, STP 1.1)
     fixtures/content/   # 테스트용 콘텐츠 폴더 (NFR-25)
+    fixtures/legacy/    # 옛 블로그에서 옮긴 대조용 파일: ads.txt 사본, redirect 표본 주소 표 (2026-11-29 추가)
+  tools/rehearsal/  # 리허설 도구 (2026-11-29 추가, STP 8)
+  .github/workflows/ci.yml   # CI (2026-11-29 추가, STP 7). docs-sync.yml은 문서 빌드
   spikes/           # 설계 전 스파이크 코드. 본 코드가 import하지 않는다
   docs/specs/       # 단계 문서
   docs/images/      # 시스템 아키텍처 그림
