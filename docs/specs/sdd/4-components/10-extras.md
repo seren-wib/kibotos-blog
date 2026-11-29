@@ -1,4 +1,4 @@
-### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-268)
+### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-268, FR-270)
 
 (2026-11-29 변경. 이전에는 제목이 "부가 화면 (2차)"였고, 1차 설계가 막지 않게 잡아 둔 자리만 표 하나로 적었다. 차수를 없애고 기능마다 소절을 채웠다. 달토끼는 바탕 장면 부품(4.11.6)에, 점검 화면은 4.12에 있다.)
 
@@ -196,13 +196,13 @@ sequenceDiagram
 - 방침 문안과 목록을 콘텐츠 폴더가 아니라 레포에 둔다. 방침은 코드가 부르는 외부 도구와 같이 바뀌어야 하고, 도구를 더하는 PR이 목록을 같이 고쳤는지 리뷰에서 볼 수 있다.
 - CI의 검사 하나(`scripts/check-collected.ts`)가 CSP의 외부 출처(9.1)마다 `collected.ts`에 그 도구의 줄이 있는지 본다. 외부 출처를 더하고 목록을 안 고치면 실패한다 (DR-17).
 
-#### 4.10.12 개인정보 동의 카드 (FR-255 ~ FR-262, DR-12, NFR-30)
+#### 4.10.12 개인정보 동의 카드 (FR-255 ~ FR-262, FR-270, DR-12, NFR-30)
 
 2026-11-29 추가.
 
 - 경로: 모든 화면. 셸이 뜬 뒤.
 - 입력: localStorage `consent`.
-- 처리: 동의 상태는 셋이다: `unset`(선택 전), `accepted`, `rejected`. `ConsentProvider`(`src/shell/ConsentProvider.tsx`)가 뜬 뒤 `readConsent(storage)`로 읽어 context로 내려 준다. `ConsentCard`는 상태가 `unset`일 때만 그린다 (FR-255). "수락"과 "거부"는 `writeConsent(storage, choice, today)`로 `{ choice, date }`를 쓰고 상태를 바꾼다 (FR-257, FR-258). 카드는 창 관리자의 창이 아니라 셸의 고정 요소라서 창을 열고 닫거나 주소가 바뀌어도 그대로 있고, 닫는 버튼이 없다 (FR-256). 방침 창의 "동의 다시 선택" 버튼은 `clearConsent(storage)`를 불러 상태를 `unset`으로 되돌린다 (FR-261).
+- 처리: 동의 상태는 셋이다: `unset`(선택 전), `accepted`, `rejected`. `ConsentProvider`(`src/shell/ConsentProvider.tsx`)가 뜬 뒤 `readConsent(storage, today)`로 읽어 context로 내려 준다. 저장된 선택이 거부이고 그 날짜가 `today`보다 1년 넘게 앞서면 `readConsent`는 `unset`을 돌려준다. 그래서 카드가 다시 뜬다 (FR-270. 2026-11-29 같은 날 추가). 수락은 기한이 없다. `ConsentCard`는 상태가 `unset`일 때만 그린다 (FR-255). "수락"과 "거부"는 `writeConsent(storage, choice, today)`로 `{ choice, date }`를 쓰고 상태를 바꾼다 (FR-257, FR-258). 카드는 창 관리자의 창이 아니라 셸의 고정 요소라서 창을 열고 닫거나 주소가 바뀌어도 그대로 있고, 닫는 버튼이 없다 (FR-256). 방침 창의 "동의 다시 선택" 버튼은 `clearConsent(storage)`를 불러 상태를 `unset`으로 되돌린다 (FR-261).
 - 응답: 작업 표시줄 바로 위, 화면 오른쪽 아래에 붙는 작은 상자다(폰 폭에서는 폭 전체). 한두 문장, 방침 링크, "수락"과 "거부" 버튼. `position: fixed`이고 화면을 덮는 배경을 깔지 않는다 (FR-262).
 - 오류: localStorage를 못 쓰는 브라우저에서는 선택이 저장되지 않아 상태가 늘 `unset`이다. 카드가 방문마다 뜨고 광고와 GA4는 없다.
 - 서버 HTML에는 카드가 없다. 선택이 브라우저에만 있기 때문이다. 종의 점, NEW! 표시와 같은 규칙이다. JavaScript가 꺼져 있으면 카드도 없고 광고와 분석 script도 돌지 않는다.
@@ -218,6 +218,7 @@ sequenceDiagram
 | `unset` | 화면 이동, 다시 불러오기, 다시 방문 | `unset` |
 | `accepted` (카드 없음, 광고와 GA4 있음) | 방침 창의 "동의 다시 선택" | `unset` (문서를 다시 불러온다) |
 | `rejected` (카드 없음, 광고와 GA4 없음) | 방침 창의 "동의 다시 선택" | `unset` |
+| `rejected` | 거부한 날부터 1년이 지난 뒤의 방문 (FR-270) | `unset` |
 
 #### 4.10.13 GA4 방문 분석 (FR-260, FR-263 ~ FR-267)
 
@@ -229,7 +230,7 @@ sequenceDiagram
 - 응답: 화면에 보이는 것이 없다.
 - 오류: script를 못 받으면(차단 포함) 아무 일도 일어나지 않는다. 던지지 않는다.
 - 화면 조회는 GA4의 자동 측정이 센다. 첫 화면은 `config`가, 그 뒤는 "browser history 변화로 세기"가 맡는다. 창 관리자가 `history.pushState`로 주소를 바꿀 때마다 한 번 세어진다 (FR-264). 주소를 바꾸지 않는 창(최신 글, 카테고리, 대화상자)은 세어지지 않는다. 방문 분석 beacon(4.8.8)과 같은 규칙이다.
-- 자동 측정은 전부 켠다: 화면 조회, 스크롤, 바깥 링크 클릭, 사이트 검색, 동영상, 파일 받기, 양식 (FR-267). 검색 결과 창의 주소가 `/<locale>/search/?q=<검색어>`라서 GA4가 `q`를 검색어로 읽는다. Google signals와 Google Ads 연결은 켜지 않는다 (SRS 7.2 소유자 확인 전). 이것은 코드가 아니라 계정 설정이라 SIP가 적용 절차를, STP 인수 체크리스트가 확인을 맡는다.
+- 자동 측정은 전부 켠다: 화면 조회, 스크롤, 바깥 링크 클릭, 사이트 검색, 동영상, 파일 받기, 양식 (FR-267). 검색 결과 창의 주소가 `/<locale>/search/?q=<검색어>`라서 GA4가 `q`를 검색어로 읽는다. Google signals와 Google Ads 연결은 켜지 않는다 (SRS 7.1). 자료 보유 기간은 14개월로 둔다 (SRS 7.1). 이것은 코드가 아니라 계정 설정이라 SIP가 적용 절차를, STP 인수 체크리스트가 확인을 맡는다.
 - 동의 상태를 Google의 consent mode로 넘기지 않는다. 수락하지 않으면 script 자체가 없으므로 넘길 것이 없다.
 - 서버 HTML에는 GA4 script가 없다. 동의가 브라우저에만 있기 때문이다.
 - CSP에는 측정 ID가 있는 빌드에서만 GA4 출처가 들어간다 (9.1).

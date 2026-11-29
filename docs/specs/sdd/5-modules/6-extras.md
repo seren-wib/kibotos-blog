@@ -210,9 +210,9 @@ shell script라 함수 대신 명령으로 적는다.
 
 ##### readConsent
 
-- 시그니처: `readConsent(storage: Storage): Consent`
-- 반환·예외: `consent` 값의 `choice`. 값이 없거나 JSON이 아니거나 저장소를 못 읽으면 `unset`.
-- 요구사항: FR-255 ~ FR-258
+- 시그니처: `readConsent(storage: Storage, today: string): Consent`
+- 반환·예외: `consent` 값의 `choice`. 값이 없거나 JSON이 아니거나 저장소를 못 읽으면 `unset`. `choice`가 거부이고 `date`가 `today`보다 1년 넘게 앞서도 `unset`.
+- 요구사항: FR-255 ~ FR-258, FR-270
 
 ##### writeConsent, clearConsent
 
