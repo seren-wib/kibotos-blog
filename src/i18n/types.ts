@@ -87,6 +87,24 @@ export type Dictionary = {
   };
   /** The categories and folder windows (SDD 7.5). */
   folder: { up: string; path: string; items: string; empty: string };
+  /** The glossary window (SDD 7.7). */
+  glossary: { find: string; sections: string; results: string; noMatch: string; loading: string; failed: string; retry: string };
+  /** The search result window (SDD 7.8). */
+  search: {
+    heading: (query: string) => string;
+    empty: string;
+    tabs: string;
+    posts: string;
+    terms: string;
+    bodyCount: (n: number) => string;
+    loading: string;
+    failed: string;
+    retry: string;
+    none: string;
+    didYouMean: (word: string) => string;
+    inGlossary: string;
+    allPosts: string;
+  };
   /** Counts (FR-188). Plural forms come from `Intl.PluralRules`. */
   count: { posts: (n: number) => string; terms: (n: number) => string };
 };
