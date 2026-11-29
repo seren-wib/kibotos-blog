@@ -11,4 +11,4 @@
 | [3-shell.md](3-shell.md) | `src/shell/`, `src/i18n/`, `src/scene/` | FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-176 ~ FR-185, FR-188 |
 | [4-features.md](4-features.md) | `src/features/` | FR-36 ~ FR-101, FR-112 ~ FR-116, FR-153 ~ FR-161, FR-173, FR-174, FR-186, FR-187 |
 | [5-routing.md](5-routing.md) | `src/app/`, `src/seo/`, `src/redirects/`, `src/proxy.ts` | FR-117 ~ FR-134, FR-162 ~ FR-169, FR-172, FR-175 |
-| [6-extras.md](6-extras.md) | 부가 화면, 점검 화면, 노드: `src/features/notices/`, `src/shell/`, `src/seo/og.ts`, `workers/maintenance/`, `deploy/` (2026-11-29 추가) | FR-141, FR-142 ~ FR-149, FR-189 ~ FR-271 |
+| [6-extras.md](6-extras.md) | 부가 화면, 점검 화면, 빌드: `src/features/notices/`, `src/shell/`, `src/seo/og.ts`, `src/maintenance/`, `deploy/` (2026-11-29 추가. 2026-11-30 변경. 이전에는 "노드", `workers/maintenance/`였다) | FR-141, FR-142 ~ FR-149, FR-189 ~ FR-237, FR-242 ~ FR-271, FR-272 ~ FR-287 |

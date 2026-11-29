@@ -33,12 +33,14 @@ kibotos-blog/
     styles/         # 디자인 토큰(CSS custom property), 전역 CSS
     data/           # 프로필 내용, 플레이그라운드 예시 코드, 사이트 설정, 개인정보처리방침 문안과 수집하는 데이터 목록
     proxy.ts        # / 의 언어 redirect, 언어 접두사와 끝 슬래시를 한 번에 고치는 redirect
-  scripts/          # 빌드 전 단계: 콘텐츠 검사, 정적 데이터 파일·피드·사이트맵·공유 카드 이미지 생성, 이미지 폴더 연결. 레포 검사 스크립트(check-test-names, check-trace, check-strings, check-assets, check-repo)도 여기 둔다 (2026-11-29 추가, STP 3.8)
-  deploy/           # 서버에서 도는 배포 명령과 systemd·nginx 설정 틀 (호스트 이름과 주소는 들어가지 않는다)
-  workers/maintenance/   # 점검 화면 Cloudflare Worker (2026-11-29 추가. 계정 ID는 들어가지 않는다)
-  public/           # 레포에 든 정적 파일: 글꼴, 바탕 장면 그림, 로고, 아이콘, 커서, favicon, ads.txt, robots.txt, 플레이그라운드 실행 엔진
+    maintenance/    # 점검 화면 HTML과 화면 경로 규칙. seren-infra 공용 점검 Worker에 넘긴다 (2026-11-30 추가, 4.12)
+  scripts/          # 빌드 전 단계: 콘텐츠 검사, 정적 데이터 파일·피드·사이트맵·공유 카드 이미지 생성, 이미지 폴더 복사(2026-11-30 변경. 이전에는 연결). 레포 검사 스크립트(check-test-names, check-trace, check-strings, check-assets, check-repo)도 여기 둔다 (2026-11-29 추가, STP 3.8)
+  Dockerfile        # 블로그 image (2026-11-30 추가, 4.9.1)
+  deploy/           # 빌드 Job이 도는 script(build/), 운영자 명령 build.sh, tools image, cache 비우기 script, edge 규칙 목록 cloudflare.yaml. hostname, 주소, 계정 ID는 들어가지 않는다. Kubernetes manifest는 seren-infra 레포 projects/kibotos-blog/에 있다 (4.9) (2026-11-30 변경. 이전에는 서버에서 도는 배포 명령과 systemd·nginx 설정 틀)
+                    # (2026-11-30 뺌) workers/maintenance/: 점검 화면 Worker는 seren-infra 공용 Worker로 갔다
+  public/           # 레포에 든 정적 파일: 글꼴, 바탕 장면 그림, 로고, 아이콘, 커서, favicon, ads.txt, robots.txt, healthz.txt(2026-11-30 추가, 4.9.3), 플레이그라운드 실행 엔진
   tests/            # 테스트. 이름은 요구사항 ID로 시작한다 (NFR-23)
-    unit/ build/ deploy/ components/ screen/ e2e/   # 계층마다 폴더 하나 (2026-11-29 추가, STP 1.1)
+    unit/ build/ deploy/ components/ screen/ e2e/   # 계층마다 폴더 하나 (2026-11-29 추가, STP 1.1). deploy/는 Dockerfile과 빌드 Job script의 테스트다 (2026-11-30 변경. 이전에는 배포 명령의 테스트)
     fixtures/content/   # 테스트용 콘텐츠 폴더 (NFR-25)
     fixtures/legacy/    # 옛 블로그에서 옮긴 대조용 파일: ads.txt 사본, redirect 표본 주소 표 (2026-11-29 추가)
   tools/rehearsal/  # 리허설 도구 (2026-11-29 추가, STP 8)
@@ -61,11 +63,11 @@ kibotos-blog/
 | DotGothic16 woff2 | `public/fonts/` | OFL. Google Fonts에서 받지 않는다 (12.1) |
 | "AI 생성" 칩의 로봇 그림 같은 작은 아이콘 | 컴포넌트 안 inline SVG | 직접 그린 것 |
 
-빌드가 `public/` 아래에 만드는 것(`data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `og/`, `static/images` 연결)은 git에 넣지 않는다. (2026-11-29 변경. `og/`를 더했다)
+빌드가 `public/` 아래에 만드는 것(`data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `og/`, `static/images` 복사본)은 git에 넣지 않는다. (2026-11-30 변경. 이전에는 `static/images` 연결) (2026-11-29 변경. `og/`를 더했다)
 
 ### 2.2 콘텐츠 폴더
 
-레포 밖에 있고 환경 변수 `CONTENT_DIR`이 가리킨다. `tests/fixtures/content/`가 같은 구조다.
+레포 밖에 있고 환경 변수 `CONTENT_DIR`이 가리킨다. cluster에서는 콘텐츠 노드의 디스크에 있고, 빌드 Job이 콘텐츠 PVC로 읽기 전용 mount한다 (2026-11-30 추가, 4.9.2, FR-282). `tests/fixtures/content/`가 같은 구조다.
 
 ```
 <CONTENT_DIR>/
@@ -78,15 +80,13 @@ kibotos-blog/
 
 ### 2.3 서버
 
-```
-<배포 루트>/
-  repo/                 # 레포 clone. 배포 명령이 여기서 git pull 한다
-  releases/<시각>/      # 배포마다 하나. 코드 사본, node_modules, .next, public
-  current               # 지금 나가는 release를 가리키는 symlink
-  env                   # 환경 변수 파일 (레포에 없다, 10절)
-  og-cache/             # 공유 카드 이미지 cache (2026-11-29 추가, 4.10.8)
-  nodes                 # 추가 노드 목록. 평소에는 없거나 비어 있다 (2026-11-29 추가, 4.9.6)
-  backup-last-success   # 콘텐츠 백업이 마지막으로 성공한 시각과 글 파일 수 (2026-11-29 추가, 4.9.7)
-```
+(삭제, 2026-11-30, 서버의 배포 루트가 없어졌다) 이전에는 노트북 서버의 배포 루트(`repo/`, `releases/<시각>/`, `current`, `env`, `og-cache/`, `nodes`, `backup-last-success`)와 "release는 최근 3개만 남긴다"를 적었다. 바뀐 자리는 다음과 같다.
 
-release는 최근 3개만 남긴다.
+| 이전 | 지금 |
+| --- | --- |
+| `repo/`, `releases/<시각>/`, `current` | 빌드 Job이 `main`을 clone하고, 결과는 GHCR의 image다 (4.9.2). image 안 구조는 4.9.1 |
+| `env` | ConfigMap과 SOPS Secret (10절) |
+| `og-cache/` | 공유 카드 cache PVC (6.7, 10절) |
+| `nodes` | 없음 (노드 명령 삭제) |
+| `backup-last-success` | seren-infra 콘텐츠 백업의 metric (4.9.7) |
+| release 3개 보존 | GHCR image를 지우지 않는다 (4.9.10) |
