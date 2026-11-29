@@ -124,4 +124,30 @@ export type Dictionary = {
   };
   /** Counts (FR-188). Plural forms come from `Intl.PluralRules`. */
   count: { posts: (n: number) => string; terms: (n: number) => string };
+  /** The playground window and the post embeds that share its runners (SDD 7.11, FR-67). */
+  playground: {
+    languages: string;
+    run: string;
+    reset: string;
+    /** Shown while C or C++ is chosen (FR-161). */
+    notice: string;
+    editor: string;
+    result: string;
+    idle: string;
+    loading: string;
+    running: string;
+    empty: string;
+    timeout: string;
+    failed: (message: string) => string;
+    htmlResult: string;
+    sqlTitle: string;
+    sortTitle: string;
+    shuffle: string;
+    step: (n: number, total: number) => string;
+    phases: { build: string; sort: string };
+    legend: { heap: string; compare: string; swap: string; sorted: string };
+    /** The program shown under the sort visualizer, and why its trace cannot be drawn. */
+    code: string;
+    problems: { noInit: string; range: string; noDone: string; mismatch: string; unsorted: string };
+  };
 };

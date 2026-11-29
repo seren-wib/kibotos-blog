@@ -2,17 +2,9 @@ import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import type { Locale } from '../../content/types';
 import { getDictionary } from '../../i18n';
+import { SortVisualizer } from '../playground/SortVisualizer';
+import { SqlPlayground } from '../playground/SqlPlayground';
 import { CopyButton } from './CopyButton';
-
-/**
- * Placeholder for an embed whose client component is not in yet (SortVisualizer, SqlPlayground, FR-67).
- * Both run code through the playground runner (SDD 4.6.4) and come with the playground window.
- * Without an entry the mdx body throws at render time and the post page fails to build.
- */
-const pending = (name: string) =>
-  function PendingEmbed() {
-    return <div className="post-embed" data-embed={name} />;
-  };
 
 /** Images keep their `/static/images/...` address and load when scrolled near (FR-66). */
 function Img(props: ComponentProps<'img'>) {
@@ -35,7 +27,8 @@ export function mdxComponents(locale: Locale): MDXComponents {
         <CopyButton labels={{ copy: labels.copy, copied: labels.copied }} />
       </div>
     ),
-    SortVisualizer: pending('SortVisualizer'),
-    SqlPlayground: pending('SqlPlayground'),
+    // Client components on the playground runners (FR-67, SDD 4.6.4).
+    SortVisualizer,
+    SqlPlayground,
   };
 }

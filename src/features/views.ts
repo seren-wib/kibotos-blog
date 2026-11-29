@@ -1,4 +1,5 @@
 'use client';
+import dynamic from 'next/dynamic';
 import type { WindowView } from '../windows/context';
 import type { WindowKind } from '../windows/types';
 import { CategoriesWindow } from './folder/CategoriesWindow';
@@ -14,4 +15,6 @@ export const views: Partial<Record<WindowKind, WindowView>> = {
   posts: PostsWindow,
   glossary: GlossaryWindow,
   search: SearchWindow,
+  // Split out so the editor and the runners come only when the window opens (FR-100).
+  playground: dynamic(() => import('./playground/PlaygroundWindow').then((m) => m.PlaygroundWindow)),
 };
