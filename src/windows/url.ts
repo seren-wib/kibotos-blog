@@ -1,5 +1,6 @@
 import { windowSpec } from './registry';
-import type { Locale, WindowKind, WindowsState } from './types';
+import type { Locale } from '../content/types';
+import type { WindowKind, WindowsState } from './types';
 
 const LOCALES: readonly string[] = ['kr', 'en'];
 

@@ -20,7 +20,8 @@ import {
 } from './context';
 import { HOME_WINDOWS, initialState, windowsReducer } from './reducer';
 import { windowSpec } from './registry';
-import type { Area, Locale, WindowKind, WindowState } from './types';
+import type { Locale } from '../content/types';
+import type { Area, WindowKind, WindowState } from './types';
 import { _beginRouterPush, _endRouterPush, _pushPath, pathOfWindow, syncUrl, windowFromPath } from './url';
 import { WindowFrame } from './WindowFrame';
 

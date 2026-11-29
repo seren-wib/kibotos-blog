@@ -1,4 +1,5 @@
-import type { Area, Locale, Rect, WindowKind, WindowSpec } from './types';
+import type { Locale } from '../content/types';
+import type { Area, Rect, WindowKind, WindowSpec } from './types';
 
 // Default places follow the UI mock: desktop icons take the left 228 px, glossary and
 // categories stack on the right, latest fills the space between (SDD 7.2, 7.3).

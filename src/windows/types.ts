@@ -1,7 +1,5 @@
 // Window manager types (SDD 4.1.1, 5.2.1).
-
-// Temporary copy of the content module's `Locale` (SDD 5.1.1) until `src/content/` lands.
-export type Locale = 'kr' | 'en';
+import type { Locale } from '../content/types';
 
 export type WindowKind =
   | 'latest'

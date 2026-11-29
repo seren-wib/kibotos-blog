@@ -1,6 +1,7 @@
 'use client';
 import { createContext, type ComponentType, type ReactNode } from 'react';
-import type { Locale, WindowAction, WindowKind, WindowState, WindowsState } from './types';
+import type { Locale } from '../content/types';
+import type { WindowAction, WindowKind, WindowState, WindowsState } from './types';
 
 /** Screen strings the frame needs. The shell passes them from the dictionaries (`src/i18n/`). */
 export type WindowLabels = {
