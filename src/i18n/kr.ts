@@ -66,6 +66,13 @@ export const kr: Dictionary = {
     prev: '이전 글',
     next: '다음 글',
     neighbors: '이전 글과 다음 글',
+    toc: '목차',
+    copy: '복사',
+    copied: '복사됨',
+    openGlossary: '사전에서 보기',
+    translated: '한국어 글의 번역본',
+    original: '원문 보기',
+    comments: '댓글',
   },
   ai: { label: 'AI 생성', title: '이 글은 AI가 작성하고 사람이 검토했어요' },
   postTable: {
