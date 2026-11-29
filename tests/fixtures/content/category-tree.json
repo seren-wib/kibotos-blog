@@ -1,0 +1,14 @@
+{
+  "parents": {
+    "dev": { "label": { "kr": "개발", "en": "Dev" }, "children": ["git", "docker"] },
+    "cs-fundamentals": { "label": { "kr": "CS 기초", "en": "CS Fundamentals" }, "children": ["data-structures", "os"] },
+    "projects": { "label": { "kr": "프로젝트", "en": "Projects" }, "children": ["kibotos"] }
+  },
+  "labels": {
+    "git": "Git",
+    "docker": "Docker",
+    "data-structures": "Data Structures",
+    "os": "Operating Systems",
+    "kibotos": "Kibotos"
+  }
+}

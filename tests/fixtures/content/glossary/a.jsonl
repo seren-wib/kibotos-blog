@@ -1,0 +1,3 @@
+{"term":"API","categories":["web"],"ko":"프로그램끼리 기능을 주고받는 약속.","en":"A contract that lets programs call each other."}
+{"term":"Array","categories":["data-structures"],"ko":"같은 타입 값을 연속된 메모리에 둔 자료구조.","en":"A data structure that keeps values of one type in contiguous memory."}
+{"term":"api","categories":["network"],"ko":"소문자로 적은 같은 용어.","en":"The same term written in lower case."}
