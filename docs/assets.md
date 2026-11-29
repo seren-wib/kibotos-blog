@@ -34,6 +34,12 @@ The hotspot is not stored in the SVG file. The CSS `cursor` value sets it.
 
 `public/fonts/OFL-galmuri11.txt` (4,360 bytes) is `dist/LICENSE.txt` from the same package. `public/fonts/OFL-dotgothic16.txt` (4,399 bytes) is `LICENSE` from the DotGothic16 package. The license asks for its text to travel with the font files.
 
+Third-party, served from node_modules: the KaTeX math fonts (FR-64). They are not copied under `public/`. `src/features/post/PostView.tsx` imports `katex/dist/katex.min.css` and the build serves the fonts that stylesheet names under `/_next/static/media/`.
+
+| Files | Count, bytes | Source | License |
+| --- | --- | --- | --- |
+| `KaTeX_*.woff2`, `KaTeX_*.woff`, `KaTeX_*.ttf` | 20 each, 259,792 + 303,116 + 513,664 | npm [`katex`](https://www.npmjs.com/package/katex/v/0.16.47) 0.16.47, `dist/fonts/`, content unchanged (the build adds a hash to each name). | MIT, Copyright (c) 2013-2020 Khan Academy and other contributors. The package has one `LICENSE` for code and fonts and no separate font license (checked 2026-11-30). Text in [`MIT-katex.txt`](../public/fonts/MIT-katex.txt) (1,107 bytes), a copy of the package `LICENSE`, so the notice is served with the fonts. |
+
 The DotGothic16 file covers this `unicode-range` (from the package `400.css`): `U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD`.
 
 ## SHA-256

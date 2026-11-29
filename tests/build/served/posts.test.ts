@@ -64,3 +64,56 @@ describe('post addresses', () => {
     expect((await get('/static/images/dev/git-graph.png')).status).toBe(200);
   });
 });
+
+// STP 3.3. The post body as the server HTML draws it (SDD 4.3.5, 7.6).
+describe('post body', () => {
+  it('FR-106 an English post has the translation band linking the Korean post of the same slug', async () => {
+    const page = await html('/en/blog/dev/git/git-basics/');
+    const band = /<p[^>]*data-field="translation"[^>]*>.*?<\/p>/s.exec(page)?.[0] ?? '';
+    expect(band).toContain('Translated from Korean');
+    expect(band).toContain('href="/kr/blog/dev/git/git-basics/"');
+    expect(await html('/kr/blog/dev/git/git-basics/')).not.toContain('data-field="translation"');
+  });
+
+  it('FR-59 the table of contents lists h2 and h3 headings in order', async () => {
+    const page = await html('/kr/blog/dev/git/git-basics/');
+    const toc = /<details class="post-toc"[^>]*>.*?<\/details>/s.exec(page)?.[0] ?? '';
+    expect([...toc.matchAll(/href="#([^"]+)"/g)].map((m) => m[1])).toEqual(['0-들어가며', '1-commit', '11-해시', '2-branch']);
+  });
+
+  it('FR-62, FR-157, FR-63 a code block is highlighted, has its file name tab and a copy button', async () => {
+    const page = await html('/kr/blog/dev/git/git-basics/');
+    expect(page).toContain('<div class="remark-code-title">app.js</div>');
+    const block = /<div class="code-block">.*?<\/div>/s.exec(page)?.[0] ?? '';
+    expect(block).toContain('class="token keyword"');
+    expect(page).toMatch(/<button[^>]*class="copy-button"[^>]*>복사<\/button>/);
+  });
+
+  it('FR-64 math is KaTeX markup and the page loads the KaTeX stylesheet', async () => {
+    const page = await html('/kr/blog/dev/git/git-basics/');
+    expect(page).toContain('class="katex"');
+    expect(page).toContain('class="katex-display"');
+    const sheets = [...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
+    const css = await Promise.all(sheets.map(async (sheet) => ({ sheet, text: await (await get(sheet)).text() })));
+    const katex = css.find((c) => c.text.includes('.katex-mathml'));
+    expect(katex).toBeDefined();
+    // The font address is relative to its stylesheet.
+    const font = /url\(([^)]*KaTeX_Main-Regular[^)]*\.woff2)\)/.exec(katex!.text)?.[1];
+    expect(font).toBeTruthy();
+    const { pathname } = new URL(font!.replace(/^["']|["']$/g, ''), `http://served${katex!.sheet}`);
+    expect((await get(pathname)).status).toBe(200);
+  });
+
+  it('FR-66, FR-68 images load lazily and term links carry the term class', async () => {
+    const page = await html('/kr/blog/dev/git/git-basics/');
+    expect(page).toMatch(/<img loading="lazy"[^>]*src="\/static\/images\/dev\/git-graph.png"/);
+    expect(page).toContain('<a href="/kr/glossary/#api" class="gl" data-term="api" data-letter="a">');
+  });
+
+  it('FR-73 the comment slot is in the HTML but giscus is not', async () => {
+    const page = await html('/kr/blog/dev/git/git-basics/');
+    expect(page).toContain('class="post-comments"');
+    expect(page).not.toContain('giscus.app/client.js');
+    expect(page).not.toContain('<iframe');
+  });
+});

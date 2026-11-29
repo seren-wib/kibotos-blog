@@ -6,7 +6,13 @@ import type { Post, PostMeta } from '../../content/types';
 import { getDictionary } from '../../i18n';
 import { WindowLink } from '../../windows/WindowLink';
 import { AiChip } from '../posts/AiChip';
+import { Comments } from './Comments';
 import { mdxComponents } from './mdxComponents';
+import { TermPopover } from './TermPopover';
+import { Toc } from './Toc';
+// KaTeX draws each formula twice, MathML for screen readers and HTML for the eye; its stylesheet
+// hides the MathML copy and carries the math fonts (FR-64).
+import 'katex/dist/katex.min.css';
 import './post.css';
 
 /** Level chip text; posts with no level show a dash (DR-7). */
@@ -27,13 +33,22 @@ function Neighbor({ post, side, label }: { post: PostMeta | null; side: 'prev' |
  * The direct-entry page and the intercepted route draw the same view.
  */
 export async function PostView({ post }: { post: Post }) {
-  const [{ Body }, { prev, next }] = await Promise.all([compilePost(post), getNeighbors(post)]);
+  const [{ Body, headings }, { prev, next }] = await Promise.all([compilePost(post), getNeighbors(post)]);
   const Content = Body as ComponentType<{ components?: MDXComponents }>;
   const t = getDictionary(post.locale).post;
 
   return (
     <div className="post" lang={post.locale === 'kr' ? 'ko' : 'en'}>
+      <Toc headings={headings} locale={post.locale} />
       <article className="post-main">
+        {post.locale === 'en' && post.hasTranslation && (
+          <p className="post-translation" data-field="translation">
+            <span>{t.translated}</span>
+            <WindowLink href={`/kr${post.path.slice('/en'.length)}`}>
+              {t.original}
+            </WindowLink>
+          </p>
+        )}
         <header className="post-head">
           <h1 className="post-title" data-field="title">
             {post.title}
@@ -57,13 +72,14 @@ export async function PostView({ post }: { post: Post }) {
             {post.aiGenerated && <AiChip locale={post.locale} />}
           </p>
         </header>
-        <div className="post-body">
-          <Content components={mdxComponents} />
-        </div>
+        <TermPopover locale={post.locale}>
+          <Content components={mdxComponents(post.locale)} />
+        </TermPopover>
         <nav className="post-neighbors" aria-label={t.neighbors}>
           <Neighbor post={prev} side="prev" label={t.prev} />
           <Neighbor post={next} side="next" label={t.next} />
         </nav>
+        <Comments path={post.path} locale={post.locale} />
       </article>
     </div>
   );

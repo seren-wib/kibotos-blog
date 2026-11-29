@@ -56,6 +56,262 @@
   font-size: var(--post-small-size);
 }
 
+
+/* Table of contents (SDD 7.6.1). Stays at the left while the window scrolls. */
+.post-toc {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: var(--post-gap) var(--post-gap-small) var(--post-gap) var(--post-gap);
+  font-size: var(--post-small-size);
+}
+
+.post-toc-summary {
+  display: none;
+}
+
+.post-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-toc li[data-depth='3'] {
+  padding-inline-start: var(--post-gap-small);
+}
+
+.post-toc a {
+  display: block;
+  padding: 2px var(--post-gap-small);
+  color: inherit;
+  text-decoration: none;
+}
+
+.post-toc a[aria-current='true'] {
+  font-weight: 700;
+  background: var(--select);
+  color: var(--title-ink);
+}
+
+/* Translation band (SDD 7.6.2) */
+.post-translation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--post-gap-small);
+  margin: 0 0 var(--post-gap-small);
+  padding: var(--post-gap-small);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.post-translation a {
+  color: inherit;
+}
+
+/* Body elements (SDD 7.6.4) */
+.post-body {
+  position: relative;
+  line-height: 1.7;
+}
+
+.post-body h2 {
+  margin: calc(var(--post-gap) * 1.5) 0 var(--post-gap-small);
+  padding: 4px var(--post-gap-small);
+  background: var(--heading-band);
+  border-inline-start: 4px solid var(--heading-band-edge);
+  font-size: 20px;
+}
+
+.post-body h3 {
+  margin: var(--post-gap) 0 var(--post-gap-small);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 17px;
+}
+
+.post-body a {
+  color: var(--link);
+  text-decoration: underline solid;
+}
+
+/* Term links: dotted, unlike plain links (FR-68). */
+.post-body a.gl {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.post-body blockquote,
+.post-body .markdown-alert {
+  margin: var(--post-gap) 0;
+  padding: var(--post-gap-small) var(--post-gap);
+  background: var(--quote);
+  border-inline-start: 4px solid var(--quote-edge);
+}
+
+.post-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.post-body :not(pre) > code {
+  padding: 1px 4px;
+  background: var(--code-inline);
+  border-radius: var(--post-radius);
+  font-size: 0.9em;
+}
+
+/* Wide tables scroll inside their box, never the window body (FR-65). */
+.post-body .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: var(--post-gap) 0;
+}
+
+.post-body table {
+  border-collapse: collapse;
+}
+
+.post-body th,
+.post-body td {
+  padding: 4px var(--post-gap-small);
+  border: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+/* Code blocks: dark well, file name tab above, copy button (FR-62, FR-63, FR-157). */
+.post-body .remark-code-title {
+  display: inline-block;
+  margin-top: var(--post-gap);
+  padding: 2px var(--post-gap-small);
+  background: var(--code-tab);
+  color: var(--code-ink);
+  font-family: ui-monospace, monospace;
+  font-size: var(--post-small-size);
+  border-radius: var(--post-radius) var(--post-radius) 0 0;
+}
+
+.post-body .code-block {
+  position: relative;
+  margin: var(--post-gap) 0;
+}
+
+.post-body .remark-code-title + .code-block {
+  margin-top: 0;
+}
+
+.post-body .code-block pre {
+  margin: 0;
+  padding: var(--post-gap-small) var(--post-gap);
+  overflow-x: auto;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-size: var(--post-code-size);
+  line-height: 1.5;
+}
+
+.post-body .code-line {
+  display: block;
+}
+
+.post-body .token.comment,
+.post-body .token.prolog {
+  color: var(--code-comment);
+}
+
+.post-body .token.keyword,
+.post-body .token.operator,
+.post-body .token.tag {
+  color: var(--code-keyword);
+}
+
+.post-body .token.string,
+.post-body .token.attr-value {
+  color: var(--code-string);
+}
+
+.post-body .token.number,
+.post-body .token.boolean,
+.post-body .token.constant {
+  color: var(--code-number);
+}
+
+.post-body .token.function,
+.post-body .token.class-name {
+  color: var(--code-function);
+}
+
+.copy-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px var(--post-gap-small);
+  background: var(--face);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: var(--post-small-size);
+  cursor: pointer;
+}
+
+/* Math: the display formula scrolls sideways instead of widening the column (FR-64). */
+.post-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+/* Embeds sit in a small window-like box (SDD 7.6.4). */
+.post-embed {
+  min-height: var(--post-gap);
+  margin: var(--post-gap) 0;
+  border: var(--border-width) solid var(--line);
+  background: var(--face);
+}
+
+/* Term popup (SDD 7.6.5) */
+.term-popup {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(var(--popup-width), 100%);
+  margin-top: 4px;
+  padding: var(--post-gap-small);
+  background: var(--well);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--popup-shadow);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.term-popup-text,
+.term-popup-categories {
+  margin: 4px 0;
+}
+
+.term-popup-categories {
+  color: var(--ink-sub);
+  font-size: var(--post-small-size);
+}
+
+.term-popup-open {
+  padding: 2px var(--post-gap-small);
+  background: var(--face);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.post-comments {
+  min-height: var(--post-gap);
+  margin-top: var(--post-gap);
+}
+
 @media (max-width: 640px) {
   .post {
     grid-template-columns: minmax(0, 1fr);
@@ -63,5 +319,16 @@
 
   .post-main {
     grid-column: 1;
+  }
+
+  .post-toc {
+    position: static;
+    max-height: none;
+    padding: var(--post-gap-small) var(--post-gap) 0;
+  }
+
+  .post-toc-summary {
+    display: list-item;
+    cursor: pointer;
   }
 }

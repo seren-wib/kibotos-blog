@@ -54,7 +54,7 @@
 | `CopyButton` | 코드 복사 | FR-63 |
 | `TermPopover` | 용어 링크 클릭을 받아 팝업을 띄운다 | FR-68 ~ FR-70 |
 | `Comments` | 댓글 자리가 보일 때 `@giscus/react` 컴포넌트를 그리고 테마를 맞춘다. 창마다 하나 | FR-72, FR-73, FR-111 |
-| `mdxComponents` | mdx에서 쓰는 컴포넌트 표: `SortVisualizer`, `SqlPlayground`, `img`, `pre`, `table` | FR-65 ~ FR-67, FR-157 |
+| `mdxComponents` | `mdxComponents(locale): MDXComponents`. mdx에서 쓰는 컴포넌트 표: `SortVisualizer`, `SqlPlayground`, `img`, `pre`(복사 버튼을 붙인다). 표의 가로 스크롤 상자는 콘텐츠 파이프라인(`_rehypeWrapTables`)이 빌드 때 감싼다. (2026-11-30 변경. 이전에는 locale 없는 표였고 `table`도 들어 있었다) | FR-63, FR-65 ~ FR-67, FR-157 |
 
 ##### giscusTerm
 

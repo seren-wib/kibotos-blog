@@ -31,6 +31,28 @@
   --post-gap: 24px;
   --post-gap-small: 8px;
 
+  /* Post body elements (SDD 7.6.2, 7.6.4, 7.6.5) */
+  --accent: #ffe27a;
+  --accent-ink: #0e1a2b;
+  --heading-band: #dbe8ff;
+  --heading-band-edge: #0a5fe8;
+  --quote: #fff8d6;
+  --quote-edge: #e0b400;
+  --rule: #c6cbd1;
+  --code-bg: #1e2430;
+  --code-ink: #e6ecf5;
+  --code-tab: #2e3646;
+  --code-comment: #8a93a3;
+  --code-keyword: #8ec5ff;
+  --code-string: #b8e986;
+  --code-number: #ffb8cf;
+  --code-function: #ffe27a;
+  --code-inline: #eef1f5;
+  --post-radius: 4px;
+  --post-code-size: 14px;
+  --popup-width: 280px;
+  --popup-shadow: 2px 2px 0 var(--line);
+
   /* Post tables, chips and folders (SDD 7.3 ~ 7.5) */
   --ink-sub: #3d4a5c;
   --link: #245edc;
@@ -62,4 +84,16 @@
   /* Post tables */
   --ink-sub: #8a93a3;
   --link: #8ec5ff;
+
+  /* Post body elements */
+  --accent: #5a4a12;
+  --accent-ink: #fff3c4;
+  --heading-band: #1e2c4a;
+  --heading-band-edge: #4a6fd0;
+  --quote: #2e2a18;
+  --quote-edge: #b38f00;
+  --rule: #2e3646;
+  --code-bg: #0a0e16;
+  --code-tab: #1e2430;
+  --code-inline: #1e2430;
 }

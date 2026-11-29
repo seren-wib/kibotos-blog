@@ -170,6 +170,7 @@ SIP 초안을 설계 리뷰(Opus)와 정합성 리뷰(Sonnet)에 돌린 뒤 정�
 - 2026-11-30: `deploy/build.sh`가 Application `Healthy`를 기다리는 한도는 Job `Complete`부터 15분이고, 넘으면 상태를 찍고 0이 아닌 코드로 끝난다 (4.9.2). 빌드 Job의 log를 따라가는 동안에는 한도를 두지 않는다. 버린 것: 한도 없음 (readiness 실패로 rollout이 멈추면 명령이 끝나지 않아 운영자가 멈춘 것을 모른다), 5분 (Image Updater가 새 tag를 보는 주기와 image pull만으로 넘을 수 있어 멀쩡한 rollout을 실패로 찍는다), 빌드 Job에도 `activeDeadlineSeconds` (빌드 시간을 아직 안 쟀고, 중간에 끊으면 push 여부를 모른 채 끝난다). 이유: 유지보수성(운영자가 명령의 종료 코드만 보면 된다). 15분은 추정이다. 다시 정하는 신호: 첫 rollout에서 잰 Job `Complete`부터 `Healthy`까지의 시간 (12.2). (Claude Opus 5.5 결정, 개발자 위임)
 - 2026-11-30: 시험용 hostname에도 `kibotos.dev`와 같은 Cache Rule을 hostname 조건만 바꿔 건다 (4.9.3, SIP 3.3의 4). 시험용 hostname은 `deploy/cloudflare.yaml`에 적지 않고, `scripts/check-edge.ts`가 hostname 조건을 뺀 나머지로 대조한다. 버린 것: 시험용 hostname에 cache 규칙 없이 확인하기 (STP 8.1이 시험용 hostname에서 보는 edge 응답이 운영과 다른 조건에서 나와 전환 전 확인의 뜻이 줄어든다), 시험용 hostname을 목록 파일에 적기 (public 레포에 시험용 주소가 나온다). (Claude Opus 5.5 결정, 개발자 위임)
 - 2026-11-30: zone에서 응답 본문을 고치는 기능(Rocket Loader, Automatic HTTPS Rewrites, 관리형 robots.txt)을 끄는 것을 contract 필수 값으로 둔다 (4.9.3, NFR-45). 위 "zone 설정은 seren-infra 기본값을 따르고"의 필수 값 목록에 셋을 더한다. 버린 것과 이유는 SRS 7.1에 있다. (Claude Opus 5.5 결정, 개발자 위임. 블로그 Lead)
+- 2026-11-30: `mdxComponents`는 locale을 받는 함수다 (5.4.4). 복사 버튼 글자를 서버 HTML에 넣으려면 언어가 필요하다. 표의 가로 스크롤 상자는 지금처럼 빌드 때 rehype 플러그인이 감싸고 `table` 컴포넌트를 두지 않는다. 버린 것: 버튼 글자를 브라우저에서 채우기 (JavaScript 전 HTML에 빈 버튼이 남는다), `table` 컴포넌트로 감싸기 (빌드 때 이미 감싸서 두 번 감싼다). (Claude 결정, 개발자 위임)
 
 ### 12.2 미결
 

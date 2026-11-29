@@ -57,7 +57,24 @@ export type Dictionary = {
     privacy: string;
   };
   /** Post window head and the previous and next links (SDD 7.6). */
-  post: { lastmod: string; prev: string; next: string; neighbors: string };
+  post: {
+    lastmod: string;
+    prev: string;
+    next: string;
+    neighbors: string;
+    /** Table of contents (FR-59). */
+    toc: string;
+    /** Code block copy button and its state after a copy (FR-63). */
+    copy: string;
+    copied: string;
+    /** Term popup button (FR-70). */
+    openGlossary: string;
+    /** Translation band of English posts (FR-106). */
+    translated: string;
+    original: string;
+    /** Comment slot (FR-72). */
+    comments: string;
+  };
   /** The "AI-generated" chip of the tables and the post window head (FR-173, FR-174, FR-187). */
   ai: { label: string; title: string };
   /** The post table the latest and post list windows share (SDD 7.3.1, DR-7). */

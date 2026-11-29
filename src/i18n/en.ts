@@ -70,6 +70,13 @@ export const en: Dictionary = {
     prev: 'Previous',
     next: 'Next',
     neighbors: 'Previous and next posts',
+    toc: 'Contents',
+    copy: 'Copy',
+    copied: 'Copied',
+    openGlossary: 'Open in glossary',
+    translated: 'Translated from Korean',
+    original: 'Read the original',
+    comments: 'Comments',
   },
   ai: { label: 'AI-generated', title: 'Written by AI, reviewed by a person' },
   postTable: {
