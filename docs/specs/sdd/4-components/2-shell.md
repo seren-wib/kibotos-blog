@@ -28,6 +28,7 @@ type ShellData = {
 ```tsx
 <html lang data-theme>            // 화면 모드 표시 (FR-108)
   <body>
+    <Ga4 />                       // 동의한 방문자의 GA4 방문 분석. 보이는 것이 없다 (4.10.13, 2026-11-29 추가)
     <ConsentCard />               // 개인정보 동의 카드. 선택 전에만 보인다. ConsentProvider가 ShellProvider 안에서 상태를 내려 준다 (4.10.12, 2026-11-29 추가)
     <BootScreen />                // 부팅 화면. 기본은 숨김이고 <head>의 inline script가 보이게 한다 (4.10.5, 2026-11-29 추가)
     <Backdrop />                  // 바탕 장면: 낮·밤 그림과 Canvas. aria-hidden (NFR-15). 바탕 장면 부품

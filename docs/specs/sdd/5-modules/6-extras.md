@@ -223,3 +223,15 @@ shell script라 함수 대신 명령으로 적는다.
 - 시그니처: `writeConsent(storage: Storage, choice: 'accepted' | 'rejected', today: string): void`, `clearConsent(storage: Storage): void`
 - 반환·예외: `consent`에 `{ choice, date }`를 쓰거나 지운다. 쓰기에 실패해도 던지지 않는다.
 - 요구사항: FR-257, FR-258, FR-261
+
+#### 5.6.12 `src/shell/Ga4.tsx`, `ga4.ts` (2026-11-29 추가)
+
+| 컴포넌트 | 책임 | 요구사항 |
+| --- | --- | --- |
+| `Ga4` | 측정 ID가 있고 동의가 `accepted`일 때 gtag script를 한 번 붙이고, 주소가 바뀔 때 화면 조회를 보낸다 | FR-260, FR-263 ~ FR-265 |
+
+##### ga4Location
+
+- 시그니처: `ga4Location(url: string): string` (`ga4.ts`)
+- 반환·예외: query와 hash를 뗀 절대 주소. 던지지 않는다.
+- 요구사항: FR-266

@@ -7,7 +7,7 @@ kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한�
 | 이름 | kibotos.dev (새 블로그), archive.kibotos.dev (옛 블로그), 레포 `seren-wib/kibotos-blog` (public). 옛 레포 `seren-wib/vercel-blog`는 참고용이며 giscus 댓글 저장소로 계속 쓴다 |
 | 소유자 | 블로그 주인 (글쓴이, 운영자 겸함) |
 | 개발 | 개발자 1명 (소유자 본인) + AI 코딩 에이전트 |
-| 유형 | 정적 생성 위주의 웹 사이트. 서버 DB 없음. 외부 연동: giscus(GitHub Discussions), Google AdSense, Google Search Console, CDN, Google Drive(콘텐츠 백업), Cloudflare Workers(점검 화면), Google Cloud(자원이 모자랄 때의 노드) (2026-11-29 변경. 뒤의 둘을 더했다) |
+| 유형 | 정적 생성 위주의 웹 사이트. 서버 DB 없음. 외부 연동: giscus(GitHub Discussions), Google AdSense, Google Search Console, CDN, Google Drive(콘텐츠 백업), Cloudflare Workers(점검 화면), Google Cloud(자원이 모자랄 때의 노드), Google Analytics 4(동의한 방문자의 방문 통계) (2026-11-29 변경. 뒤의 셋을 더했다) |
 | 마감 | 정하지 않음 (8.2 미결) |
 | 배경 | 아래 표 |
 

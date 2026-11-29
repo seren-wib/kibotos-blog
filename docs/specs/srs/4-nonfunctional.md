@@ -13,7 +13,7 @@
 | NFR-7 | 신뢰성 | 콘텐츠 반영 중에도 요청이 실패하지 않는다. | 반영 명령을 돌리는 동안 1초 간격 `curl`에서 5xx 0건 |
 | NFR-8 | 보안 | 사이트는 HTTPS로만 열린다. HTTP 요청은 HTTPS로 리다이렉트된다. | `curl -I http://kibotos.dev/`의 응답이 301 또는 308이고 `Location`이 https다 |
 | NFR-9 | 보안 | 가정 공유기에 들어오는 포트를 열지 않는다. | 집 공인 IP의 80, 443 포트 스캔 결과 닫힘 |
-| NFR-10 | 보안 | 응답은 Content-Security-Policy 헤더를 갖고, 허용하는 외부 출처는 giscus, Compiler Explorer(godbolt.org), SDD에서 고른 방문 분석 도구, AdSense뿐이다. AdSense 출처는 광고 설정 값이 있는 빌드에만 들어간다. (2026-11-29 변경. 이전에는 AdSense 앞에 "(2차)"를 붙였고, 허용 출처에 Google Fonts(로고 글꼴 DotGothic16)가 있었다. 글꼴은 자체 호스팅으로 정해져 뺐다. 7.2) | 응답 헤더의 CSP 출처 목록 |
+| NFR-10 | 보안 | 응답은 Content-Security-Policy 헤더를 갖고, 허용하는 외부 출처는 giscus, Compiler Explorer(godbolt.org), SDD에서 고른 방문 분석 도구, GA4, AdSense뿐이다. AdSense 출처는 광고 설정 값이 있는 빌드에만, GA4 출처는 측정 ID가 있는 빌드에만 들어간다 (같은 날 GA4를 더했다). (2026-11-29 변경. 이전에는 AdSense 앞에 "(2차)"를 붙였고, 허용 출처에 Google Fonts(로고 글꼴 DotGothic16)가 있었다. 글꼴은 자체 호스팅으로 정해져 뺐다. 7.2) | 응답 헤더의 CSP 출처 목록 |
 | NFR-11 | 보안 | 레포에는 시크릿, 토큰, 내부 호스트 이름, 내부 주소가 없다. | CI의 secret scan 0건, 사설 IP 대역과 tailnet 주소 패턴 grep 0건 |
 | NFR-12 | 보안 | 플레이그라운드의 SQL, HTML, JavaScript, Python 코드는 방문자 브라우저 안에서만 돈다. C와 C++ 코드는 Compiler Explorer로만 나간다. | 네 언어 실행 중 밖으로 나가는 요청 0건, C와 C++ 실행 중 요청의 host가 godbolt.org뿐 |
 | NFR-13 | 개인정보 | 서버는 쿠키를 굽지 않는다. | 응답에 `Set-Cookie` 헤더 0건 |

@@ -22,6 +22,7 @@
 | `base-uri`, `form-action` | `'self'` | |
 
 - 허용하는 외부 출처는 giscus, Compiler Explorer, Cloudflare Web Analytics 셋이다. NFR-10이 허용한 Google Fonts는 쓰지 않는다. DotGothic16을 자체 호스팅하기 때문이다 (12.1). (2026-11-29 변경. 이전에는 "2차에 AdSense 출처를 더한다"고 적었다) 광고 설정 값(`NEXT_PUBLIC_ADSENSE_CLIENT`)이 있는 빌드에서는 `contentSecurityPolicy()`가 위 표에 AdSense 출처를 더한다. 값이 없는 빌드의 CSP는 위 표 그대로다 (FR-229). 더하는 지시문은 `script-src`, `frame-src`, `img-src`, `connect-src`이고, 출처 목록은 사이트 승인 뒤 실제 요청을 보고 정한다 (12.2). 지금 아는 것은 script가 `https://pagead2.googlesyndication.com`에서 온다는 것까지다.
+- (2026-11-29 추가) GA4 측정 ID(`NEXT_PUBLIC_GA_MEASUREMENT_ID`)가 있는 빌드에서는 `contentSecurityPolicy()`가 GA4 출처를 더한다: `script-src`에 `https://www.googletagmanager.com`, `img-src`에 `https://www.googletagmanager.com https://*.google-analytics.com`, `connect-src`에 `https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com`. Google의 tag CSP 안내가 "광고 기능 없는 Google Analytics"에 적은 값이다 (developers.google.com/tag-platform/security/guides/csp, 2026-11-29에 읽었다). 그 안내는 `script-src-elem`으로 적었고 이 문서는 `script-src` 하나만 쓰므로 거기에 넣는다. Google의 다른 도움말은 `*.analytics.google.com`도 열라고 적어 둘이 다르다. 실제 요청을 보고 맞춘다 (12.2).
 - 점검 화면(4.12)은 이 서버의 응답이 아니라 Worker의 응답이다. script와 외부 파일이 없는 HTML이고, Worker가 `default-src 'none'; style-src 'unsafe-inline'; img-src data:` CSP를 붙인다. (2026-11-29 추가)
 - `'unsafe-inline'`을 nonce로 바꾸지 않는다. nonce는 요청마다 HTML을 새로 그려야 하는데, 이 설계는 HTML을 빌드 때 만들어 edge에 cache한다 (12.1). 방문자가 쓴 글자를 HTML로 그리는 자리가 없다. 댓글은 giscus의 iframe 안에 있고, 플레이그라운드 코드는 `sandbox` iframe과 Web Worker 안에서 돈다.
 - 플레이그라운드의 `iframe`은 `sandbox="allow-scripts"`이고 `allow-same-origin`을 주지 않는다. 그 안의 코드는 이 사이트의 저장소와 쿠키에 닿지 못한다 (NFR-12).
@@ -41,7 +42,7 @@
 ### 9.3 개인정보
 
 - 서버는 쿠키를 굽지 않는다 (NFR-13). 요청마다 그리는 페이지가 없어 `Set-Cookie`를 붙일 코드 자체가 없다.
-- 방문 분석은 Cloudflare Web Analytics다. 쿠키와 브라우저 저장소를 쓰지 않고 개인을 식별하지 않는 집계만 한다 (NFR-30, DR-12).
+- 방문 분석은 둘이다. Cloudflare Web Analytics는 쿠키와 브라우저 저장소를 쓰지 않고 개인을 식별하지 않는 집계만 하며 동의와 무관하게 돈다. GA4는 쿠키 `_ga`, `_ga_<측정 ID>`를 쓰고 동의를 수락한 방문자에게만 돈다 (NFR-30, DR-12, 4.10.13). (2026-11-29 변경. 이전에는 Cloudflare Web Analytics 하나였다. 둘을 같이 둘지는 SRS 7.2 미결)
 - 브라우저 저장소에는 6.5의 키만 둔다.
 - (2026-11-29 추가) 광고 단위를 켜면 AdSense script가 방문자 브라우저에 쿠키를 쓸 수 있다. 그래서 개인정보 동의를 수락한 방문자에게만 script를 붙인다 (4.10.12, DR-12). 광고 설정 값이 없는 동안에는 누구에게도 script가 나가지 않는다. (같은 날 변경. 이전에는 DR-12와 부딪치고 SRS 7.2 미결이라고 적었다)
 - (2026-11-29 추가) 수집하는 데이터는 `src/data/privacy/collected.ts` 한 곳에 적고 개인정보처리방침이 그것을 보여준다 (4.10.11, DR-17).
