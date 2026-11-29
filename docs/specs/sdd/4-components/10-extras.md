@@ -1,4 +1,4 @@
-### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-268, FR-270)
+### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-270)
 
 (2026-11-29 변경. 이전에는 제목이 "부가 화면 (2차)"였고, 1차 설계가 막지 않게 잡아 둔 자리만 표 하나로 적었다. 차수를 없애고 기능마다 소절을 채웠다. 달토끼는 바탕 장면 부품(4.11.6)에, 점검 화면은 4.12에 있다.)
 
@@ -128,12 +128,12 @@
 
 | 순서 | 하는 일 |
 | --- | --- |
-| 1 | 글마다 `ogFileName(post)`로 파일 이름 `<slug>-<hash>.png`를 정한다. hash는 틀 버전, 언어, 카테고리 이름, 제목, 글꼴 파일의 hash, `satori`와 `@resvg/resvg-js`의 버전을 이은 문자열의 SHA-256 앞 8자다. 글꼴이나 두 패키지를 올리면 hash가 바뀌어 옛 카드를 다시 쓰지 않는다 |
+| 1 | 글마다 `ogFileName(post, renderKey)`로 파일 이름 `<slug>-<hash>.png`를 정한다. hash는 틀 버전, 언어, 카테고리 이름, 제목, 글꼴 파일의 hash, `satori`와 `@resvg/resvg-js`의 버전을 이은 문자열의 SHA-256 앞 8자다. 글꼴이나 두 패키지를 올리면 hash가 바뀌어 옛 카드를 다시 쓰지 않는다 |
 | 2 | cache 폴더에 그 이름이 있으면 `public/og/<locale>/`로 복사한다 (NFR-35) |
 | 3 | 없으면 카드를 그린다. `satori`가 JSX 틀을 SVG로, `@resvg/resvg-js`가 SVG를 1200×630 PNG로 바꾼다. 만든 파일이 300 KB를 넘으면 파일 이름과 크기를 찍고 실패한다 (NFR-34). 넘지 않으면 cache 폴더와 `public/og/<locale>/`에 쓴다 |
 | 4 | 새로 만든 장수와 복사한 장수를 한 줄로 찍는다 |
 
-- 응답: `/og/<locale>/<slug>-<hash>.png`. `pageMetadata('post', …)`가 `og:image`를 `absoluteUrl('/og/<locale>/' + ogFileName(post))`로 주고 `twitter:card`를 `summary_large_image`로 준다 (FR-148, FR-226). 글이 아닌 화면은 사이트 공용 그림 그대로다 (FR-134).
+- 응답: `/og/<locale>/<slug>-<hash>.png`. `pageMetadata('post', …)`가 `og:image`를 `absoluteUrl('/og/<locale>/' + ogFileName(post, renderKey))`로 주고 `twitter:card`를 `summary_large_image`로 준다 (FR-148, FR-226). 글이 아닌 화면은 사이트 공용 그림 그대로다 (FR-134).
 - 오류: 그리기에 실패하면 빌드 실패다.
 - 틀은 시안의 공유 카드다: 단색 하늘, 창 하나(제목 막대에 `<slug>.mdx`, 본문에 카테고리 이름과 글 제목), 아래 작업 표시줄(로고와 `kibotos.dev`). 제목은 `wrapTitle(title, measure, maxWidth, 3)`이 폭을 재서 세 줄까지 나누고, 넘치면 셋째 줄 끝을 `…`로 바꾼다 (FR-247). 카테고리 이름과 제목은 그 글의 언어 값을 넣는다 (FR-224).
 - 제목이나 카테고리 이름이 바뀌면 hash가 바뀌어 주소가 바뀐다 (FR-225). 그림은 브라우저에 1년 cache되므로(4.9.3) 같은 주소로 내용을 바꿀 수 없다. 틀을 고치면 틀 버전 상수를 올려 전부 다시 만든다.
@@ -145,7 +145,7 @@
 - 경로: 글 창.
 - 입력: 광고 설정 값 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END` (10절), 동의 상태(`accepted`일 때만 그린다).
 - 처리:
-  - 본문 끝: `PostView`가 본문 뒤, 이전·다음 글 앞에 `AdSlot position="end"`를 그린다 (FR-149).
+  - 본문 끝: `PostView`가 본문 뒤, 이전·다음 글 앞에 `AdSlot`을 그린다 (FR-149).
   - 본문 안에는 광고를 넣지 않는다. 광고는 본문 끝 한 곳뿐이고 글 창이 아닌 화면에는 `AdSlot`을 그리는 곳이 없다 (FR-269. 2026-11-29 같은 날 변경. 이전에는 rehype 플러그인 `rehypeAdSlot`이 둘째 h2 앞에 광고 자리를 넣었다. 소유자가 광고를 글 끝 하나로 정해 뺐다)
   - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 동의 상태가 `accepted`가 아니어도 `null`을 그린다 (FR-259, 4.10.12. 2026-11-29 추가. 같은 날 한 번 "`accepted`가 아니면 비맞춤 광고를 요청한다"로 바꿨다가 되돌렸다. 12.1). 있으면 "광고" 표시와 정사각형 `ins.adsbygoogle`(게시자 ID, 단위 ID)을 그린다. 정사각형은 폭을 따라 바뀐다: 상자의 폭은 본문 단 폭과 정해 둔 최대 폭 중 작은 쪽이고 CSS `aspect-ratio: 1`로 높이를 폭과 같게 하며 `overflow: hidden`이다. `ins`는 그 상자를 채운다(`display: block; width: 100%; height: 100%`). `data-ad-format`과 `data-full-width-responsive`는 주지 않는다. 주면 Google이 크기를 고르고 폰에서 화면 폭 전체로 늘어나 정사각형과 본문 단 폭(DR-14)이 깨진다. 속성 없이 상자 크기를 따르는지는 승인 뒤 시험 광고로 확인한다 (12.2). 광고 크기는 `push`할 때의 상자 크기로 정해지고 창 크기를 바꿔도 다시 요청하지 않는다. 상자가 작아지면 넘치는 부분이 잘린다. 고정 크기는 쓰지 않는다 (SRS 7.1. 2026-11-29 같은 날 변경. 이전에는 미결이었다). 최대 폭 값은 구현 때 정한다. script는 `ads.ts`의 모듈 상태 하나(`idle`, `loading`, `loaded`, `failed`)로 다룬다. 처음 뜬 `AdSlot`이 `script` 요소를 붙여 `loading`으로 만들고, 뒤에 뜬 것은 그 상태를 같이 본다. `adsbygoogle.push({})`는 그 자리가 화면에 보일 때(`IntersectionObserver`, 폭이 0보다 클 때) 한 번만 부른다. 최소화된 창(`display: none`) 안의 자리는 폭이 0이라 거기서 부르면 AdSense가 오류를 낸다. 다른 창에 가려진 자리는 폭이 0이 아니고 `IntersectionObserver`는 가려진 것을 알지 못한다. 그래서 가려진 창에서는 광고가 요청될 수 있다 (12.2의 배치 정책 항목).
 - 응답: 창 틀, 제목 막대, 버튼 모양 없이 본문 단 폭의 상자 하나다. 위에 "광고"(EN "Advertisement") 표시가 있다 (FR-228, DR-14).
@@ -169,7 +169,7 @@ sequenceDiagram
   participant W as 창 관리자
   participant N as NoticesWindow
   participant E as Cloudflare
-  S->>L: notices-read 읽기
+  S->>L: notices-read:<locale> 읽기
   S->>S: unreadNotices(ShellData.notices, 읽은 id, 오늘)
   S-->>V: 종의 점, 말풍선(가장 늦은 공지 제목)
   V->>S: 종이나 말풍선을 누름
@@ -182,14 +182,14 @@ sequenceDiagram
   S-->>V: 점과 말풍선이 사라짐
 ```
 
-#### 4.10.11 개인정보처리방침 창 (FR-249 ~ FR-254, DR-17)
+#### 4.10.11 개인정보처리방침 창 (FR-249 ~ FR-254, FR-268, DR-17)
 
 2026-11-29 추가. 개인정보 동의 카드는 4.10.12에 있다.
 
 - 경로: `/<locale>/privacy/`. 시작 메뉴의 "개인정보처리방침" 항목.
 - 입력: `src/data/privacy/collected.ts`(수집하는 데이터 목록), `src/data/privacy/kr.mdx`, `en.mdx`(방침 문안).
 - 처리: client 창 종류 `privacy`다. 주소로 직접 들어오면 `src/app/[locale]/privacy/page.tsx`가 빌드 때 전문을 서버 HTML로 그린다 (FR-249, 4.1.3의 방식). 문안의 수집 항목 표는 문안에 손으로 쓰지 않고 `collected.ts`를 읽어 그린다. 그래서 방침의 표와 목록이 어긋날 수 없다 (FR-251). 목록이 실제 수집과 맞는지는 아래 검사와 리뷰가 본다 (DR-17). `collected.ts`의 항목은 `{ tool, data, where, purpose, consent, origins }`이고 SRS 6.4의 표와 같은 줄을 갖는다. `origins`는 그 도구가 쓰는 CSP 출처다.
-- 응답: 제목, 마지막으로 고친 날짜(문안 frontmatter의 `updated`. FR-254), 열 항목(FR-250), 광고 문단과 `https://www.google.com/settings/ads` 링크(FR-252).
+- 응답: 제목, 마지막으로 고친 날짜(문안 frontmatter의 `updated`. FR-254), 열 항목(FR-250), 광고 문단과 `https://www.google.com/settings/ads` 링크(FR-252), 댓글이 giscus와 GitHub를 거치고 로그인하면 로그인 세션이 남는다는 문단(FR-268).
 - 오류: 해당 없음.
 - 시작 메뉴의 항목들은 서버 HTML에 `a` 요소로 들어 있다(메뉴는 닫힌 채로 숨겨져 있을 뿐이다). 그래서 모든 화면의 서버 HTML에 방침 주소로 가는 링크가 있다 (FR-253).
 - 이 주소는 사이트맵에 넣지 않는다. `noindex`는 걸지 않는다. 방침은 누구나 찾을 수 있어야 한다.

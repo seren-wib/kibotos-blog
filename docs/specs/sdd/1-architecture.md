@@ -32,7 +32,7 @@ DB는 없다. 서버가 받는 쓰기 요청도 없다.
 7. (2026-11-29 추가) 2 ~ 3단계 앞에 점검 화면 Worker가 있다. Worker는 요청을 그대로 넘기고, 돌아온 응답이 서버에 닿지 못했다는 뜻(Tunnel 끊김, 프로세스 없음)이면 503 점검 화면을 준다 (4.12).
 8. (2026-11-29 추가) 추가 노드가 붙어 있으면 3단계의 Tunnel 요청은 노트북 서버나 추가 노드 중 한 곳의 `cloudflared`로 간다. 어느 노드든 같은 release를 내므로 응답이 같다 (DR-16).
 
-브라우저가 서버를 거치지 않고 직접 부르는 외부 서비스는 giscus(댓글), Compiler Explorer(플레이그라운드의 C, C++), Cloudflare Web Analytics(beacon) 셋이고, 광고 설정 값이 있는 빌드에서는 글 창이 Google AdSense를 부른다 (2026-11-29 변경. AdSense를 더했다).
+브라우저가 서버를 거치지 않고 직접 부르는 외부 서비스는 giscus(댓글), Compiler Explorer(플레이그라운드의 C, C++), Cloudflare Web Analytics(beacon) 셋이고, 개인정보 동의를 수락한 방문자의 브라우저는 Google Analytics 4를, 그 방문자의 글 창은 Google AdSense를 부른다. 둘 다 설정 값이 있는 빌드에서만이다 (2026-11-29 변경. AdSense와 GA4를 더했다).
 
 ### 1.3 데이터가 있는 곳
 

@@ -49,7 +49,7 @@
 | giscus | 브라우저 → giscus.app → GitHub Discussions | 옛 레포 Discussions, 글 pathname으로 찾기 (2026-11-29 변경. 이전에는 pathname mapping) |
 | CDN | 방문자 → CDN → 서버 | 캐시, HTTPS, 서버가 응답하지 못할 때의 점검 화면 (2026-11-29 변경. 점검 화면을 더했다) |
 | Compiler Explorer | 브라우저 → godbolt.org | 플레이그라운드의 C, C++ 컴파일과 실행 |
-| 방문 분석 도구 (SDD에서 고름) | 브라우저 → 분석 도구 | 조회 수, 유입 경로. 운영자는 그 도구의 대시보드에서 본다 |
+| Cloudflare Web Analytics | 브라우저 → Cloudflare | 조회 수, 유입 경로. 쿠키를 쓰지 않는다. 운영자는 그 도구의 대시보드에서 본다 (2026-11-29 변경. 이전에는 "방문 분석 도구 (SDD에서 고름)"이었다) |
 | Google Search Console | 운영자 → Google | 사이트맵 제출, 새 글 URL 검사 |
 | Google AdSense | 브라우저 → Google | `ads.txt`, 수동 광고 단위. 사이트 승인을 받은 뒤에 켠다 (2026-11-29 변경. 이전에는 이름에 "(2차)"를 붙였다) |
 | Google Drive | 서버 → Drive | 콘텐츠 폴더 백업 |

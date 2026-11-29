@@ -55,7 +55,7 @@
 - 글, 용어사전, 이미지는 git 레포에 없고 서버 콘텐츠 폴더에 있다. 테스트와 CI는 레포에 넣은 fixture 콘텐츠로 돈다.
 - 콘텐츠 형식은 옛 블로그와 같다: 글 `blog/<locale>/<parent>/<category>/<file>.mdx`, 용어사전 `glossary/<letter>.jsonl`, 이미지 참조 `/static/images/...`. 2026-11-29 옛 레포 `2af8e38` 기준 KR 105편, EN 104편, 용어 2,801개, 이미지 참조 1,119개다.
 - 글의 재작성, 번역, 난이도 값은 글쓴이가 넣는다. 이 시스템은 있는 값을 읽어 보여준다.
-- 서버 앞에 CDN 캐시를 둔다. 업체와 서버를 밖에 여는 방식은 SDD에서 정한다.
+- 서버 앞에 CDN 캐시를 둔다. 업체는 Cloudflare이고 서버는 Cloudflare Tunnel로 연다 (SDD 12.1. 2026-11-29 변경. 이전에는 SDD에서 정한다고 적었다).
 - giscus는 옛 레포의 Discussions에서 글 pathname으로 댓글을 찾는다. (2026-11-29 변경. 이전에는 pathname mapping으로 쓴다고 적었다) 옛 레포를 archive하면 댓글이 읽기 전용이 된다.
 - Microsoft와 게임사의 그림, 이름, 로고, 글꼴 파일은 쓰지 않는다. 글꼴은 OFL(Galmuri, DotGothic16)이다.
 - AdSense 정책상 광고를 콘텐츠나 메뉴로 오인하게 꾸밀 수 없다.

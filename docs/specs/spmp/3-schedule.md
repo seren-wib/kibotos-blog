@@ -36,7 +36,7 @@ DNS 전환은 구현이 전부 끝나기를 기다리지 않는다. STP 인수 �
 | 조건 | 필요한 단계 | 상태 |
 | --- | --- | --- |
 | Drive `projects-docs/kibotos-blog` 폴더와 Google Docs 6개 생성 | 문서 동기화 | 안 함 |
-| CDN 계정과 kibotos.dev DNS 변경 권한 | 4 배포 | CDN은 SDD에서 고름 |
+| CDN 계정과 kibotos.dev DNS 변경 권한 | 4 배포 | CDN은 Cloudflare로 정했다 (SDD 12.1. 이전에는 "SDD에서 고름"이었다) |
 | archive.kibotos.dev 도메인 연결 (Vercel 도메인 설정) | 4 배포 | 안 함. prod 변경이라 값 확인 후 승인 |
 | Search Console 속성 확인, 사이트맵 제출 | 4 배포 | 속성은 있다(`sc-domain:kibotos.dev`, 색인 252개. 2026-11-29 확인. 이전에는 확인 전이었다). 사이트맵 제출은 전환 때 한다 |
 | AdSense 사이트 승인 | 3 구현의 순서 5 | 승인 받지 못함 (2026-11-29 소유자 확인. 이전에는 확인 전이라고 적었다) |

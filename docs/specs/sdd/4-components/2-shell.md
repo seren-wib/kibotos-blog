@@ -28,8 +28,6 @@ type ShellData = {
 ```tsx
 <html lang data-theme>            // 화면 모드 표시 (FR-108)
   <body>
-    <Ga4 />                       // 동의한 방문자의 GA4 방문 분석. 보이는 것이 없다 (4.10.13, 2026-11-29 추가)
-    <ConsentCard />               // 개인정보 동의 카드. 선택 전에만 보인다. ConsentProvider가 ShellProvider 안에서 상태를 내려 준다 (4.10.12, 2026-11-29 추가)
     <BootScreen />                // 부팅 화면. 기본은 숨김이고 <head>의 inline script가 보이게 한다 (4.10.5, 2026-11-29 추가)
     <Backdrop />                  // 바탕 장면: 낮·밤 그림과 Canvas. aria-hidden (NFR-15). 바탕 장면 부품
     <ShellProvider data>
@@ -38,13 +36,15 @@ type ShellData = {
         <Desktop />               // 아이콘 8개 (FR-2)
         {children}                // 직접 들어온 페이지의 창
         <Taskbar />               // 메뉴 버튼, 주 메뉴 버튼, 창 버튼, 트레이 (FR-8)
+        <ConsentCard />           // 개인정보 동의 카드. 선택 전에만 보인다 (4.10.12, 2026-11-29 추가)
+        <Ga4 />                   // 동의한 방문자의 GA4 방문 분석. 보이는 것이 없다 (4.10.13, 2026-11-29 추가)
       </WindowManager>
     </ShellProvider>
   </body>
 </html>
 ```
 
-(2026-11-29 추가) `layout.tsx`에서는 `SceneProvider`가 `Backdrop`과 `ShellProvider`를 함께 감싼다 (4.11.6). `Desktop` 요소는 아이콘 열만이 아니라 상단바와 작업 표시줄 사이 영역 전체를 덮는다. client 창과 `@window` 슬롯의 창은 `Desktop`의 형제로 그 위에 그려지고 `Desktop`의 자식이 아니다. 그래서 창이 없는 자리의 클릭과 우클릭은 `Desktop`이 받고, 창 안의 것은 받지 않는다 (FR-5, FR-145, FR-189, FR-220).
+(2026-11-29 추가) 위 그림에는 없지만 `layout.tsx`에서는 `SceneProvider`가 `Backdrop`과 `ShellProvider`를 함께 감싸고 (4.11.6), `ConsentProvider`가 `ShellProvider` 바로 안에서 `WindowManager`를 감싼다 (4.10.12). `ConsentCard`, `Ga4`, 글 창의 `AdSlot`이 그 상태를 읽는다. `Desktop` 요소는 아이콘 열만이 아니라 상단바와 작업 표시줄 사이 영역 전체를 덮는다. client 창과 `@window` 슬롯의 창은 `Desktop`의 형제로 그 위에 그려지고 `Desktop`의 자식이 아니다. 그래서 창이 없는 자리의 클릭과 우클릭은 `Desktop`이 받고, 창 안의 것은 받지 않는다 (FR-5, FR-145, FR-189, FR-220).
 
 화면 문자열은 `src/i18n/kr.ts`, `en.ts` 두 사전에 있고 키가 같다. 영어 사전에 한글이 없는지 단위 테스트가 본다 (FR-105). 방문자에게 보이는 문자열에 '노트북'이 없는지도 같은 테스트가 본다 (DR-9).
 

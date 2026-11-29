@@ -94,6 +94,8 @@
 
 #### 5.6.5 `src/features/posts/`, `src/features/post/` (NEW! 표시, 광고 단위)
 
+`useNow`(`src/shell/clock.ts`)는 방문자 기기의 지금 시각을 분 단위로 내려 주는 hook이다. 트레이 시계, NEW! 표시, 안 읽은 공지, 동의 카드의 1년 계산이 같은 값을 쓴다 (DR-10).
+
 ##### isNew
 
 - 시그니처: `isNew(date: string, today: string): boolean` (`posts/new.ts`)
@@ -111,7 +113,7 @@
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `NewBadge` | NEW! 표시와 두 애니메이션 | FR-147, FR-221 |
-| `AdSlot` | 동의가 `accepted`이고 광고 설정 값이 있을 때만 그린다. "광고" 표시, 정사각형 `ins.adsbygoogle`, script 상태(`ads.ts`)를 같이 보기, 보일 때 `push`, 못 받으면 접기 | FR-149, FR-228 ~ FR-231, FR-259 |
+| `AdSlot` | 동의가 `accepted`이고 광고 설정 값이 있을 때만 그린다. "광고" 표시, 정사각형 `ins.adsbygoogle`, script 상태(`ads.ts`)를 같이 보기, 보일 때 `push`, 못 받으면 접기 | FR-149, FR-228 ~ FR-231, FR-259, FR-269 |
 
 #### 5.6.6 `src/seo/og.ts`, `scripts/generate-og.ts`
 
