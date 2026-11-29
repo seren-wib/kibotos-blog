@@ -116,7 +116,12 @@ Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 �
 | `FR-238 deploy switches no node when one node fails its health check` | FR-238 | 노드 둘 중 하나의 상태 확인을 실패시키면 0이 아닌 코드로 끝나고 두 노드의 `current`가 이전 release다 |
 | `NFR-37 deploy exits non-zero when nodes end on different releases` | NFR-37 | 끝 확인에서 release 이름이 다르면 0이 아닌 코드로 끝난다 |
 | `FR-239 node add lists the node only after its health check passes` | FR-239 | 성공하면 노드 목록에 이름이 있고 `deploy status`가 찍는 그 노드의 release 이름이 기본 노드와 같다. 상태 확인이 실패하면 목록이 그대로다 |
-| `FR-240 node remove unlists the node, then stops cloudflared and the processes` | FR-240 | 목록에 그 노드가 없고, 기록된 순서가 목록에서 빼기 → `cloudflared` 멈춤 → 프로세스 내림이다 |
+| `FR-240 node remove stops cloudflared, then the processes, then unlists the node` | FR-240 | 목록에 그 노드가 없고, 기록된 순서가 `cloudflared` 멈춤(`systemctl disable --now`) → 프로세스 내림 → 목록에서 빼기다 (SDD 4.9.6) (2026-11-29 변경. 이전에는 이름이 `FR-240 node remove unlists the node, then stops cloudflared and the processes`였고 목록에서 빼기를 맨 앞에 적어 SDD의 순서와 달랐다) |
+| `FR-240 node remove --force refuses when the node is reachable` (2026-11-29 추가) | FR-240 | 가짜 `ssh`가 성공하면 0이 아닌 코드로 끝나고 목록이 그대로다 |
+| `FR-240 node remove --force unlists an unreachable node without touching it` (2026-11-29 추가) | FR-240 | 가짜 `ssh`가 실패하고 확인 입력에 노드 이름을 주면 목록에서 그 이름만 빠지고, 그 노드로 가는 `ssh`, `rsync` 호출이 확인 뒤에는 없다 |
+| `FR-239 node add refuses a node whose Node.js major differs` (2026-11-29 추가) | FR-239 | 가짜 `node --version`이 major가 다른 값을 주면 0이 아닌 코드로 끝나고 목록이 그대로다. minor만 다르면 경고를 찍고 붙인다 |
+| `NFR-27 deploy warns when the last backup is older than 24 hours` (2026-11-29 추가) | NFR-27 | `backup-last-success`의 시각이 25시간 전이거나 파일이 없으면 출력 끝에 경고 줄이 있고 종료 코드는 0이다. 1시간 전이면 경고가 없다 |
+| `NFR-27 backup skips rclone when the content folder is missing or shrank by half` (2026-11-29 추가) | NFR-27 | `deploy/backup.sh`가 콘텐츠 폴더가 없을 때와 글 파일 수가 직전 성공의 절반 아래일 때 가짜 `rclone`을 부르지 않고 0이 아닌 코드로 끝나며 `backup-last-success`가 그대로다. 정상이면 `rclone sync`에 `--backup-dir`과 `--max-delete 50`이 붙고 성공 뒤 파일이 갱신된다 |
 | `FR-241 status prints name, release and state per node` | FR-241 | 출력에 노드마다 이름, release 이름, 상태가 한 줄씩 있다 |
 
 ### 3.8 레포 검사 스크립트

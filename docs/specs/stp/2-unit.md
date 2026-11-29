@@ -139,7 +139,7 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 
 ### 2.7 점검 화면 Worker (`workers/maintenance/`)
 
-`handle(request, fetchOrigin)`에 가짜 `fetchOrigin`을 넣는다. Worker runtime은 띄우지 않는다. 실제 Worker에서의 동작은 8절이 본다.
+`handle(request, fetchOrigin)`에 가짜 `fetchOrigin`을 넣는다. Worker runtime은 띄우지 않는다. 실제 Worker에서의 동작은 8절이 본다. (2026-11-29 추가) 대비 경로는 `handle`의 셋째 인자로 대비 hostname 목록과 key를 넣어 본다 (SDD 4.12.2).
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
@@ -150,3 +150,7 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-236 maintenanceResponse returns a bare 503 for non-page requests` | FR-236 | `/data/...` 요청에 503이고 본문이 HTML이 아니다 |
 | `FR-237 handle passes 200, 3xx, 404 and 500 from the blog process through` | FR-237 | 받은 응답의 상태 코드와 본문이 그대로다. 프록시가 대신 낸 502는 점검 응답으로 바뀐다 |
 | `FR-248 handle returns the origin response again once the origin answers` | FR-248 | 가짜 `fetchOrigin`이 530을 주다가 200을 주기 시작하면 같은 주소의 응답이 200이고 본문이 그 화면이다 |
+| `NFR-38 handle fetches the fallback origin with the key when the primary is down` (2026-11-29 추가) | NFR-38 | 첫 `fetchOrigin`이 530을 주고 대비 hostname이 200을 주면 응답이 200이고 본문이 대비 쪽 것이다. 대비 요청의 host가 대비 hostname이고 `X-Kibotos-Fallback` 헤더가 key 값이며 경로와 query가 같다. 응답에 `X-Kibotos-Origin: fallback`이 있다 |
+| `NFR-38 handle does not call the fallback while the primary answers` (2026-11-29 추가) | NFR-38, FR-237 | 첫 응답이 200, 404, 500이면 대비 hostname을 부르지 않는다 |
+| `NFR-38 handle returns the maintenance page when every origin is down` (2026-11-29 추가) | NFR-38, FR-232 | 대비 hostname도 530을 주거나, `FALLBACK_ORIGINS`가 비었거나, 요청이 `GET`, `HEAD`가 아니면 503 점검 응답이다. 마지막 둘은 대비 hostname을 부르지 않는다 |
+| `NFR-38 restoreLocation rewrites only the fallback host` (2026-11-29 추가) | NFR-38 | `Location`의 host가 대비 hostname이면 `kibotos.dev`로 바뀌고, 상대 경로와 다른 host는 그대로다 |
