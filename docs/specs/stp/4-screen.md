@@ -106,7 +106,7 @@
 | `FR-256 ConsentCard has no button other than accept and reject` | FR-256 | 카드 안 `button`이 "수락"과 "거부" 둘뿐이다 |
 | `FR-257, FR-258 ConsentCard is rendered only while consent is unset` | FR-257, FR-258 | 상태가 `unset`이면 보이고, "수락"이나 "거부"를 누르면 사라지며, `accepted`나 `rejected`로 시작하면 처음부터 없다 |
 | `FR-259 AdSlot renders for every consent state and asks for non-personalized ads unless accepted` | FR-259 | 광고 설정 값이 있으면 `unset`, `rejected`, `accepted` 모두에서 광고 단위를 그린다. `unset`과 `rejected`에서는 광고를 요청하기 전에 `adsbygoogle.requestNonPersonalizedAds`가 1이고 `accepted`에서는 1이 아니다 |
-| `FR-260, FR-263, FR-265 Ga4 adds the gtag script only with a measurement ID and accepted consent` | FR-260, FR-263, FR-265 | 측정 ID가 있고 동의가 `accepted`일 때만 gtag script 요소가 하나 붙는다. `unset`, `rejected`, 측정 ID 없음에서는 붙지 않는다 |
+| `FR-260, FR-263, FR-265 Ga4 adds the gtag script only with a measurement ID and accepted consent` | FR-260, FR-263, FR-265 | 측정 ID가 있고 동의가 `accepted`일 때만 gtag script 요소가 하나 붙고 `gtag('config', <측정 ID>)`가 정확히 한 번 불린다. 다시 그려져도 늘지 않는다. `unset`, `rejected`, 측정 ID 없음에서는 script도 호출도 없다 |
 | `FR-214 the info dialog shows logo, name, tagline, repo link and font licence` | FR-214 | 다섯 요소가 있고 레포 링크의 `href`가 사이트 설정의 레포 주소다 |
 | `FR-219 the properties dialog shows name, kind, address and the post count of a folder` | FR-219 | `dev` 폴더 아이콘의 대화상자에 이름, "폴더", 주소, 준 글 수가 있다 |
 
@@ -257,7 +257,8 @@
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
-| `FR-149 a post window shows one square ad slot after the body` | FR-149 | 글 창에 광고 단위 요소가 1개이고, 본문 마지막 요소 뒤, 이전·다음 글 앞에 있으며, 그려진 폭과 높이가 같다. 정사각형의 크기는 SRS 7.2 미결이라 폭과 높이가 같은지만 본다 |
+| `FR-149 a post window shows one square ad slot after the whole body` | FR-149 | 글 창에 광고 단위 요소가 1개이고, 본문 전체의 마지막 요소 뒤, 이전·다음 글 앞에 있다. viewport 폭 1920과 390 둘 다에서 그려진 폭과 높이가 같고 본문 단보다 넓지 않다. 정사각형의 최대 크기는 SRS 7.2 미결이라 값은 보지 않는다 |
+| `FR-149 two open post windows each have exactly one ad slot` | FR-149 | 글 창 두 개를 같이 열면 창마다 광고 단위 요소가 1개씩이다. 창 수에 따른 상한이 없다 |
 | `FR-269 there is no ad slot inside the post body or on non-post screens` | FR-269 | h2가 3개인 fixture 글의 본문 요소 안에 광고 단위 요소가 0개이고, 홈과 폴더 창과 용어사전 창에 광고 단위 요소가 0개다 |
 | `FR-228 the ad slot is preceded by the ad label` | FR-228 | 광고 단위 바로 앞에 "광고"(EN: "Advertisement")가 있다 |
 | `FR-230 the ad script is requested only on screens with a post window` | FR-230 | 홈, 카테고리 폴더, 용어사전 주소를 열어 둔 동안 AdSense 출처 요청이 0건이고, 글 창을 열면 생긴다 |
@@ -267,10 +268,8 @@
 | `FR-229 the default build shows no ad slot in a post window` | FR-229 | 기본 빌드의 글 창에 광고 단위 요소와 AdSense script가 0개다. 선택 전, 거부, 수락 어느 브라우저에서도 같다 |
 | `FR-260 unset and rejected browsers send nothing to GA4` | FR-260 | 저장소가 빈 브라우저와 거부한 브라우저로 화면을 돈 뒤 `www.googletagmanager.com`과 `*.google-analytics.com`으로 나가는 요청이 0건이고 `document.cookie`가 비어 있다. AdSense script가 대역이라 광고 쿠키는 생기지 않는다. 실제 광고가 남기는 쿠키는 8절 22가 적는다. 대역 beacon(FR-175)은 선택과 무관하게 불린다 |
 | `FR-263 an accepted browser requests the gtag script once` | FR-263 | 수락한 브라우저로 홈을 열면 gtag script 요청이 1건이다. 창을 더 열어도 늘지 않는다 |
-| `FR-264 one page view is sent per window address change` | FR-264 | 수락한 브라우저에서 글 창 두 개를 차례로 열면 기록된 화면 조회가 첫 화면 것까지 3건이고 주소가 각각 다르다 |
 | `FR-265 an accepted browser on the default build sends nothing to GA4` | FR-265 | 측정 ID 없는 기본 빌드에서 수락한 브라우저로 홈을 열면 GA4 출처로 나가는 요청이 0건이다 |
-| `FR-266 a search word never reaches GA4` | FR-266 | 수락한 브라우저에서 `tailscale`을 검색하면 가로챈 GA4 요청의 주소와 본문 어디에도 그 낱말이 없다. 용어 주소의 `#<slug>`도 없다 |
-| `FR-267 the site sends no event other than page_view` | FR-267 | 수락한 브라우저에서 바깥 링크를 누르고 검색칸을 제출해도 기록된 이벤트 이름이 화면 조회(`page_view`)뿐이다. 허용되는 이름은 `page_view`, `scroll`, `user_engagement`, `first_visit`, `session_start`다. gtag script가 대역이라 이 테스트가 볼 수 있는 것은 사이트 코드가 직접 부른 것뿐이다. 실제 script가 스스로 보내는 이벤트와 속성 쪽 자동 측정 설정은 8절 25가 본다 |
+| `FR-266 an accepted browser's dataLayer holds only the config call` | FR-266 | 수락한 브라우저에서 글 창을 열고 검색하고 바깥 링크를 누른 뒤 `window.dataLayer`에 사이트가 넣은 항목이 `js`와 측정 ID `config`뿐이다. 화면 조회와 자동 측정은 실제 gtag script의 일이라 여기서 보이지 않고 8절 25가 본다 |
 | `FR-255 the consent card shows on a first visit` | FR-255 | 저장소가 빈 브라우저로 홈을 열면 카드가 보이고 네 요소가 있다. 방침 링크의 `href`가 `/<locale>/privacy/`다 |
 | `FR-256 the consent card stays across windows and reloads until a choice is made` | FR-256 | 카드가 보이는 채로 글 창을 열고 닫고 문서를 다시 불러와도 카드가 있다 |
 | `FR-257 accepting closes the card for this and later visits` | FR-257 | 수락 뒤 카드가 없고, 문서를 다시 불러와도 없다 |

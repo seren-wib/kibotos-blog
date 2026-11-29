@@ -56,9 +56,9 @@ tools/
 | --- | --- | --- |
 | giscus (`giscus.app`) | Playwright가 그 출처의 요청을 가로채 빈 문서를 준다. 테스트는 요청의 query(repo, 찾는 낱말, 테마)를 본다 | FR-72, FR-73, FR-111 |
 | Compiler Explorer (`godbolt.org`) | 단위와 컴포넌트는 가짜 `fetch`, 브라우저 테스트는 요청 가로채기로 정해 둔 응답을 준다 | FR-98, NFR-12 |
-| Cloudflare Web Analytics (`static.cloudflareinsights.com`, `cloudflareinsights.com`) | 빌드에 가짜 token을 준다. beacon script 요청을 가로채, 문서를 열 때와 `history.pushState`가 불릴 때 보고 요청을 한 건씩 보내는 대역 script를 준다. 테스트는 보고 요청 건수를 센다 | FR-175, NFR-30 |
+| Cloudflare Web Analytics (`static.cloudflareinsights.com`, `cloudflareinsights.com`) | 빌드에 가짜 token을 준다. beacon script 요청을 가로채, 문서를 열 때와 `history.pushState`가 불릴 때 보고 요청을 한 건씩 보내는 대역 script를 준다. 테스트는 보고 요청 건수를 센다. 동의와 무관하게 돌고, GA4가 들어온 뒤에도 같이 돈다 (SDD 4.10.13) | FR-175, NFR-30 |
 | AdSense (`pagead2.googlesyndication.com`) | 가짜 게시자 ID와 광고 단위 ID를 준 빌드에서 그 출처의 요청을 가로채 대역 script를 준다. 대역은 불린 순간의 `window.adsbygoogle.requestNonPersonalizedAds` 값을 기록해 둔다. 테스트는 그 값으로 "광고를 요청하기 전에" 무엇이 설정됐는지를 본다. 실제 광고는 오지 않는다 | FR-149, FR-230, FR-231, FR-259 |
-| Google Analytics 4 (`www.googletagmanager.com`, `*.google-analytics.com`) | 가짜 측정 ID를 준 빌드에서 gtag script 요청을 가로채 대역 script를 준다. 대역은 사이트가 `gtag()`로 넣은 `dataLayer` 항목 중 이벤트마다 `*.google-analytics.com`의 수집 주소로 요청을 한 건 보내고, 테스트가 그 요청도 가로채 이벤트 이름과 주소를 기록한다. 실제 gtag script가 스스로 보내는 이벤트(스크롤, 머문 시간, 첫 방문, 세션 시작)는 대역에서 나오지 않는다 | FR-260, FR-263, FR-264, FR-265, FR-266, FR-267 |
+| Google Analytics 4 (`www.googletagmanager.com`, `*.google-analytics.com`) | 가짜 측정 ID를 준 빌드에서 gtag script 요청을 가로채 빈 script를 준다. 테스트는 그 요청의 건수와, 사이트가 `gtag()`로 넣은 `window.dataLayer` 항목을 본다. 실제 gtag script가 하는 일(화면 조회 세기, 자동 측정, 쿠키 쓰기, 수집 주소로 보내기)은 빈 script에서 일어나지 않으므로 FR-264와 FR-267은 8절 25가 실제 속성으로 본다 | FR-260, FR-263, FR-265, FR-266 |
 | Cloudflare API (cache 비우기) | 배포 명령 테스트에서 `curl`을 가짜 명령으로 바꿔 부른 인자만 기록한다 | FR-141 |
 | 점검 화면 Worker가 부르는 원래 경로 | `handle(request, fetchOrigin)`의 `fetchOrigin`에 가짜 응답을 넣는다 | FR-232, FR-237 |
 
@@ -122,7 +122,7 @@ SRS 검증이 fixture에 기대하는 것을 모은 것이다. 구현 PR이 필�
 
 ### 1.5 요구사항 대조
 
-2026-11-29에 SRS의 FR-1 ~ FR-269와 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 398개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
+2026-11-29에 SRS의 FR-1 ~ FR-269와 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 397개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
 
 | 종류 | SRS에 있는 수 | 표 행에 나오는 수 | 빠진 것 |
 | --- | --- | --- | --- |
