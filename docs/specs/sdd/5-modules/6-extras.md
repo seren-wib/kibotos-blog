@@ -216,8 +216,8 @@ shell script라 함수 대신 명령으로 적는다.
 
 ##### writeConsent, clearConsent
 
-- 시그니처: `writeConsent(storage: Storage, choice: 'accepted' | 'rejected', today: string): void`, `clearConsent(storage: Storage): void`
-- 반환·예외: `consent`에 `{ choice, date }`를 쓰거나 지운다. 쓰기에 실패해도 던지지 않는다.
+- 시그니처: `writeConsent(storage: Storage, choice: 'accepted' | 'rejected', today: string): void`, `clearConsent(storage: Storage, cookies: { names(): string[]; remove(name: string): void }): void`
+- 반환·예외: `consent`에 `{ choice, date }`를 쓰거나 지운다. `clearConsent`는 이름이 `_ga`이거나 `_ga_`로 시작하는 쿠키도 지운다(4.10.12). 쿠키를 다루는 것을 인자로 받아 테스트가 가짜를 넣는다. 쓰기에 실패해도 던지지 않는다.
 - 요구사항: FR-257, FR-258, FR-261
 
 #### 5.6.12 `src/shell/Ga4.tsx` (2026-11-29 추가)
