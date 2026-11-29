@@ -8,10 +8,17 @@ import { isMain } from './lib';
 const HANGUL = /\p{Script=Hangul}/u;
 const DICTIONARIES = 'src/i18n/';
 
+// Files left out one by one, each with its reason. Never a whole folder.
+const NOT_SCREEN = new Set([
+  // The old blog's address table: its Korean keys are old URLs, and no screen draws them.
+  'src/redirects/legacy.ts',
+]);
+
+export const isScreenSource = (file: string) =>
+  /\.tsx?$/.test(file) && !file.startsWith(DICTIONARIES) && !NOT_SCREEN.has(file);
+
 export const sourceFiles = (): string[] =>
-  execFileSync('git', ['ls-files', '-z', '--', 'src'], { encoding: 'utf8' })
-    .split('\0')
-    .filter((file) => /\.tsx?$/.test(file) && !file.startsWith(DICTIONARIES));
+  execFileSync('git', ['ls-files', '-z', '--', 'src'], { encoding: 'utf8' }).split('\0').filter(isScreenSource);
 
 // String literals (JSX attribute values among them), the pieces of template literals and JSX text.
 const isText = (node: ts.Node): node is ts.LiteralLikeNode =>
