@@ -75,6 +75,7 @@ type PostMeta = {
 | `Toc` | 빌드 때 뽑은 헤딩 목록을 받는다. 항목을 누르면 창의 스크롤 영역 안에서 그 헤딩으로 `scrollIntoView` 한다. `IntersectionObserver`로 지금 섹션을 강조한다. 감시의 root는 문서가 아니라 창의 스크롤 영역이다 | FR-59, FR-60, FR-61 |
 | `CopyButton` | 코드 블록의 글자를 `navigator.clipboard.writeText`로 넣는다 | FR-63 |
 | `Comments` | 4.3.7 | FR-72, FR-73, FR-111 |
+| `AdSlot` (2026-11-29 추가) | 본문 끝의 정사각형 광고 단위 하나. 4.10.9 (같은 날 변경. 이전에는 본문 안에도 있었다) | FR-149, FR-228 ~ FR-231, FR-259, FR-269 |
 
 #### 4.3.6 용어 링크 팝업 (FR-68 ~ FR-70)
 
