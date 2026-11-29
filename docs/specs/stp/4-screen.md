@@ -102,6 +102,11 @@
 | `FR-193 the start menu's notices item opens the notices window` | FR-193 | 고르면 공지사항 창이 열리고 메뉴가 사라진다 |
 | `FR-143 NoticeBell shows no dot when there is no notice` | FR-143 | 공지가 0개면 종 버튼에 점 요소가 없다 |
 | `FR-194 the tray bell opens the notices window` | FR-194 | `aria-label`이 있는 종 버튼이 있고 클릭 뒤 공지사항 창이 열려 있다 |
+| `FR-255 ConsentCard shows the purpose text, the policy link, accept and reject` | FR-255 | 네 요소가 있고 방침 링크의 `href`가 `/<locale>/privacy/`다 |
+| `FR-256 ConsentCard has no button other than accept and reject` | FR-256 | 카드 안 `button`이 "수락"과 "거부" 둘뿐이다 |
+| `FR-257, FR-258 ConsentCard is rendered only while consent is unset` | FR-257, FR-258 | 상태가 `unset`이면 보이고, "수락"이나 "거부"를 누르면 사라지며, `accepted`나 `rejected`로 시작하면 처음부터 없다 |
+| `FR-259 AdSlot renders nothing unless consent is accepted` | FR-259 | 광고 설정 값이 있어도 `unset`과 `rejected`에서는 아무것도 그리지 않고 script 요소를 붙이지 않는다. `accepted`에서는 그린다 |
+| `FR-260 the cookie analytics component adds its script only when consent is accepted` | FR-260 | `unset`과 `rejected`에서는 script 요소가 없고 `accepted`에서만 있다. 도구가 정해지지 않아 (SPMP 8.2) 자리 표시 출처로 동의 상태를 보는지만 확인한다. 실제 출처의 행은 도구가 정해지면 더한다 |
 | `FR-214 the info dialog shows logo, name, tagline, repo link and font licence` | FR-214 | 다섯 요소가 있고 레포 링크의 `href`가 사이트 설정의 레포 주소다 |
 | `FR-219 the properties dialog shows name, kind, address and the post count of a folder` | FR-219 | `dev` 폴더 아이콘의 대화상자에 이름, "폴더", 주소, 준 글 수가 있다 |
 
@@ -203,7 +208,7 @@
 | `FR-116 the dialog's posts button opens the posts window` | FR-116 | 글 목록 창이 열려 있다 |
 | `FR-169 the favicon has a transparent corner` | FR-169 | favicon을 Canvas에 그려 읽은 모서리 픽셀의 alpha가 0이다 |
 | `FR-175 one analytics report is sent per screen and per window address change` | FR-175 | 빌드된 HTML에 가짜 token이 든 beacon script 요소가 하나 있다. 대역 beacon이 센 값으로, 글 주소를 열면 문서 열림 1번, 홈에서 글 창을 열면 `history.pushState` 호출이 1번 더다. 이 테스트가 보는 것은 사이트가 `pushState`를 몇 번 부르는지까지다. 실제 beacon이 보고 요청을 몇 건 보내는지는 8절 13이 본다 |
-| `NFR-30 nothing but the documented keys is stored in the browser` | NFR-30 | 화면을 돈 뒤 `document.cookie`가 비어 있고 localStorage와 sessionStorage의 키가 SDD 6.5의 키뿐이다. 실제 beacon이 키를 남기지 않는지는 8절이 본다 |
+| `NFR-30 browsers that have not accepted hold no cookie and only the documented keys` | NFR-30 | 저장소가 빈 브라우저와 거부한 브라우저로 화면을 돈 뒤(기본 빌드와 광고 빌드 둘 다) `document.cookie`가 비어 있고 localStorage의 키가 SDD 6.5의 키뿐이다. 외부 script는 대역이므로, 실제 도구가 남기는 것은 8절 13과 22가 본다 |
 
 #### 공지, 부팅 화면, 우클릭 메뉴
 
@@ -237,7 +242,7 @@
 | `FR-218 the icon menu's copy link puts the absolute address on the clipboard` | FR-218 | 용어사전 아이콘에서 고르면 기록된 값이 `https://kibotos.dev/<locale>/glossary/`다 |
 | `FR-220 right-click inside a window, the top bar or the taskbar is left to the browser` | FR-220 | 글 창 본문, 상단바, 작업 표시줄에서 `contextmenu` 이벤트의 `defaultPrevented`가 `false`이고 사이트 메뉴가 없다 |
 
-#### NEW! 표시, 달토끼, 광고 단위
+#### NEW! 표시, 달토끼
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
@@ -245,5 +250,23 @@
 | `FR-189 the fifth click on the moon shows the rabbit and nothing is stored` | FR-189 | Dark 화면에서 달 자리를 네 번 누르면 토끼 픽셀이 없고 다섯 번째에 생긴다. 다시 불러오면 없고 저장소에 관련 키가 0개다 |
 | `FR-222 clicks outside the moon and in the day scene are not counted` | FR-222 | Light에서 해 자리를 다섯 번, Dark에서 달 바깥을 다섯 번 눌러도 토끼가 없다 |
 | `FR-223 the rabbit keeps pounding, and holds still under reduced motion` | FR-223 | clock으로 멈춘 두 시점의 토끼 영역 픽셀이 다르고, 모션 줄이기에서는 같다 |
-| `FR-230 the ad script is requested only on screens with a post window` | FR-230 | 광고 빌드에서 홈, 카테고리 폴더, 용어사전 주소를 열어 둔 동안 AdSense 출처 요청이 0건이고, 글 창을 열면 생긴다 |
-| `FR-231 an unfilled ad slot collapses with its label` | FR-231 | 광고 빌드에서 광고 단위에 `data-ad-status="unfilled"`를 넣으면 그 단위와 표시의 높이가 0이다 |
+
+#### 광고 단위와 개인정보 동의 (광고 빌드)
+
+가짜 광고 설정 값을 준 빌드에서 돈다. 표의 "수락한 브라우저"는 `addInitScript`로 localStorage `consent`에 `accepted`를 넣고 시작한 것이고, "거부한 브라우저"는 `rejected`를 넣은 것이며, "선택 전"은 저장소가 빈 것이다 (1.2).
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-149 an accepted browser sees one ad slot between the body end and the neighbours` | FR-149 | 수락한 브라우저의 글 창에서 본문 마지막 요소 뒤, 이전·다음 글 앞에 광고 단위 요소가 1개다 |
+| `FR-227 an accepted browser sees one more slot before the second h2 of a three-h2 post` | FR-227 | 수락한 브라우저에서 h2가 3개인 글에는 둘째 h2 앞에 광고 단위가 있고, 2개인 글에는 본문 안 광고 단위가 없다 |
+| `FR-228 every slot is preceded by the ad label` | FR-228 | 수락한 브라우저에서 광고 단위마다 바로 앞에 "광고"(EN: "Advertisement")가 있다 |
+| `FR-230 the ad script is requested only on screens with a post window` | FR-230 | 수락한 브라우저에서 홈, 카테고리 폴더, 용어사전 주소를 열어 둔 동안 AdSense 출처 요청이 0건이고, 글 창을 열면 생긴다 |
+| `FR-231 an unfilled ad slot collapses with its label` | FR-231 | 수락한 브라우저에서 광고 단위에 `data-ad-status="unfilled"`를 넣으면 그 단위와 표시의 높이가 0이다 |
+| `FR-259 unset and rejected browsers get no ad slot and no AdSense request` | FR-259 | 선택 전 브라우저와 거부한 브라우저로 글 창을 열면 AdSense 출처로 나가는 요청이 0건이고 광고 단위 요소가 없다. 수락한 브라우저에서는 요청이 생긴다 |
+| `FR-260 a rejected browser has an empty document.cookie` | FR-260 | 거부한 브라우저로 화면을 돈 뒤 `document.cookie`가 비어 있다. 쿠키를 쓰는 분석 도구의 출처로 나가는 요청 0건은 도구가 정해진 뒤 그 출처로 더한다. 쿠키를 쓰지 않는 집계의 대역 beacon(FR-175)은 거부해도 불린다 |
+| `FR-255 the consent card shows on a first visit` | FR-255 | 저장소가 빈 브라우저로 홈을 열면 카드가 보이고 네 요소가 있다. 방침 링크의 `href`가 `/<locale>/privacy/`다 |
+| `FR-256 the consent card stays across windows and reloads until a choice is made` | FR-256 | 카드가 보이는 채로 글 창을 열고 닫고 문서를 다시 불러와도 카드가 있다 |
+| `FR-257 accepting closes the card for this and later visits` | FR-257 | 수락 뒤 카드가 없고, 문서를 다시 불러와도 없다 |
+| `FR-258 rejecting closes the card for this and later visits` | FR-258 | 거부 뒤 카드가 없고, 문서를 다시 불러와도 없다 |
+| `FR-261 choosing again from the policy window brings the card back` | FR-261 | 수락한 브라우저에서 방침 창의 "동의 다시 선택"을 누르면 문서가 다시 불리고 카드가 보인다. 거기서 거부하면 그 뒤 글 창에서 AdSense 요청이 0건이다 |
+| `FR-262 the consent card does not block the screen` | FR-262 | 카드가 보이는 채로 바탕화면 아이콘을 더블클릭하면 창이 열리고, 글 창 본문을 스크롤할 수 있다 |

@@ -17,7 +17,7 @@ DB가 없다. "DB" 열은 그 계층이 읽는 콘텐츠와 빌드 결과로 읽
 | 통합 (배포 명령) | Vitest (Node 환경) + 가짜 명령 | `deploy/deploy.sh`의 순서와 실패 처리 | 임시 배포 루트 | 아직 안 쟀다 |
 | 화면 (컴포넌트) | Vitest (jsdom 환경) + React Testing Library | 컴포넌트 하나나 창 하나의 조작과 표시. 배치와 픽셀이 필요 없는 것 | 테스트 안에서 만든 값, 가짜 `fetch` | 아직 안 쟀다 |
 | 화면 (브라우저) | Playwright | 배치, CSS, Canvas 픽셀, 클립보드, 요청 건수, 브라우저 저장소처럼 실제 브라우저가 필요한 것 | fixture 빌드를 띄운 `next start` | 아직 안 쟀다 |
-| 종단 | Playwright (chromium, firefox, webkit) + axe | 사용사례 UC-1 ~ UC-14의 흐름, 접근성, 폭, JavaScript 끔, CSP 위반 이벤트 | fixture 빌드를 띄운 `next start` | 아직 안 쟀다 |
+| 종단 | Playwright (chromium, firefox, webkit) + axe | 사용사례 UC-1 ~ UC-15의 흐름, 접근성, 폭, JavaScript 끔, CSP 위반 이벤트 | fixture 빌드를 띄운 `next start` | 아직 안 쟀다 |
 | 정적 검사 | ESLint, `tsc --noEmit`, gitleaks, 레포의 검사 스크립트 | lint, 타입, 시크릿과 내부 주소, 테스트 이름, 문자열 사전, 자산 목록 | 레포 파일 | 아직 안 쟀다 |
 | 성능 측정 | Lighthouse CLI | 글 주소 3개의 모바일 Performance 점수 (NFR-1) | fixture 빌드, 리허설에서는 실제 주소 | 아직 안 쟀다 |
 | 손으로 하는 확인 | 리허설 도구(`tools/rehearsal/`), `curl`, 대시보드 | 실제 서버, Cloudflare, 실제 콘텐츠가 있어야 하는 것 (8절) | 실제 콘텐츠 폴더 | 해당 없음 |
@@ -57,7 +57,8 @@ tools/
 | giscus (`giscus.app`) | Playwright가 그 출처의 요청을 가로채 빈 문서를 준다. 테스트는 요청의 query(repo, 찾는 낱말, 테마)를 본다 | FR-72, FR-73, FR-111 |
 | Compiler Explorer (`godbolt.org`) | 단위와 컴포넌트는 가짜 `fetch`, 브라우저 테스트는 요청 가로채기로 정해 둔 응답을 준다 | FR-98, NFR-12 |
 | Cloudflare Web Analytics (`static.cloudflareinsights.com`, `cloudflareinsights.com`) | 빌드에 가짜 token을 준다. beacon script 요청을 가로채, 문서를 열 때와 `history.pushState`가 불릴 때 보고 요청을 한 건씩 보내는 대역 script를 준다. 테스트는 보고 요청 건수를 센다 | FR-175, NFR-30 |
-| AdSense (`pagead2.googlesyndication.com`) | 가짜 게시자 ID와 광고 단위 ID를 준 빌드에서 그 출처의 요청을 가로채 빈 script를 준다 | FR-149, FR-230, FR-231 |
+| AdSense (`pagead2.googlesyndication.com`) | 가짜 게시자 ID와 광고 단위 ID를 준 빌드에서 그 출처의 요청을 가로채 빈 script를 준다. 광고가 그려져야 하는 테스트는 동의를 수락한 상태로 시작한다 (아래) | FR-149, FR-230, FR-231, FR-259 |
+| 쿠키를 쓰는 방문 분석 도구 | 도구가 정해지지 않았다 (SPMP 8.2). 테스트는 그 script를 넣는 컴포넌트가 동의 상태를 보는지만 자리 표시 출처로 본다. 도구가 정해지면 실제 출처를 CSP, 수집하는 데이터 목록, 이 표에 더한다 | FR-260 |
 | Cloudflare API (cache 비우기) | 배포 명령 테스트에서 `curl`을 가짜 명령으로 바꿔 부른 인자만 기록한다 | FR-141 |
 | 점검 화면 Worker가 부르는 원래 경로 | `handle(request, fetchOrigin)`의 `fetchOrigin`에 가짜 응답을 넣는다 | FR-232, FR-237 |
 
@@ -68,6 +69,7 @@ tools/
 - 시간은 가짜 타이머. 단위와 컴포넌트는 Vitest의 가짜 타이머(`vi.useFakeTimers`, `vi.setSystemTime`), 브라우저는 Playwright의 clock을 쓴다. 대상은 트레이의 날짜와 시각(FR-14, FR-15), NEW! 표시(FR-147), 바탕 장면의 빛 효과(FR-180 ~ FR-183), 안 읽은 공지의 30일(FR-201), 부팅 화면의 1.5초(FR-209)다. 시간대는 Playwright의 `timezoneId`로 바꾼다 (FR-196).
 - 시크릿은 가짜 값만. CI에는 시크릿이 없다 (SDD 10). 테스트 빌드가 받는 값은 가짜 beacon token과 가짜 광고 설정 값뿐이고 둘 다 공개 값의 자리다.
 - 광고 테스트는 빌드 두 벌로 돈다 (SDD 10). 기본 빌드는 광고 설정 값이 없고, 광고 빌드는 가짜 광고 설정 값을 준다. 기본 빌드가 지금 운영 상태(사이트 승인 전)와 같다.
+- 동의 상태는 테스트가 정해서 시작한다. `AdSlot`은 동의가 `accepted`일 때만 그리므로 (FR-259), 광고가 그려져야 하는 테스트는 전부 `addInitScript`로 페이지가 뜨기 전에 localStorage `consent`에 `{ choice: 'accepted', date }`를 넣는다. 거부한 경우는 `rejected`를 넣고, 선택 전은 저장소를 비워 둔다. 그 밖의 테스트는 저장소가 빈 채로 돈다. 그때는 동의 카드가 떠 있고, 카드가 다른 조작을 막지 않는다는 것(FR-262)을 모든 테스트가 같이 확인하는 셈이다.
 - 클립보드는 세 엔진의 권한 모델이 달라, 페이지가 뜨기 전에 `navigator.clipboard.writeText`를 기록 함수로 바꿔 넣고 부른 값을 본다 (FR-63, FR-93, FR-218).
 - 코드 coverage 수치는 목표로 두지 않는다. 추적 기준은 요구사항 ID다. 테스트 행이 없는 요구사항과 요구사항 ID가 없는 테스트가 gap이고, 스크립트가 둘 다 센다 (1.5).
 - 측정값이 목표인 요구사항(NFR-1, NFR-2, NFR-3, NFR-5, NFR-33, NFR-34)의 수치는 구현 전에 잡은 값이다 (SRS 7.2). 잰 값은 9절에 적는다.
@@ -120,11 +122,11 @@ SRS 검증이 fixture에 기대하는 것을 모은 것이다. 구현 PR이 필�
 
 ### 1.5 요구사항 대조
 
-2026-11-29에 SRS의 FR-1 ~ FR-254와 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 371개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
+2026-11-29에 SRS의 FR-1 ~ FR-262와 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 388개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
 
 | 종류 | SRS에 있는 수 | 표 행에 나오는 수 | 빠진 것 |
 | --- | --- | --- | --- |
-| FR | 254 | 254 | 없음 |
+| FR | 262 | 262 | 없음 |
 | NFR | 37 | 37 | 없음 |
 
 구현이 시작되면 같은 대조를 테스트 코드까지 넓힌 `npm run check:trace`가 CI에서 돈다 (7절).
@@ -144,7 +146,7 @@ SRS 검증이 fixture에 기대하는 것을 모은 것이다. 구현 PR이 필�
 | DR-9 | 2.3의 FR-105, DR-9 행, 2.7의 점검 화면 문구 | |
 | DR-10 | FR-14, FR-15, FR-147, FR-201 (기기 시계 기준) | |
 | DR-11 | FR-119, FR-120 (서버 HTML), FR-123 (사이트맵), 3.3의 DR-11 행 (noindex) | |
-| DR-12 | NFR-13 (쿠키 없음), 4.2의 NFR-30 행 (저장소 키) | 서버가 로그에 방문자 데이터를 남기지 않는지는 SIP의 설치 확인이 본다 |
+| DR-12 | NFR-13 (서버가 쿠키를 굽지 않는다), FR-259, FR-260 (수락하기 전에는 광고와 쿠키를 쓰는 분석이 없다), 4.2의 NFR-30 행 (선택 전과 거부한 브라우저의 쿠키와 저장소 키) | 서버가 로그에 방문자 데이터를 남기지 않는지는 SIP의 설치 확인이 본다. 수락한 방문자에게 실제 광고와 분석 도구가 무엇을 남기는지는 8절 22와 28이 본다 |
 | DR-13 | NFR-22 (`check:assets`가 출처 목록을 대조한다) | 그림과 이름이 남의 것이 아닌지는 PR 리뷰에서 눈으로 본다 |
 | DR-14 | FR-228 ("광고" 표시), FR-190 (자동 광고 끔) | 광고가 창이나 메뉴 모양으로 보이지 않는지는 8절 22에서 눈으로 본다 |
 | DR-15 | 2.1과 3.2의 FR-206 행 | |

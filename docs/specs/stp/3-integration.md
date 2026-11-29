@@ -5,7 +5,7 @@
 앱을 띄우는 방법은 다음과 같다.
 
 - 빌드 한 벌: `tests/build/`의 global setup이 `CONTENT_DIR=tests/fixtures/content`, 가짜 `NEXT_PUBLIC_CF_BEACON_TOKEN`, 임시 `OG_CACHE_DIR`로 `npm run build`를 한 번 돌리고 `next start`를 빈 포트에 띄운다. 테스트는 그 포트에 `fetch`를 `redirect: 'manual'`로 보낸다. 끝나면 프로세스를 내린다.
-- 광고 빌드: `npm run test:ads`가 가짜 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE`을 더해 한 번 더 빌드한다. 3.6의 "광고 빌드" 행만 이 빌드에서 돈다.
+- 광고 빌드: `npm run test:ads`가 가짜 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE`을 더해 한 번 더 빌드한다. 3.6의 "광고 빌드" 행과 4.2의 광고와 동의 행이 이 빌드에서 돈다.
 - 깨진 콘텐츠: fixture 폴더를 임시 폴더로 복사하고 깨진 파일 하나를 더한 뒤, 그 폴더를 `CONTENT_DIR`로 주고 `npm run check:content`나 `npm run generate`를 자식 프로세스로 돌린다. 종료 코드와 출력을 본다.
 - 배포 명령: 임시 폴더에 배포 루트(`repo/`, `releases/`, `current`, `env`, `nodes`)를 만들고, `PATH` 앞에 가짜 `git`, `npm`, `systemctl`, `nginx`, `curl`, `ssh`, `rsync`를 둔다. 가짜 명령은 부른 인자를 기록하고 테스트가 정한 종료 코드를 준다. 실제 프로세스, nginx, Cloudflare는 없다.
 
@@ -98,10 +98,8 @@
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
 | `FR-229 the default build has no ad slot and no AdSense script` | FR-229 | 광고 설정 값 없는 빌드의 글 HTML에 광고 단위 요소와 AdSense script가 0개다 |
-| `FR-149 the ad build puts one slot between the body end and the neighbours` | FR-149 | 광고 빌드의 글 HTML에서 본문 마지막 요소 뒤, 이전·다음 글 앞에 광고 단위 요소가 1개다 |
-| `FR-227 the ad build puts one more slot before the second h2 of a three-h2 post` | FR-227 | h2가 3개인 글에는 둘째 h2 앞에 있고, 2개인 글에는 본문 안 광고 단위가 없다 |
-| `FR-228 every slot is preceded by the ad label` | FR-228 | 광고 단위마다 바로 앞에 "광고"(EN: "Advertisement")가 있다 |
-| `FR-190 no page turns on auto ads` | FR-190 | 광고 빌드의 모든 화면 HTML에 `enable_page_level_ads`, `data-overlays`, `data-ad-frequency-hint`가 없다. 계정 설정은 8절에서 눈으로 본다 |
+| `FR-259 the ad build's server HTML has no ad slot and no AdSense script` | FR-259 | 광고 빌드의 글 주소를 `fetch`로 받은 HTML에 광고 단위 요소와 AdSense script가 0개다. 서버는 방문자의 동의를 모르므로 서버 HTML은 선택 전과 같다 (SDD 4.10.12). 광고가 그려지는 것(FR-149, FR-227, FR-228)은 동의를 수락한 브라우저에서 4.2가 본다 |
+| `FR-190 no page turns on auto ads` | FR-190 | 광고 빌드의 모든 화면 HTML과 `.next/static`의 JavaScript 묶음에 `enable_page_level_ads`, `data-overlays`, `data-ad-frequency-hint`가 없다. 광고 요소는 브라우저에서 그려지므로 묶음도 본다. 계정 설정은 8절에서 눈으로 본다 |
 | `NFR-10 the ad build adds the AdSense origin to the CSP` | NFR-10 | 광고 빌드의 CSP에만 AdSense 출처가 있다 |
 
 ### 3.7 배포 명령 (가짜 명령)

@@ -125,6 +125,9 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-218 iconPath returns the window address, or home for the latest posts icon` | FR-218 | 용어사전은 `/<locale>/glossary/`, 최신 글은 홈 주소다 |
 | `FR-227 inArticleAdIndex points before the second h2 only with three or more` | FR-227 | h2가 3개면 둘째 h2 자리, 2개면 없음이다 |
 | `DR-17 missingCollectedTools lists CSP origins that have no line in the collected list` | FR-251 | 목록에 줄이 없는 외부 출처를 주면 그 출처가 나오고, 전부 있으면 빈 배열이다 |
+| `FR-255 readConsent returns unset for a missing, broken or unreadable value` | FR-255 | 값이 없거나 JSON이 아니거나 저장소가 던지면 `unset`이다 |
+| `FR-257, FR-258 writeConsent stores the choice with the date and readConsent returns it` | FR-257, FR-258 | `accepted`나 `rejected`를 쓰면 `consent`에 `{ choice, date }`가 있고 읽은 값이 그 선택이다. 쓰기에 실패해도 던지지 않는다 |
+| `FR-261 clearConsent removes the stored choice` | FR-261 | 지운 뒤 읽은 값이 `unset`이다 |
 | `FR-229 adConfig returns nothing without publisher and slot ids` | FR-229 | 값이 없으면 광고 자리가 0개다 |
 | `FR-247 wrapTitle wraps to three lines and ends with an ellipsis` | FR-247 | 80자 제목에서 줄이 3개이고 마지막 줄이 `…`로 끝난다 |
 | `FR-224 generateOgImages draws each card with the category name and title of its locale` | FR-224 | fixture의 KR 글과 EN 번역본에 대해 카드 생성 함수가 받는 카테고리 이름과 제목이 각각 그 언어의 값이다 |
