@@ -198,7 +198,7 @@ sequenceDiagram
   alt edge에 cache 있음
     E-->>V: HTML (본문 포함)
   else 없음
-    E->>N: Tunnel로 전달
+    E->>N: Tunnel, Gateway로 블로그 Pod에 전달
     N-->>E: 빌드 때 만든 HTML
     E-->>V: HTML (본문 포함)
   end
