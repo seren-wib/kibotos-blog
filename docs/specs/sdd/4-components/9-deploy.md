@@ -168,13 +168,13 @@ sequenceDiagram
 | PodDisruptionBudget | `maxUnavailable: 1` (seren-infra contract). 노드를 비울 때 블로그 Pod를 한 번에 하나만 내린다 | NFR-41 |
 | 퍼뜨리기 | `topologySpreadConstraints`: `kubernetes.io/hostname`, `maxSkew: 1`, `whenUnsatisfiable: ScheduleAnyway`. worker node가 하나인 동안은 같은 노드에 둘이 뜬다 | |
 | container port | 3000 하나, Service port 80 → 3000 | FR-279 |
-| readiness probe | `GET /kr/`(health URL), `periodSeconds: 5`, `timeoutSeconds: 2`, `failureThreshold: 2`. prerender된 홈이 200이면 받을 준비가 된 것이다. 실패한 Pod는 Service endpoint에서 빠져 요청을 받지 않는다 | FR-280, NFR-40 (SRS에서 협의 전) |
+| readiness probe | `GET /kr/`(health URL), `periodSeconds: 5`, `timeoutSeconds: 2`, `failureThreshold: 2`. prerender된 홈이 200이면 받을 준비가 된 것이다. 실패한 Pod는 Service endpoint에서 빠져 요청을 받지 않는다 | FR-280, NFR-40 (2026-11-30 변경. 이전에는 NFR-40이 SRS에서 협의 전이었다) |
 | liveness probe | `GET /healthz.txt`, `periodSeconds: 20`, `failureThreshold: 3` | |
 | 종료 | `preStop`에서 5초 기다린 뒤 SIGTERM. `terminationGracePeriodSeconds: 30`. Service endpoint에서 빠지는 것이 SIGTERM보다 먼저 퍼지게 하려는 것이다 | NFR-7, NFR-41 |
 | requests, limits | CPU 100m, 메모리 256 MiB 요청, 메모리 512 MiB 한도. 추정값이다. 3.4에서 `next start` 하나가 뜬 VM 전체 메모리 사용이 527 MB였고 Pod 단위는 안 쟀다. 첫 rollout 뒤 실제 사용으로 고친다 (12.2) | seren-infra contract |
 | 보안 | `runAsNonRoot`, `readOnlyRootFilesystem: true`, `/app/.next/cache`만 `emptyDir`. 권한 상승 없음 | NFR-42 |
 
-- Pod 하나의 health URL이 실패하면 readiness probe가 그 Pod를 endpoint에서 빼고 남은 Pod가 받는다 (NFR-40. 요구사항은 SRS에서 협의 전이다). Pod 하나를 지우면 `preStop` 동안 endpoint에서 빠지고 남은 Pod가 받으며 Deployment가 새 Pod를 띄운다 (NFR-41). 노드를 비우는 drain은 PDB 때문에 블로그 Pod를 한 번에 하나만 내린다. drain 절차는 seren-infra가 정한다.
+- Pod 하나의 health URL이 실패하면 readiness probe가 그 Pod를 endpoint에서 빼고 남은 Pod가 받는다 (NFR-40) (2026-11-30 변경. 이전에는 NFR-40이 SRS에서 협의 전이었다. 개발자가 같은 날 동의했다). Pod 하나를 지우면 `preStop` 동안 endpoint에서 빠지고 남은 Pod가 받으며 Deployment가 새 Pod를 띄운다 (NFR-41). 노드를 비우는 drain은 PDB 때문에 블로그 Pod를 한 번에 하나만 내린다. drain 절차는 seren-infra가 정한다.
 - 옛 chunk (FR-276): 새 image에는 직전 두 image가 직접 빌드한 `.next/static` 파일이 들어 있다(4.9.2의 6단계). `next start`는 `.next/static`에 있는 파일이면 그 빌드가 만든 것이 아니어도 `immutable` header로 준다 (3.1). 그래서 rollout 뒤 cache를 비우기 전까지 edge가 주는 옛 HTML과, 비운 뒤에도 옛 HTML을 띄워 둔 탭이 부르는 옛 chunk(`next/dynamic`으로 나눈 플레이그라운드 등)가 404가 되지 않는다. 직전 두 image가 직접 빌드한 파일만 복사하므로 파일 수는 빌드 세 개 분량에서 멈춘다. 빌드가 두 번 더 지난 뒤에도 띄워 둔 탭은 받기 실패 화면(SCR-12-03)이 뜨고, 다시 시도는 문서를 새로 받는다. (2026-11-29 추가로 4.9.2의 4단계와 옛 chunk 이유 문단에 있던 내용을 image 방식으로 옮겼다)
 - rollout 동안 섞이는 경우: 옛 Pod와 새 Pod가 같이 받는 몇 초 동안, 새 Pod에서 새 HTML을 받은 브라우저가 새 chunk를 옛 Pod에 요청하면 옛 Pod에는 그 파일이 없어 404다. 옛 chunk 복사는 이 방향을 막지 못한다. 이 창은 새 Pod가 `Ready`가 된 뒤 옛 Pod가 endpoint에서 빠질 때까지이고, 그동안 cache에 없는 HTML을 새 Pod가 준 경우에만 생긴다. 걸린 탭은 SCR-12-03이 뜨고 다시 시도로 회복한다. 실제로 생기는지는 리허설에서 잰다 (12.2).
 
