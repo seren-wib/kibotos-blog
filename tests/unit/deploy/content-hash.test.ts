@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { contentHash } from '../../../deploy/build/content-hash.mjs';
+import { contentHash, imageTag } from '../../../deploy/build/content-hash.mjs';
 
 const script = path.resolve('deploy/build/content-hash.mjs');
 
@@ -53,5 +53,20 @@ describe('contentHash', () => {
     const printed = execFileSync(process.execPath, [script, path.join(dir, 'a')], { encoding: 'utf8' });
     expect(printed).toBe(`${await contentHash(path.join(dir, 'a'))}\n`);
     expect(() => execFileSync(process.execPath, [script, path.join(dir, 'missing')], { stdio: 'pipe' })).toThrow();
+  });
+});
+
+describe('imageTag', () => {
+  // SDD 10.2 `image.tagPattern`.
+  const tagPattern = /^[0-9a-f]{7}-[0-9a-f]{7}$/;
+
+  it('FR-273 imageTag is the code sha7 and the content hash7 joined by a dash', () => {
+    const sha = '3d3c42e5aac5ba805825da76410c181273ba90b1';
+    const tag = imageTag(sha, 'a1b2c3d');
+    expect(tag).toBe('3d3c42e-a1b2c3d');
+    expect(tag).toMatch(tagPattern);
+    expect('latest-build').not.toMatch(tagPattern);
+    expect(() => imageTag('not-a-sha', 'a1b2c3d')).toThrow();
+    expect(() => imageTag(sha, 'A1B2C3')).toThrow();
   });
 });
