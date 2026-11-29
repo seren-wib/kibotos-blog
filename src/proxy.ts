@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { preferredLocale } from './shell/locale';
 
 // Runs after the legacy rules of `redirects()` (SDD 4.8.1, rows 5 and 6).
 
@@ -16,15 +17,6 @@ export function normalizePath(pathname: string): string {
   return path;
 }
 
-// kr when any listed language is Korean, else en (FR-129). Same rule as `preferredLocale` (SDD 5.3.3).
-function localeOf(acceptLanguage: string | null): 'kr' | 'en' {
-  const korean = (acceptLanguage ?? '')
-    .split(',')
-    .map((part) => part.split(';')[0].trim().toLowerCase())
-    .some((lang) => lang === 'ko' || lang.startsWith('ko-'));
-  return korean ? 'kr' : 'en';
-}
-
 function withoutPreviewCookies(cookie: string): string | null {
   const parts = cookie.split(';').map((part) => part.trim());
   const kept = parts.filter((part) => part && !DROPPED_COOKIES.includes(part.split('=')[0]));
@@ -37,7 +29,7 @@ export function proxy(request: NextRequest): NextResponse {
   const url = new URL(request.url);
 
   if (pathname === '/') {
-    url.pathname = `/${localeOf(request.headers.get('accept-language'))}/`;
+    url.pathname = `/${preferredLocale(request.headers.get('accept-language'))}/`;
     const res = NextResponse.redirect(url, 307);
     // The answer depends on the visitor, so no cache keeps it (SDD 4.8.7).
     res.headers.set('Cache-Control', 'no-store');
