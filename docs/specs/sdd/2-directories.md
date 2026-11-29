@@ -62,6 +62,7 @@ kibotos-blog/
 | Galmuri11 woff2 2개 (400, 700 ~ 900) | `public/fonts/` | npm `galmuri` 2.40.3, OFL |
 | DotGothic16 woff2 | `public/fonts/` | OFL. Google Fonts에서 받지 않는다 (12.1) |
 | "AI 생성" 칩의 로봇 그림 같은 작은 아이콘 | 컴포넌트 안 inline SVG | 직접 그린 것 |
+| 바탕화면 아이콘 5종(최신 글, 용어사전, 플레이그라운드, 프로필, 카테고리 폴더), 폴더 창의 큰 폴더 아이콘과 16px 파일 아이콘 | `public/icons/` (`latest.svg`, `glossary.svg`, `playground.svg`, `profile.svg`, `folder.svg`, `folder-large.svg`, `file.svg`) | 직접 그린 SVG 도트 그림(`rect`만, `shape-rendering="crispEdges"`, 토큰 색). 바탕화면 아이콘은 `DesktopIcon`의 `<img>`, 폴더 창 아이콘은 `folder.css`의 배경 그림이다. 프로필 아이콘은 시안처럼 로고 PNG를 넣지 않고 졸라맨을 도트로 새로 찍었다 (2026-11-30 추가, Claude Opus 5.5 결정, 개발자 위임) |
 
 빌드가 `public/` 아래에 만드는 것(`data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `og/`, `static/images` 복사본)은 git에 넣지 않는다. (2026-11-30 변경. 이전에는 `static/images` 연결) (2026-11-29 변경. `og/`를 더했다)
 
