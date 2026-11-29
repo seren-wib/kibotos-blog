@@ -5,7 +5,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 책임 | 코드와 콘텐츠를 container image 하나로 빌드해 GHCR에 올리고, 실패하면 이전 image가 계속 나가게 한다. rollout 중에도 요청이 실패하지 않게 Pod와 옛 chunk를 다룬다. rollout 뒤 Cloudflare cache를 비우고 채운다. 블로그가 Cloudflare에 거는 규칙과 블로그가 seren-infra에 주는 contract 값을 정한다 |
-| 제공 인터페이스 | `Dockerfile`, 빌드 Job(CronJob `blog-build`와 `blog-build-poll`의 Job 틀), 운영자 명령 `deploy/build.sh`, cache 비우기 Job, workload contract 값(10절, seren-infra `projects/kibotos-blog/values.yaml`), edge 규칙 목록 `deploy/cloudflare.yaml`. FR-141, FR-172, FR-272 ~ FR-284, FR-287, NFR-4 ~ NFR-8, NFR-27, NFR-39 ~ NFR-43. 사용사례: UC-9, UC-10 |
+| 제공 인터페이스 | `Dockerfile`, 빌드 Job(CronJob `blog-build`와 `blog-build-poll`의 Job 틀), 운영자 명령 `deploy/build.sh`, cache 비우기 Job, workload contract 값(10절, seren-infra `projects/kibotos-blog/values.yaml`), edge 규칙 목록 `deploy/cloudflare.yaml`. FR-141, FR-172, FR-272 ~ FR-284, FR-287, NFR-4 ~ NFR-8, NFR-27, NFR-39 ~ NFR-43, NFR-45 (2026-11-30 추가). 사용사례: UC-9, UC-10 |
 | 의존 | 콘텐츠 파이프라인(검사, 빌드), 주소와 검색 색인(redirect 규칙, 응답 헤더). seren-infra: cluster와 노드, 방문자 경로(Tunnel, Gateway), GitOps(Argo CD, Image Updater), 콘텐츠 백업 |
 | 구현 모듈 | 블로그 레포: `Dockerfile`, `deploy/tools.Dockerfile`, `deploy/build/`(빌드 Job이 도는 script: `fetch.sh`, `build.sh`, `image.sh`, `content-hash.mjs`, `merge-static.mjs`), `deploy/build.sh`, `deploy/purge-and-warm.mjs`, `deploy/cloudflare.yaml`, `scripts/check-contract.ts`, `scripts/check-edge.ts`. seren-infra 레포 `projects/kibotos-blog/`: `values.yaml`, `manifests/`(Deployment, PDB, CronJob 둘, cache 비우기 Job, ServiceAccount와 Role, PVC, ConfigMap, SOPS Secret). 그 manifest의 내용은 이 절이 정하고 파일은 seren-infra 레포에 둔다(Argo CD가 그 레포만 읽는다) |
 
@@ -48,25 +48,26 @@ main 새 커밋(blog-build-poll) ─┴─> 빌드 Job (콘텐츠 노드) ──
 | 5 | `build` | 직전 image 두 개를 정한다: `latest-build` tag가 가리키는 image가 첫째이고, 그 image의 `org.kibotos.prev` label이 둘째다. 없으면 비운다 (첫 빌드) | 같음 |
 | 6 | `image` (BuildKit rootless) | `Dockerfile`로 image를 만든다. 4의 결과를 복사하고, 5의 두 image에서 각자의 `static-own.txt`에 적힌 `.next/static` 파일을 덮어쓰지 않고 복사한다(`merge-static.mjs`, FR-276). label `org.kibotos.code-sha`, `org.kibotos.content-hash`, `org.kibotos.prev`(5의 첫째 tag)를 붙인다. tag와 `latest-build` 둘로 GHCR에 push한다 | 0이 아닌 코드. push 전 실패면 4와 같다. tag push 뒤 `latest-build` push만 실패하면 다음 빌드가 옛 chunk를 한 단계 덜 넣는다. Job log에 경고가 남는다 |
 
-- 응답: Job log에 단계마다 한 줄, 끝에 tag, 걸린 시간, 반영된 글 수를 찍는다. 성공하면 Job이 `Complete`다. 사이트에 나가는 것은 그 뒤 Image Updater가 새 tag를 보고 Argo CD가 rollout을 끝낸 다음이다 (4.9.8). `deploy/build.sh`는 Job이 끝난 뒤 Argo CD의 블로그 Application이 새 tag로 `Healthy`가 될 때까지 기다리고 그 시간을 찍는다.
+- 응답: Job log에 단계마다 한 줄, 끝에 tag, 걸린 시간, 반영된 글 수를 찍는다. 성공하면 Job이 `Complete`다. 사이트에 나가는 것은 그 뒤 Image Updater가 새 tag를 보고 Argo CD가 rollout을 끝낸 다음이다 (4.9.8). `deploy/build.sh`는 Job이 끝난 뒤 Argo CD의 블로그 Application이 새 tag로 `Healthy`가 될 때까지 기다리고 그 시간을 찍는다. 기다리는 한도는 Job이 `Complete`가 된 때부터 15분이다. 넘으면 그때의 Application sync·health 상태와 블로그 Deployment의 image tag를 찍고 0이 아닌 코드로 끝난다. 사이트는 그대로다: readiness가 실패해 rollout이 멈추면 `maxUnavailable: 0`이라 옛 Pod가 계속 받는다(4.9.8). 한도는 Image Updater가 새 tag를 보는 주기, Argo CD sync, image pull, readiness를 더한 값에 여유를 둔 추정이고 잰 값이 아니다. 첫 rollout에서 걸린 시간을 재고 다시 정한다 (12.2). 빌드 Job 자체(log 따라가기)에는 한도를 두지 않는다. Job이 끝나지 않는 경우는 빌드가 도는 중이라 끊으면 결과를 모른다. (2026-11-30 추가. 이전에는 한도가 없어 rollout이 멈추면 명령이 끝나지 않을 수 있었다. Claude Opus 5.5 결정, 개발자 위임)
 - 오류: 표의 "실패하면" 열. 6단계의 tag push 전에 실패하면 방문자가 보는 것은 아무것도 바뀌지 않는다.
 - 코드만 바뀐 빌드와 콘텐츠만 바뀐 빌드가 같은 Job이다. 콘텐츠가 바뀌면 운영자가 `deploy/build.sh`를 돌려야 사이트에 나간다. 콘텐츠 폴더를 감시해 자동으로 돌리지 않는다 (12.1). 코드 커밋으로 시작한 빌드도 그 순간의 콘텐츠 폴더를 같이 넣는다. 그래서 쓰는 중인 글은 `draft: true`로 둔다.
 - 빌드 Job이 받는 env와 Secret은 10절 표에 있는 것뿐이다 (FR-281). GHCR push token은 빌드 Job의 `image` container에만 mount되고 image layer에 들어가지 않는다 (NFR-42).
 - 같은 Dockerfile을 CI가 fixture 콘텐츠로 push 없이 빌드해 본다(STP 7). CI에는 여전히 시크릿이 없다.
 
-#### 4.9.3 Cloudflare edge 설정 (NFR-4, NFR-5, NFR-8, NFR-43, FR-172, FR-287)
+#### 4.9.3 Cloudflare edge 설정 (NFR-4, NFR-5, NFR-8, NFR-43, NFR-45, FR-172, FR-287)
 
 값은 `deploy/cloudflare.yaml`에 적고 SIP가 적용 절차를 맡는다. Cache Rule, Single Redirect 두 개는 시험용 hostname에서 같은 값으로 돌려 봤다 (3.2). (2026-11-29 변경. 이전에는 3.2에서 확인 전인 항목은 돌려 본 뒤 확정한다고 적었다) (2026-11-30 변경. 이전에는 값 파일이 `deploy/cloudflare.md`였고 Tunnel ingress, WAF 규칙, Worker route 행이 이 표에 있었다. Tunnel ingress와 Worker route는 seren-infra로 옮겼고(NFR-9와 함께), WAF 규칙은 대비 hostname이 없어져 뺐다. Always Use HTTPS와 Browser Cache TTL은 zone 설정이라 아래 필수 값 표로 옮겼다) `deploy/cloudflare.yaml`은 사람이 읽는 목록이자 `scripts/check-edge.ts`가 Cloudflare API로 받은 블로그 hostname의 규칙과 대조하는 원본이다 (FR-287). 대조는 zone 읽기 권한 token이 필요해 CI가 아니라 운영자가 돌린다.
 
 | 설정 | 값 | 요구사항 |
 | --- | --- | --- |
 | Cache Rule | hostname이 `kibotos.dev`인 요청 전부: Eligible for cache. Edge TTL은 origin의 `Cache-Control`을 따르고, 헤더가 없으면 cache하지 않는다. (2026-11-30 변경. 이전에는 추가 노드를 붙이면 hostname 조건에 대비 hostname을 더한다고 적었다) | NFR-5 |
+| Cache Rule (시험용 hostname) (2026-11-30 추가) | 위 Cache Rule에서 hostname 조건만 시험용 hostname으로 바꾼 같은 규칙이다. 전환 전 확인(SIP 2.5의 1)에서 edge cache가 운영과 같게 돌게 하려는 것이다. 시험용 hostname은 public 레포에 적지 않으므로 `deploy/cloudflare.yaml`에는 `kibotos.dev` 규칙만 있고, `scripts/check-edge.ts`는 시험용 hostname의 규칙을 hostname 조건을 뺀 나머지로 대조한다. 전환 뒤 시험용 hostname과 같이 지운다 | NFR-5 |
 | Response Header Transform Rule (2026-11-29 추가) | hostname이 시험용 hostname이면 `X-Robots-Tag: noindex`를 더한다. 전환 뒤 시험용 hostname과 같이 지운다 | NFR-28과 같은 이유(색인 대상이 아닌 host) |
 | Single Redirect 1 | path가 `/`이고 `Accept-Language`에 한국어가 있으면 `/kr/`로 307 | FR-129, FR-172 |
 | Single Redirect 2 | path가 `/`이면(1에 안 걸린 나머지) `/en/`으로 307 | FR-129, FR-172 |
 | Web Analytics | 사이트 등록. 자동 주입은 끔 | FR-175 |
 
-zone 설정은 seren-infra가 기본값을 갖고 대조한다. 블로그는 아래 값을 contract의 필수 값으로 준다. seren-infra 기본값과 지금은 같다. 둘이 부딪치면 seren-infra 레포에서 다시 정한다 (2026-11-30 추가, Claude Opus 5.5 결정, 개발자 위임).
+zone 설정은 seren-infra가 기본값을 갖고 대조한다. 블로그는 아래 값을 contract의 필수 값으로 준다. seren-infra 기본값과 지금은 같다. 둘이 부딪치면 seren-infra 레포에서 다시 정한다 (2026-11-30 추가, Claude Opus 5.5 결정, 개발자 위임). (2026-11-30 같은 날 변경. 표 끝의 세 줄(NFR-45)을 더했다. 앞 문장의 "seren-infra 기본값과 같다"는 처음 넷에 대한 것이고, 세 줄이 seren-infra 기본값과 같은지는 확인하지 않았다. 다르면 seren-infra 레포에서 기본값을 맞춘다)
 
 | zone 설정 | 블로그가 요구하는 값 | 이유 | 요구사항 |
 | --- | --- | --- | --- |
@@ -74,6 +75,11 @@ zone 설정은 seren-infra가 기본값을 갖고 대조한다. 블로그는 아
 | Browser Cache TTL | Respect Existing Headers | 기본값이면 edge가 `max-age`가 없는 응답에 `max-age=14400`을 붙인다(3.2에서 잰 값). 그러면 브라우저가 옛 HTML과 데이터 파일을 4시간 쓴다 | NFR-5, NFR-43, 8절 |
 | Bot Fight Mode | 끔 | 켜면 edge가 응답에 `__cf_bm` 쿠키를 붙인다 | NFR-13, NFR-43 |
 | Email Obfuscation | 끔 | 켜면 edge가 HTML을 고치고 script를 넣어 CSP와 어긋난다 | NFR-10, NFR-43 |
+| Rocket Loader (2026-11-30 추가) | 끔 | 켜면 edge가 HTML의 `<script>`를 다른 type으로 바꾸고 불러오는 script를 넣는다. CSP의 `script-src`에 없는 출처라 막히고, Next.js의 hydration 순서가 바뀐다 | NFR-10, NFR-45 |
+| Automatic HTTPS Rewrites (2026-11-30 추가) | 끔 | 켜면 edge가 HTML 안의 `http://` 링크를 고친다. 블로그 HTML은 처음부터 HTTPS 주소만 내므로 얻는 것이 없고, edge가 본문을 고치지 않는다는 원칙만 깨진다 | NFR-45 |
+| 관리형 robots.txt (2026-11-30 추가) | 끔 | 켜면 edge가 origin의 `robots.txt` 앞에 Cloudflare가 정한 줄을 붙인다. `robots.txt`는 빌드가 만든 파일이 그대로 나가야 한다 | FR-125, NFR-45 |
+
+뒤의 세 줄은 응답 본문(HTML, script, `robots.txt`)을 edge가 고치는 기능이다. image가 응답을 정하고 앞단은 넘기기만 한다는 4.9.1의 원칙을 edge의 본문 처리에도 지키는 값이다 (2026-11-30 추가, NFR-45, Claude Opus 5.5 결정, 개발자 위임. 블로그 Lead). 이전 zone 대조 목록에 같이 있던 AI 봇 차단은 본문을 고치지 않고 봇 요청만 막으므로 필수 값에 넣지 않는다. AI 봇 차단만은 SIP 3.3의 5가 대조할 때 같이 보고 켜져 있으면 개발자에게 알린다. 표의 일곱 값은 다르면 대조가 실패한다.
 
 origin이 붙이는 `Cache-Control`은 다음과 같다. edge가 이 값을 따른다.
 

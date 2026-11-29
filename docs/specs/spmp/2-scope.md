@@ -16,7 +16,7 @@
 - 콘텐츠 이전: 글 KR 105편·EN 104편, 용어사전, 이미지를 서버 콘텐츠 폴더로 옮기고 Google Drive로 백업. 백업 대상과 동기화 전 검사(FR-284, NFR-27)는 이 프로젝트가 정하고, 백업을 돌리는 수단(rclone 실행, OAuth client, 마지막 백업 시각 metric과 alert)은 seren-infra가 맡는다 (2026-11-30 변경. 이전에는 백업 실행까지 이 프로젝트였다)
 - 검색 색인: 서버 HTML에 본문 포함, canonical, hreflang, 사이트맵(실제 수정일), RSS, 옛 주소 리다이렉트 한 번, `ads.txt`
 - container image 빌드와 cluster 배포: Dockerfile, 콘텐츠 폴더 노드에 고정된 빌드 Job, image tag `<코드 sha7>-<콘텐츠 hash7>`, GHCR push, Helm values, Argo CD rollout, CDN cache 비우기, 직전 image로 되돌리기 (FR-272 ~ FR-278) (2026-11-30 변경. 이전에는 "노트북 서버 배포"였다)
-- 인프라 contract: 블로그가 seren-infra에 요구하는 것(port, health URL, env·Secret 이름, 콘텐츠 폴더 노드 label, 공유 카드 cache 자리, 백업 검사, 점검 화면 HTML과 경로 규칙, Cache Rule·Redirect 목록, zone 필수 값). SRS 3.15(FR-279 ~ FR-287)와 NFR-39 ~ NFR-44 (2026-11-30 추가)
+- 인프라 contract: 블로그가 seren-infra에 요구하는 것(port, health URL, env·Secret 이름, 콘텐츠 폴더 노드 label, 공유 카드 cache 자리, 백업 검사, 점검 판정 설정(locale prefix 목록과 페이지 경로 규칙), Cache Rule·Redirect 목록, zone 필수 값). SRS 3.15(FR-279 ~ FR-287)와 NFR-39 ~ NFR-45 (2026-11-30 추가) (2026-11-30 같은 날 변경. 이전에는 "점검 화면 HTML과 경로 규칙", "NFR-39 ~ NFR-44"였다. 점검 HTML은 seren-infra로 갔고, NFR-45를 더했다)
 - CDN 캐시, kibotos.dev DNS 전환, 옛 블로그 archive.kibotos.dev 이동
 - 공지사항: 작업 표시줄 버튼, 시작 메뉴, 트레이 종, 알림 말풍선. 공지는 운영자가 콘텐츠 폴더에 mdx로 쓴다. 종류는 점검과 업데이트다 (2026-11-29 변경. 이전에는 "공지사항(작업 표시줄 버튼, 트레이 종, 알림 말풍선)"이라고만 적고 운영 방식을 미결로 뒀다. 시작 메뉴는 UI 결정 기록에 있던 것을 옮겨 적었다)
 - 부팅 화면, 바탕화면·아이콘 우클릭 메뉴, 오늘 글 NEW! 표시

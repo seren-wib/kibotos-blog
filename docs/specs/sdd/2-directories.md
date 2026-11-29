@@ -34,7 +34,7 @@ kibotos-blog/
     data/           # 프로필 내용, 플레이그라운드 예시 코드, 사이트 설정, 개인정보처리방침 문안과 수집하는 데이터 목록
     proxy.ts        # / 의 언어 redirect, 언어 접두사와 끝 슬래시를 한 번에 고치는 redirect
     maintenance/    # 점검 판정 설정(locale prefix, 페이지 경로 규칙). seren-infra 공용 점검 Worker에 넘긴다 (2026-11-30 추가, 4.12)
-  scripts/          # 빌드 전 단계: 콘텐츠 검사, 정적 데이터 파일·피드·사이트맵·공유 카드 이미지 생성, 이미지 폴더 복사(2026-11-30 변경. 이전에는 연결). 레포 검사 스크립트(check-test-names, check-trace, check-strings, check-assets, check-repo)도 여기 둔다 (2026-11-29 추가, STP 3.8)
+  scripts/          # 빌드 전 단계: 콘텐츠 검사, 정적 데이터 파일·피드·사이트맵·공유 카드 이미지 생성, 이미지 폴더 복사(2026-11-30 변경. 이전에는 연결). 레포 검사 스크립트(check-test-names, check-trace, check-strings, check-assets, check-repo, check-collected)도 여기 둔다 (2026-11-29 추가, STP 3.8). seren-infra 레포와 대조하는 check-contract(4.9.11), Cloudflare 규칙과 대조하는 check-edge(4.9.3)도 여기 있다 (2026-11-30 추가. 이전 목록에는 check-collected, check-contract, check-edge가 없었다)
   Dockerfile        # 블로그 image (2026-11-30 추가, 4.9.1)
   deploy/           # 빌드 Job이 도는 script(build/), 운영자 명령 build.sh, tools image, cache 비우기 script, edge 규칙 목록 cloudflare.yaml. hostname, 주소, 계정 ID는 들어가지 않는다. Kubernetes manifest는 seren-infra 레포 projects/kibotos-blog/에 있다 (4.9) (2026-11-30 변경. 이전에는 서버에서 도는 배포 명령과 systemd·nginx 설정 틀)
                     # (2026-11-30 뺌) workers/maintenance/: 점검 화면 Worker는 seren-infra 공용 Worker로 갔다

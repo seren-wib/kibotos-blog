@@ -44,7 +44,7 @@
 | 백업 대상 폴더, 검사 규칙, 주기 | 콘텐츠 폴더 전체, 4.9.7의 검사 규칙, 하루 한 번 | NFR-27, FR-284 |
 | access log, L7 flow (`route.accessLog`, `route.l7Flow`) | 둘 다 `false` | NFR-44, DR-12 |
 | egress (`egressTo`) | 빌드 Job: GitHub(`github.com`), GHCR(`ghcr.io`와 그 blob 저장소), npm registry. cache 비우기 Job: Cloudflare API(`api.cloudflare.com`), `SITE_URL`과 `WARM_ORIGIN`의 host. 블로그 Pod: 없음 | 9.4 |
-| zone 필수 값 | 4.9.3의 zone 설정 표 | NFR-43 |
+| zone 필수 값 | 4.9.3의 zone 설정 표 | NFR-43, NFR-45 (2026-11-30 추가) |
 | Cache Rule, Redirect | `deploy/cloudflare.yaml` (블로그가 Cloudflare에 직접 둔다) | FR-287 |
 
 ### 10.3 그 밖

@@ -179,7 +179,7 @@ shell script와 빌드 Job 안에서 도는 script라 함수 대신 명령으로
 | `deploy/build/image.sh` | 빌드 Job 6단계: BuildKit으로 image를 만들고 tag와 `latest-build`로 push | FR-272 |
 | `deploy/purge-and-warm.mjs` | cache 비우기 Job: zone cache 전부 비우기, 사이트맵 주소와 데이터 파일 받기 (4.9.9) | FR-277 |
 | `scripts/check-contract.ts` | seren-infra `projects/kibotos-blog/`의 env, Secret 이름과 10절 표 대조 (4.9.11) | FR-281 |
-| `scripts/check-edge.ts` | Cloudflare API로 받은 블로그 hostname의 규칙과 zone 값을 `deploy/cloudflare.yaml`과 대조 (4.9.3) | FR-287, NFR-43 |
+| `scripts/check-edge.ts` | Cloudflare API로 받은 블로그 hostname의 규칙과 zone 값을 `deploy/cloudflare.yaml`과 대조 (4.9.3). 시험용 hostname의 규칙은 hostname 조건을 뺀 나머지로 대조한다 (2026-11-30 추가) | FR-287, NFR-43, NFR-45 (2026-11-30 추가) |
 
 #### 5.6.10 `src/data/privacy/`, `src/features/privacy/` (2026-11-29 추가)
 

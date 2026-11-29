@@ -2,7 +2,7 @@
 
 [**Why**](#why) | [**Quickstart**](#quickstart) | [**How it works**](#how-it-works) | [**Documents**](#documents) | [**Contribution**](#contribution)
 
-**kibotos-blog** is the rebuild of the [kibotos.dev](https://kibotos.dev) tech blog **without a blog starter**: a **desktop-style window UI**, built with Next.js and **self-hosted on a home laptop server** behind Cloudflare Tunnel. **The blog itself is not implemented yet.** This repository holds the design documents and the spikes that settled the open design questions, and kibotos.dev still serves the old blog.
+**kibotos-blog** is the rebuild of the [kibotos.dev](https://kibotos.dev) tech blog **without a blog starter**: a **desktop-style window UI**, built with Next.js and **shipped as one container image** (code and posts together) to a self-hosted Kubernetes cluster run from [seren-infra](https://github.com/seren-wib/seren-infra), behind Cloudflare. **The blog itself is not implemented yet.** This repository holds the design documents and the spikes that settled the open design questions, and kibotos.dev still serves the old blog.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Status: design](https://img.shields.io/badge/status-design-blue.svg)](#updates)
@@ -11,6 +11,7 @@
 
 ## Updates
 
+- [2026/11/30] **Kubernetes rewrite of the documents.** The laptop server deployment (nginx, release folders, a standby VM) is replaced by a build Job that bakes code and content into one image, pushes it to GHCR, and lets Argo CD in seren-infra roll it out. The installation plan (SIP) is added to the document list.
 - [2026/11/29] **Design documents and four spikes.** Project plan, requirements, design and test plan. Spikes: window routes (62 of 62 checks pass), server exposure through Cloudflare Tunnel (7 of 8 account checks pass, the 24-hour cache check is not measured), maintenance page Worker, and two tunnel replicas.
 
 ## Table of Contents
@@ -31,7 +32,7 @@
 What the rebuild does about each:
 
 - **Its own code and design tokens.** A desktop, a window manager, a taskbar and a start menu.
-- **Self-hosting.** `next start` on a laptop server, with Cloudflare's cache in front.
+- **Self-hosting.** `next start` in a container on a home Kubernetes cluster, with Cloudflare's cache in front. The cluster, Tunnel and backups live in a separate infrastructure repository.
 - **Old links keep working.** The design puts the post body in the server HTML and sends old URLs to the new ones in one redirect.
 
 ## Quickstart
@@ -77,17 +78,18 @@ The other spikes need a Cloudflare account, and one also needs a second machine.
 This is the designed system. It is not deployed yet.
 
 <p align="center">
-  <img src="docs/images/system-architecture.drawio.svg" alt="A visitor's request goes through the Cloudflare edge and a maintenance Worker, then through the Tunnel to cloudflared, nginx and Next.js on the laptop server; a Google Cloud VM on the same Tunnel takes over if the server's cloudflared disconnects; the deploy command builds a release from the content folder, sends it to the VM, switches nginx and purges the Cloudflare cache" width="860">
+  <img src="docs/images/system-architecture.drawio.svg" alt="A visitor's request goes through the Cloudflare edge and the shared maintenance Worker, then through the Tunnel, cloudflared and the Gateway to two stateless blog Pods running next start. A build Job on the content node clones main, reads the content folder read-only, builds one image with BuildKit and pushes it to GHCR; Argo CD and Image Updater in seren-infra roll it out, and a PostSync Job purges and warms the Cloudflare cache. The content folder is backed up to Google Drive." width="860">
 </p>
 
-A request that is in Cloudflare's cache is answered at the edge. Otherwise it goes through the Tunnel to the server, where Next.js serves pages that were built ahead of time. There is no database.
+A request that is in Cloudflare's cache is answered at the edge. Otherwise it goes through the Tunnel and the cluster Gateway to a blog Pod, where Next.js serves pages that were built ahead of time. There is no database, and the Pods hold no state: everything they serve is inside the image.
 
 A few details:
 
-- **No inbound port.** `cloudflared` opens the connection from the server to Cloudflare.
-- **Server down.** Cached pages stay up while Cloudflare keeps them. For other pages the Worker is designed to answer with a 503 maintenance page.
-- **Failover, not load balancing.** In the replica spike, 1,000 of 1,000 requests went to one of two replicas, so the Google Cloud VM is a standby.
-- **Content is not in the repository.** Posts, images and the glossary live in a folder on the server. Tests will use fixture content.
+- **One image per release.** The tag is `<code sha7>-<content hash7>`. A build whose tag already exists is skipped. Rolling back means going back to the previous tag.
+- **Two ways to start a build.** The operator runs `deploy/build.sh` to publish posts; a CronJob polls `main` every 5 minutes for code changes.
+- **Origin down.** Cached pages stay up while Cloudflare keeps them. For other pages the shared maintenance Worker answers with a 503 page; the blog only supplies which paths are pages.
+- **Content is not in the repository.** Posts, images and the glossary live in a folder on one cluster node. CI builds and tests with fixture content and builds the Dockerfile without pushing.
+- **A contract with the infrastructure repo.** Port, health URL, env and Secret names, node label and the Cloudflare rules the blog needs are listed in SRS 3.15 and SDD 10; CI checks the manifest side against seren-infra's repository.
 
 ## Documents
 
@@ -99,6 +101,7 @@ The stage documents are in Korean, in [docs/specs/](docs/specs/README.md). Read-
 | Requirements | [docs/specs/srs/](docs/specs/srs/README.md) |
 | Design | [docs/specs/sdd/](docs/specs/sdd/README.md) |
 | Test plan | [docs/specs/stp/](docs/specs/stp/README.md) |
+| Installation plan | [docs/specs/sip/](docs/specs/sip/README.md) |
 
 ## Contribution
 
