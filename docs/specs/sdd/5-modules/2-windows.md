@@ -73,6 +73,8 @@
 | `WindowLink` | route 창을 여는 링크. `href`를 가진 `a`라서 JavaScript 없이도 이동한다. 클릭하면 로딩 창을 먼저 열고 `router.push`를 부른다. `pointerenter`에서 미리 받는다 | FR-32, FR-33, FR-41, FR-47, NFR-2, NFR-19 |
 | `ClientWindowRoute` | client 창 주소의 페이지가 쓴다. 그 창의 첫 상태(데이터 파일 없이 그릴 수 있는 것)를 서버 HTML에 그리고, 브라우저에서는 창 관리자가 같은 컴포넌트로 이어받는다 (4.1.3) | FR-101, FR-152 |
 
+- (2026-11-30 추가) `WindowManager`의 props는 `windowSlot`, `children`, client 창 종류별 본문 컴포넌트 `views`, 창 틀 문구 `labels`, 보이는 제목을 내는 `titleOf`다. client 창의 `title`에는 사전 키(`windowSpec(kind).titleKey`)가 들어가고, 셸이 `titleOf`와 `labels`로 사전 값을 넘긴다 (NFR-32). 직접 들어온 창(`entry`)은 `RouteWindow`나 `ClientWindowRoute`가 `children` 자리에 그리고, `WindowManager`는 그 밖의 창만 그린다 (Claude Opus 5.5 결정, 개발자 위임).
+
 ##### useWindows
 
 - 시그니처: `useWindows(): { state: WindowsState; dispatch: (action: WindowAction) => void; open: (kind: WindowKind, params?: Record<string, string>) => void }`
