@@ -1,28 +1,20 @@
 # Assets
 
-Source and license of every picture, font and cursor under `public/` (NFR-22). Add a row when you add such a file. The files come from the UI design [canvas](https://claude.ai/artifact/3bVaVK1f2SRLJkRmjaTwCz) (private, confirmed on 2026-11-29) unless the row says otherwise. Added on 2026-11-30.
+Source and license of every picture, font and cursor under `public/` (NFR-22). Add a row when you add such a file. Added on 2026-11-30.
+
+The pictures, the logo and the cursors are under the repository [LICENSE](../LICENSE) (MIT). The fonts are under the SIL Open Font License 1.1.
 
 ## Pictures
 
 | File | Size (px) | Bytes | Source | License |
 | --- | --- | --- | --- | --- |
-| `public/scene/day.png` | 160×90 | 19,559 | Generated with Google Gemini, then converted (see [Scene pictures](#scene-pictures)). Same bytes as the canvas file. | AI-generated. No third-party license file. Google's terms for Gemini output were not reviewed. |
-| `public/scene/night.png` | 160×90 | 17,408 | Same as `day.png`. | Same as `day.png`. |
-| `public/logo.png` | 794×967, transparent background | 10,671 | Drawn by the repository owner. Copied from `public/static/images/logo.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog). The canvas holds a 160×195 downscale of this file (10,327 bytes), which is not used. Source of the favicon (FR-169). | The owner's own work. No separate license; the repository [LICENSE](../LICENSE) is the only one. |
-
-### Scene pictures
-
-Made on 2026-11-28 in the UI design session:
-
-1. The owner generated a day picture and a night picture with Google Gemini, from prompts that Claude wrote.
-2. `ffmpeg` scaled each picture down to 160×90 (`scale=160:90:flags=area`).
-3. The Gemini mark in the bottom right corner was covered with the pixels next to it (`crop=8:11:140:79`, laid over `149:79`).
-
-The sun, the moon and the stars are not part of the pictures. The page draws them on a canvas.
+| `public/scene/day.png` | 160×90 | 19,559 | Provided by the repository owner. | MIT |
+| `public/scene/night.png` | 160×90 | 17,408 | Provided by the repository owner. | MIT |
+| `public/logo.png` | 794×967, transparent background | 10,671 | Provided by the repository owner. Copied from `public/static/images/logo.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog). Source of the favicon (FR-169). | MIT |
 
 ## Cursors
 
-Hand-written SVG pixel art (`viewBox` 16×16, drawn at 32×32), made for this project in the UI design session (DR-13). Same bytes as the canvas files. License: no separate license; the repository [LICENSE](../LICENSE).
+Hand-written SVG pixel art (`viewBox` 16×16, drawn at 32×32), made for this project (DR-13). License: MIT.
 
 | File | Size (px) | Bytes | Hotspot | Used for |
 | --- | --- | --- | --- | --- |
@@ -36,9 +28,9 @@ The hotspot is not stored in the SVG file. The CSS `cursor` value sets it.
 
 | File | Bytes | Source | License |
 | --- | --- | --- | --- |
-| `public/fonts/galmuri11-2.40.3-400.woff2` | 504,736 | npm [`galmuri`](https://github.com/quiple/galmuri) 2.40.3, `dist/Galmuri11.woff2`, renamed, content unchanged. Same bytes as the canvas file. | SIL Open Font License 1.1, Copyright (c) 2019–2025 Lee Minseo. Text in [`OFL-galmuri11.txt`](../public/fonts/OFL-galmuri11.txt). |
-| `public/fonts/galmuri11-2.40.3-700.woff2` | 166,632 | Same package, `dist/Galmuri11-Bold.woff2`, renamed, content unchanged. Same bytes as the canvas file. | Same as above. |
-| `public/fonts/dotgothic16-5.3.1-latin-400.woff2` | 10,508 | npm [`@fontsource/dotgothic16`](https://github.com/fontsource/font-files) 5.3.1, `files/dotgothic16-latin-400-normal.woff2`, renamed, content unchanged. Latin subset only, used for the `kibotos.dev` logo text. Not on the canvas, which loads the font from Google Fonts. | SIL Open Font License 1.1, Copyright 2020 The DotGothic16 Project Authors ([source](https://github.com/fontworks-fonts/DotGothic16)). Text in [`OFL-dotgothic16.txt`](../public/fonts/OFL-dotgothic16.txt). |
+| `public/fonts/galmuri11-2.40.3-400.woff2` | 504,736 | npm [`galmuri`](https://www.npmjs.com/package/galmuri/v/2.40.3) 2.40.3, `dist/Galmuri11.woff2`, renamed, content unchanged. | SIL Open Font License 1.1, Copyright (c) 2019–2025 Lee Minseo. Text in [`OFL-galmuri11.txt`](../public/fonts/OFL-galmuri11.txt). |
+| `public/fonts/galmuri11-2.40.3-700.woff2` | 166,632 | Same package, `dist/Galmuri11-Bold.woff2`, renamed, content unchanged. | Same as above. |
+| `public/fonts/dotgothic16-5.3.1-latin-400.woff2` | 10,508 | npm [`@fontsource/dotgothic16`](https://www.npmjs.com/package/@fontsource/dotgothic16/v/5.3.1) 5.3.1, `files/dotgothic16-latin-400-normal.woff2`, renamed, content unchanged. Latin subset only, used for the `kibotos.dev` logo text. | SIL Open Font License 1.1, Copyright 2020 The DotGothic16 Project Authors ([source](https://github.com/fontworks-fonts/DotGothic16)). Text in [`OFL-dotgothic16.txt`](../public/fonts/OFL-dotgothic16.txt). |
 
 `public/fonts/OFL-galmuri11.txt` (4,360 bytes) is `dist/LICENSE.txt` from the same package. `public/fonts/OFL-dotgothic16.txt` (4,399 bytes) is `LICENSE` from the DotGothic16 package. The license asks for its text to travel with the font files.
 

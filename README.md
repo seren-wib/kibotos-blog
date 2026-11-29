@@ -111,4 +111,6 @@ If the spike results are useful to you, a ⭐ helps other people find them.
 
 ## License
 
-[MIT](LICENSE). Posts, images and the glossary are not in this repository, so the license does not cover them.
+The code, documents, pictures, logo and cursors in this repository are under [MIT](LICENSE). The fonts in `public/fonts/` are not: each is under the SIL Open Font License 1.1, with its license text and copyright line next to it ([Galmuri11](public/fonts/OFL-galmuri11.txt), [DotGothic16](public/fonts/OFL-dotgothic16.txt)).
+
+Posts, post images and the glossary are not in this repository, so the license does not cover them.
