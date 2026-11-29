@@ -32,7 +32,7 @@
 
 ### 6.3 순서 3: container image 빌드와 cluster 배포, CDN, 점검 판정 설정, 공지사항, 개인정보처리방침
 
-(2026-11-30 변경. 이전 제목은 "순서 3: 서버 배포, CDN, 점검 화면, 공지사항"이었고 대상에 FR-232 ~ FR-236이 있었다. 점검 화면은 seren-infra로 옮겼다. SPMP 3의 순서 3 이름을 따른다)
+(2026-11-30 변경. 이전 제목은 "순서 3: 서버 배포, CDN, 점검 화면, 공지사항"이었고 대상에 FR-232 ~ FR-236이 있었다. 점검 화면은 seren-infra로 옮겼다. SPMP 3의 순서 3을 따르되, SPMP의 "점검 화면 HTML과 경로 규칙"은 SRS FR-285 변경(점검 화면 HTML은 seren-infra가 갖는다)에 맞춰 "점검 판정 설정"으로 적었다)
 
 대상: FR-141, FR-172, FR-272 ~ FR-287, FR-237, FR-248, NFR-39 ~ NFR-44, DR-16, FR-142, FR-143, FR-191 ~ FR-206, 개인정보처리방침 창 FR-249 ~ FR-254, FR-268과 DR-17. 구현 전이다. image 빌드와 container 시험(3.9)은 cluster 없이 먼저 쓰고, contract 대조(3.10)와 리허설은 seren-infra에 `projects/kibotos-blog/`가 생긴 뒤에 돈다 (SPMP 3). 방침 창의 "동의 다시 선택" 버튼(FR-261)은 순서 5에서 들어간다.
 
