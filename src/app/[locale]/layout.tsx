@@ -3,7 +3,7 @@ import { LOCALES, type Locale } from '@/content/types';
 import { Backdrop } from '@/scene/Backdrop';
 import { SceneProvider } from '@/scene/SceneProvider';
 import { Analytics } from '@/shell/Analytics';
-import { getShellData } from '@/shell/data';
+import { getShellData } from '@/shell/builtData';
 import { Desktop } from '@/shell/Desktop';
 import { ShellProvider } from '@/shell/ShellProvider';
 import { ShellWindows } from '@/shell/ShellWindows';
@@ -19,7 +19,8 @@ export function generateStaticParams() {
 }
 
 // Shell layout (SDD 4.2.1): the backdrop, then the shell around the window manager. The page and
-// the `@window` slot go to the window manager (SDD 2.1, 5.5.1).
+// the `@window` slot go to the window manager (SDD 2.1, 5.5.1). It also draws on a request for the 404
+// inside the shell (not-found.tsx), so the shell data comes from the build output, not the content folder (4.2.1).
 export default async function LocaleLayout({
   children,
   window,
