@@ -7,7 +7,7 @@
 | 책임 | 공지사항 창과 안 읽은 공지 표시, 부팅 화면, 우클릭 메뉴와 정보·속성 대화상자, NEW! 표시, 글마다 공유 카드 이미지, 광고 단위 |
 | 제공 인터페이스 | client 창 `notices`(주소 `/<locale>/notices/`), 대화상자 `info`, 정적 데이터 파일 `/data/<locale>/notices.json`, 이미지 `/og/<locale>/<slug>-<hash>.png`, 컴포넌트 `BootScreen`, `ContextMenu`, `NewBadge`, `AdSlot`. FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247. 사용사례: UC-11, UC-13 |
 | 의존 | 창 관리자, 셸, 글 찾기와 읽기, 콘텐츠 파이프라인, 주소와 검색 색인 |
-| 구현 모듈 | `src/features/notices/`(`NoticesWindow.tsx`, `noticesStore.ts`, `unread.ts`, `time.ts`), `src/shell/BootScreen.tsx`, `boot.ts`, `ContextMenu.tsx`, `MenuList.tsx`, `menu.ts`, `NoticeBell.tsx`, `NoticeBubble.tsx`, `src/features/info/`, `src/features/posts/NewBadge.tsx`, `new.ts`, `src/features/post/AdSlot.tsx`, `ads.ts`, `src/content/notices.ts`, `rehype-ad-slot.ts`, `scripts/generate-og.ts`, `src/seo/og.ts` |
+| 구현 모듈 | `src/features/notices/`(`NoticesWindow.tsx`, `noticesStore.ts`, `unread.ts`, `time.ts`), `src/shell/BootScreen.tsx`, `boot.ts`, `ContextMenu.tsx`, `MenuList.tsx`, `menu.ts`, `NoticeBell.tsx`, `NoticeBubble.tsx`, `src/features/info/`, `src/features/posts/NewBadge.tsx`, `new.ts`, `src/features/post/AdSlot.tsx`, `ads.ts`, `src/content/notices.ts`, `scripts/generate-og.ts`, `src/seo/og.ts` |
 
 #### 4.10.1 구성
 
@@ -140,14 +140,14 @@
 - `satori`에 주는 글꼴은 npm `galmuri` 패키지의 TTF 파일이다. `satori`는 woff2를 읽지 못한다. Galmuri11에 없는 글자(일부 한자, 이모지)가 제목에 있으면 빈 네모로 그려진다 (12.2).
 - 같은 입력이면 같은 바이트가 나오게 빌드 시각과 난수를 쓰지 않는다 (FR-162와 같은 규칙).
 
-#### 4.10.9 광고 단위 (FR-149, FR-190, FR-227 ~ FR-231, DR-14)
+#### 4.10.9 광고 단위 (FR-149, FR-190, FR-228 ~ FR-231, FR-259, FR-269, DR-14)
 
 - 경로: 글 창.
-- 입력: 광고 설정 값 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE` (10절).
+- 입력: 광고 설정 값 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END` (10절), 동의 상태.
 - 처리:
   - 본문 끝: `PostView`가 본문 뒤, 이전·다음 글 앞에 `AdSlot position="end"`를 그린다 (FR-149).
-  - 본문 안: 직접 구현한 rehype 플러그인 `rehypeAdSlot`이 `inArticleAdIndex(children)`으로 자리를 찾아 둘째 h2 바로 앞에 `ad-slot` 요소를 넣고, mdx 컴포넌트 표가 이것을 `AdSlot position="in-article"`로 그린다. h2가 3개 미만이면 넣지 않는다 (FR-227).
-  - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 동의 상태가 `accepted`가 아니어도 `null`을 그린다 (FR-259, 4.10.12. 2026-11-29 추가). 있으면 "광고" 표시와 `ins.adsbygoogle`(게시자 ID, 단위 ID, 반응형)을 그린다. script는 `ads.ts`의 모듈 상태 하나(`idle`, `loading`, `loaded`, `failed`)로 다룬다. 처음 뜬 `AdSlot`이 `script` 요소를 붙여 `loading`으로 만들고, 뒤에 뜬 것은 그 상태를 같이 본다. `adsbygoogle.push({})`는 그 자리가 화면에 보일 때(`IntersectionObserver`, 폭이 0보다 클 때) 한 번만 부른다. 최소화된 창이나 가려진 창 안의 폭 0인 자리에서 부르면 AdSense가 오류를 낸다.
+  - 본문 안에는 광고를 넣지 않는다. 광고는 본문 끝 한 곳뿐이고 글 창이 아닌 화면에는 `AdSlot`을 그리는 곳이 없다 (FR-269. 2026-11-29 같은 날 변경. 이전에는 rehype 플러그인 `rehypeAdSlot`이 둘째 h2 앞에 광고 자리를 넣었다. 소유자가 광고를 글 끝 하나로 정해 뺐다)
+  - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 동의 상태는 그릴지 말지가 아니라 맞춤 광고를 요청할지를 가른다. `push`를 부르기 전에 상태가 `accepted`가 아니면 `adsbygoogle.requestNonPersonalizedAds = 1`을, `accepted`면 0을 넣는다 (FR-259. 2026-11-29 같은 날 변경. 이전에는 `accepted`가 아니면 `null`을 그렸다). 있으면 "광고" 표시와 정사각형 `ins.adsbygoogle`(게시자 ID, 단위 ID)을 그린다. 정사각형은 `ins`의 폭과 높이를 같은 값으로 주어 만든다. 고정 크기로 할지 본문 단 폭을 따라 바뀌게 할지는 SRS 7.2 미결이다. script는 `ads.ts`의 모듈 상태 하나(`idle`, `loading`, `loaded`, `failed`)로 다룬다. 처음 뜬 `AdSlot`이 `script` 요소를 붙여 `loading`으로 만들고, 뒤에 뜬 것은 그 상태를 같이 본다. `adsbygoogle.push({})`는 그 자리가 화면에 보일 때(`IntersectionObserver`, 폭이 0보다 클 때) 한 번만 부른다. 최소화된 창이나 가려진 창 안의 폭 0인 자리에서 부르면 AdSense가 오류를 낸다.
 - 응답: 창 틀, 제목 막대, 버튼 모양 없이 본문 단 폭의 상자 하나다. 위에 "광고"(EN "Advertisement") 표시가 있다 (FR-228, DR-14).
 - 오류: script를 못 받으면(광고 차단 포함) 모듈 상태가 `failed`가 되고, 떠 있는 `AdSlot`과 그 뒤에 뜨는 `AdSlot`이 전부 자신을 접는다. `error` 이벤트는 한 번만 오므로 이벤트가 아니라 상태를 본다.
 - script는 `AdSlot`이 처음 뜰 때 붙으므로 글 창이 없는 화면에서는 AdSense로 나가는 요청이 없다 (FR-230). `layout.tsx`에 script를 두지 않는다.
@@ -204,19 +204,20 @@ sequenceDiagram
 - 입력: localStorage `consent`.
 - 처리: 동의 상태는 셋이다: `unset`(선택 전), `accepted`, `rejected`. `ConsentProvider`(`src/shell/ConsentProvider.tsx`)가 뜬 뒤 `readConsent(storage)`로 읽어 context로 내려 준다. `ConsentCard`는 상태가 `unset`일 때만 그린다 (FR-255). "수락"과 "거부"는 `writeConsent(storage, choice, today)`로 `{ choice, date }`를 쓰고 상태를 바꾼다 (FR-257, FR-258). 카드는 창 관리자의 창이 아니라 셸의 고정 요소라서 창을 열고 닫거나 주소가 바뀌어도 그대로 있고, 닫는 버튼이 없다 (FR-256). 방침 창의 "동의 다시 선택" 버튼은 `clearConsent(storage)`를 불러 상태를 `unset`으로 되돌린다 (FR-261).
 - 응답: 작업 표시줄 바로 위, 화면 오른쪽 아래에 붙는 작은 상자다(폰 폭에서는 폭 전체). 한두 문장, 방침 링크, "수락"과 "거부" 버튼. `position: fixed`이고 화면을 덮는 배경을 깔지 않는다 (FR-262).
-- 오류: localStorage를 못 쓰는 브라우저에서는 선택이 저장되지 않아 상태가 늘 `unset`이다. 카드가 방문마다 뜨고 광고와 쿠키는 없다.
+- 오류: localStorage를 못 쓰는 브라우저에서는 선택이 저장되지 않아 상태가 늘 `unset`이다. 카드가 방문마다 뜨고 광고는 비맞춤 광고이며 GA4는 돌지 않는다.
 - 서버 HTML에는 카드가 없다. 선택이 브라우저에만 있기 때문이다. 종의 점, NEW! 표시와 같은 규칙이다. JavaScript가 꺼져 있으면 카드도 없고 광고와 분석 script도 돌지 않는다.
-- 동의를 보는 곳은 둘이다. `AdSlot`(4.10.9)은 `adConfig`가 있고 상태가 `accepted`일 때만 그린다. 아니면 `null`이라 script도 붙지 않는다 (FR-259). 쿠키를 쓰는 방문 분석(GA4) script를 넣는 `Ga4`도 `accepted`일 때만 넣는다 (FR-260, 4.10.13). 쿠키를 쓰지 않는 Cloudflare Web Analytics(4.8.8)는 동의를 보지 않는다.
+- 유럽 경제 지역, 영국, 스위스를 코드에서 가리지 않는다. 그 지역의 요청에 맞춤 광고를 내지 않는 것은 Google 쪽이 인증된 CMP 신호가 없다는 것으로 정한다 (SRS 7.1). 이 사이트의 동의 카드는 그 신호(TCF)를 내지 않는다.
+- 동의를 보는 곳은 둘이다. `AdSlot`(4.10.9)은 상태가 `accepted`일 때만 맞춤 광고를 요청하고, 아니면 비맞춤 광고를 요청한다 (FR-259. 2026-11-29 같은 날 변경. 이전에는 `accepted`가 아니면 그리지 않았다). 쿠키를 쓰는 방문 분석(GA4) script를 넣는 `Ga4`도 `accepted`일 때만 넣는다 (FR-260, 4.10.13). 쿠키를 쓰지 않는 Cloudflare Web Analytics(4.8.8)는 동의를 보지 않는다.
 - `accepted`에서 `unset`이나 `rejected`로 바뀌면 이미 불린 AdSense script와 그것이 쓴 쿠키는 그 문서에 남아 있다. `clearConsent`는 저장 값을 지우고, 이 사이트 도메인에 있는 GA4 쿠키(`_ga`, `_ga_`로 시작하는 것)를 지운 뒤 문서를 다시 불러온다. 다시 불러온 문서에서는 script가 붙지 않는다. 이미 쓰인 광고 쿠키를 이 사이트가 지울 수 있는지는 확인하지 않았다 (12.2).
 - 부팅 화면(4.10.5)이 떠 있는 동안에는 부팅 화면이 카드 위를 덮는다. 부팅 화면이 닫히면 카드가 보인다.
 
 | 상태 | 이벤트 | 다음 상태 |
 | --- | --- | --- |
-| `unset` (카드 보임, 광고와 쿠키 없음) | "수락" | `accepted` |
+| `unset` (카드 보임, 비맞춤 광고, GA4 없음) | "수락" | `accepted` |
 | `unset` | "거부" | `rejected` |
 | `unset` | 화면 이동, 다시 불러오기, 다시 방문 | `unset` |
-| `accepted` (카드 없음, 광고 있음) | 방침 창의 "동의 다시 선택" | `unset` (문서를 다시 불러온다) |
-| `rejected` (카드 없음, 광고와 쿠키 없음) | 방침 창의 "동의 다시 선택" | `unset` |
+| `accepted` (카드 없음, 맞춤 광고, GA4 있음) | 방침 창의 "동의 다시 선택" | `unset` (문서를 다시 불러온다) |
+| `rejected` (카드 없음, 비맞춤 광고, GA4 없음) | 방침 창의 "동의 다시 선택" | `unset` |
 
 #### 4.10.13 GA4 방문 분석 (FR-260, FR-263 ~ FR-267)
 
