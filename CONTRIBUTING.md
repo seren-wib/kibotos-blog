@@ -11,7 +11,9 @@
 | Installation steps, environments, deploy and switch procedure | `docs/specs/sip/` |
 | System architecture picture | `docs/images/system-architecture.drawio.svg` |
 | Experiment that settles a design question | `spikes/<name>/`, result in SDD section 3 |
-| Post, image, glossary entry, notice | Not this repo. It lives in the server content folder. |
+| Value the blog gives the infrastructure (port, env and Secret names, node label, Cloudflare rules) | SRS 3.15 and SDD 10 here, plus a paired pull request in [seren-infra](https://github.com/seren-wib/seren-infra) `projects/kibotos-blog/` (SIP 2.6) |
+| Cluster, Tunnel, Gateway, backups, maintenance page | Not this repo. [seren-infra](https://github.com/seren-wib/seren-infra) owns them. |
+| Post, image, glossary entry, notice | Not this repo. It lives in the content folder on a cluster node. |
 
 ## Workflow: GitHub Flow
 
@@ -26,7 +28,8 @@
 - One pull request per task.
 - Never push directly to `main`. GitHub does not block it yet: branch protection is added
   once CI exists (STP 7.2).
-- Merging into `main` deploys nothing. Delete the branch after the merge.
+- Merging into `main` does not deploy from GitHub. See CI and deploy. Delete the branch
+  after the merge.
 
 ## Rules
 
@@ -52,7 +55,9 @@ the pull request title.
 - `type` is one of: `feat`, `fix`, `docs`, `refactor`, `style`, `test`, `chore`, `ci`
 - `scope` is one of: `spmp`, `srs`, `sdd`, `stp`, `sip`, `spikes`. Omit it for root files,
   `.github/`, `docs/images/` or changes touching several. A pull request that adds a new
-  code folder or workflow adds its scope here.
+  code folder or workflow adds its scope here. The first of those planned in SDD 2.1 is
+  `deploy`, for `Dockerfile` and `deploy/` (the build Job scripts, `deploy/build.sh`,
+  `cloudflare.yaml`).
 - `summary`: English, imperative verb, lowercase, no trailing period, 50 characters or fewer.
 - Body is optional. Use it only to explain why.
 
@@ -71,9 +76,21 @@ ci: add the pull request checks
 - `docs-sync` ([docs-sync.yml](.github/workflows/docs-sync.yml)), the only workflow so far:
   on a push to `main` that touches `docs/specs/`, `docs/images/` or
   `.github/google-docs.json`, and on manual dispatch.
-- There is no pull request check yet. `ci.yml` and its jobs are planned in STP section 7.
-- Nothing deploys automatically. The site is deployed by running the `deploy` command on
-  the server (SDD 4.9).
+- There is no pull request check yet. `ci.yml` is planned in STP section 7: on every pull
+  request and every push to `main`, with fixture content and no secrets. Its jobs are
+  `static`, `unit`, `build`, `e2e` (chromium, firefox, webkit), `ads`, `lighthouse`,
+  `image` (builds the `Dockerfile` with `docker buildx`, no push) and `contract`
+  (checks out seren-infra and runs `scripts/check-contract.ts` against SDD 10).
+- `main` has no branch protection yet. Once `ci.yml` is on `main`, the required checks
+  become `static`, `unit`, `build`, `e2e`, `ads`, `image` and `contract`; `contract` only
+  after seren-infra has `projects/kibotos-blog/`. `lighthouse` stays optional.
+- GitHub Actions never deploys. A build Job inside the cluster builds the image and
+  pushes it to GHCR, and Argo CD in seren-infra rolls it out (SDD 4.9). Code merged to
+  `main` is picked up within 5 minutes; commits that only touch `docs/`, `spikes/` or
+  `*.md` keep the image tag and change nothing. New posts go out when the operator runs
+  `deploy/build.sh`.
+- A pull request that changes an SDD 10 value is paired with a seren-infra pull request.
+  Merge the seren-infra one first, or `contract` fails (SIP 2.6).
 
 ## Documentation
 
