@@ -3,7 +3,31 @@
  * Dark values override the same names under [data-theme="dark"]. Values come from the UI mock.
  */
 :root {
+  /* Window frame (SDD 7.0, 7.2) */
+  --ink: #0e1a2b;
+  --line: #0e1a2b;
+  --face: #c6cbd1;
+  --face-pressed: #b3b9c0;
+  --bevel: #7a828c;
+  --well: #ffffff;
+  --select: #316ac5;
+  --title-ink: #ffffff;
+  --title-bar: linear-gradient(180deg, #3d8ef7 0%, #0a5fe8 10%, #0058ee 45%, #0050e0 80%, #003fc0 100%);
+  --title-bar-off: linear-gradient(180deg, #9db9eb 0%, #7a96d6 50%, #6a86c6 100%);
+  --border-width: 2px;
+  --bevel-width: 3px;
+  --window-button-width: 22px;
+  --window-button-height: 20px;
 }
 
 [data-theme='dark'] {
+  /* Window frame */
+  --ink: #e6ecf5;
+  --line: #000814;
+  --face: #2e3646;
+  --face-pressed: #232a37;
+  --bevel: #161b25;
+  --well: #121826;
+  --title-bar: linear-gradient(180deg, #4a6fd0 0%, #1e3f9e 12%, #18368c 50%, #122a6e 100%);
+  --title-bar-off: linear-gradient(180deg, #56627e 0%, #3b4660 50%, #323c53 100%);
 }

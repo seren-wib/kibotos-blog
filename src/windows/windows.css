@@ -1,0 +1,148 @@
+/* Window frame (SDD 7.2). Colors and sizes come from tokens.css only. */
+
+.window-layer {
+  position: fixed;
+  top: var(--top-bar-height, 0px);
+  bottom: var(--taskbar-height, 0px);
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* Keep a window placed for a wider screen inside the desktop area. */
+  max-width: 100%;
+  max-height: 100%;
+  background: var(--face);
+  color: var(--ink);
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+  pointer-events: auto;
+}
+
+.window[hidden] {
+  display: none;
+}
+
+.window[data-maximized='true'] {
+  inset: 0;
+  width: auto !important;
+  height: auto !important;
+  max-width: none;
+  max-height: none;
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 8px;
+  background: var(--title-bar-off);
+  color: var(--title-ink);
+  border-bottom: var(--border-width) solid var(--line);
+  user-select: none;
+  touch-action: none;
+}
+
+.window[data-active='true'] > .window-bar {
+  background: var(--title-bar);
+}
+
+.window-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.window-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.window-button {
+  width: var(--window-button-width);
+  height: var(--window-button-height);
+  padding: 0;
+  flex: none;
+  box-sizing: border-box;
+  background: var(--face);
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+}
+
+.window-button:active {
+  background: var(--face-pressed);
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
+}
+
+.window-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.window-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+}
+
+.window-progress {
+  width: 60%;
+  height: 14px;
+  background: var(--well);
+  border: var(--border-width) solid var(--line);
+  overflow: hidden;
+}
+
+.window-progress > span {
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--select);
+  animation: window-progress 1.2s steps(6) infinite;
+}
+
+@keyframes window-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window-progress > span {
+    animation: none;
+  }
+}
+
+html[data-busy],
+html[data-busy] * {
+  cursor: url('/cursors/hourglass.svg') 8 8, progress !important;
+}
+
+@media (max-width: 640px) {
+  [data-default-window] {
+    display: none;
+  }
+
+  .window-button[data-action='maximize'],
+  .window-button[data-action='restore'] {
+    display: none;
+  }
+}
