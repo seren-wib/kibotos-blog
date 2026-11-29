@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { LOCALES, type Locale } from '@/content/types';
 import { Backdrop } from '@/scene/Backdrop';
 import { SceneProvider } from '@/scene/SceneProvider';
+import { Analytics } from '@/shell/Analytics';
 import { getShellData } from '@/shell/data';
 import { Desktop } from '@/shell/Desktop';
 import { ShellProvider } from '@/shell/ShellProvider';
@@ -48,6 +49,7 @@ export default async function LocaleLayout({
             </ShellWindows>
           </ShellProvider>
         </SceneProvider>
+        <Analytics />
       </body>
     </html>
   );
