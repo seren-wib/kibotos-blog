@@ -106,7 +106,7 @@
 | `FR-256 ConsentCard has no button other than accept and reject` | FR-256 | 카드 안 `button`이 "수락"과 "거부" 둘뿐이다 |
 | `FR-257, FR-258 ConsentCard is rendered only while consent is unset` | FR-257, FR-258 | 상태가 `unset`이면 보이고, "수락"이나 "거부"를 누르면 사라지며, `accepted`나 `rejected`로 시작하면 처음부터 없다 |
 | `FR-259 AdSlot renders nothing unless consent is accepted` | FR-259 | 광고 설정 값이 있어도 `unset`과 `rejected`에서는 아무것도 그리지 않고 script 요소를 붙이지 않는다. `accepted`에서는 그린다 |
-| `FR-260 the cookie analytics component adds its script only when consent is accepted` | FR-260 | `unset`과 `rejected`에서는 script 요소가 없고 `accepted`에서만 있다. 도구가 정해지지 않아 (SPMP 8.2) 자리 표시 출처로 동의 상태를 보는지만 확인한다. 실제 출처의 행은 도구가 정해지면 더한다 |
+| `FR-260, FR-263, FR-265 Ga4 adds the gtag script only with a measurement ID and accepted consent` | FR-260, FR-263, FR-265 | 측정 ID가 있고 동의가 `accepted`일 때만 gtag script 요소가 하나 붙는다. `unset`, `rejected`, 측정 ID 없음에서는 붙지 않는다 |
 | `FR-214 the info dialog shows logo, name, tagline, repo link and font licence` | FR-214 | 다섯 요소가 있고 레포 링크의 `href`가 사이트 설정의 레포 주소다 |
 | `FR-219 the properties dialog shows name, kind, address and the post count of a folder` | FR-219 | `dev` 폴더 아이콘의 대화상자에 이름, "폴더", 주소, 준 글 수가 있다 |
 
@@ -208,7 +208,7 @@
 | `FR-116 the dialog's posts button opens the posts window` | FR-116 | 글 목록 창이 열려 있다 |
 | `FR-169 the favicon has a transparent corner` | FR-169 | favicon을 Canvas에 그려 읽은 모서리 픽셀의 alpha가 0이다 |
 | `FR-175 one analytics report is sent per screen and per window address change` | FR-175 | 빌드된 HTML에 가짜 token이 든 beacon script 요소가 하나 있다. 대역 beacon이 센 값으로, 글 주소를 열면 문서 열림 1번, 홈에서 글 창을 열면 `history.pushState` 호출이 1번 더다. 이 테스트가 보는 것은 사이트가 `pushState`를 몇 번 부르는지까지다. 실제 beacon이 보고 요청을 몇 건 보내는지는 8절 13이 본다 |
-| `NFR-30 browsers that have not accepted hold no cookie and only the documented keys` | NFR-30 | 저장소가 빈 브라우저와 거부한 브라우저로 화면을 돈 뒤(기본 빌드와 광고 빌드 둘 다) `document.cookie`가 비어 있고 localStorage의 키가 SDD 6.5의 키뿐이다. 외부 script는 대역이므로, 실제 도구가 남기는 것은 8절 13과 22가 본다 |
+| `NFR-30 browsers that have not accepted hold no cookie and only the documented keys` | NFR-30 | 저장소가 빈 브라우저와 거부한 브라우저로 화면을 돈 뒤(기본 빌드와 광고 빌드 둘 다) `document.cookie`가 비어 있고 localStorage의 키가 SDD 6.5의 키뿐이다. 외부 script는 대역이므로, 실제 도구가 남기는 것은 8절 13, 22, 25가 본다 |
 
 #### 공지, 부팅 화면, 우클릭 메뉴
 
@@ -251,9 +251,9 @@
 | `FR-222 clicks outside the moon and in the day scene are not counted` | FR-222 | Light에서 해 자리를 다섯 번, Dark에서 달 바깥을 다섯 번 눌러도 토끼가 없다 |
 | `FR-223 the rabbit keeps pounding, and holds still under reduced motion` | FR-223 | clock으로 멈춘 두 시점의 토끼 영역 픽셀이 다르고, 모션 줄이기에서는 같다 |
 
-#### 광고 단위와 개인정보 동의 (광고 빌드)
+#### 광고 단위, 개인정보 동의, GA4 (광고 빌드)
 
-가짜 광고 설정 값을 준 빌드에서 돈다. 표의 "수락한 브라우저"는 `addInitScript`로 localStorage `consent`에 `accepted`를 넣고 시작한 것이고, "거부한 브라우저"는 `rejected`를 넣은 것이며, "선택 전"은 저장소가 빈 것이다 (1.2).
+가짜 광고 설정 값과 가짜 GA4 측정 ID를 준 빌드에서 돈다. "기본 빌드"라고 적은 행만 기본 빌드에서 돈다. 표의 "수락한 브라우저"는 `addInitScript`로 localStorage `consent`에 `accepted`를 넣고 시작한 것이고, "거부한 브라우저"는 `rejected`를 넣은 것이며, "선택 전"은 저장소가 빈 것이다 (1.2).
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
@@ -263,7 +263,13 @@
 | `FR-230 the ad script is requested only on screens with a post window` | FR-230 | 수락한 브라우저에서 홈, 카테고리 폴더, 용어사전 주소를 열어 둔 동안 AdSense 출처 요청이 0건이고, 글 창을 열면 생긴다 |
 | `FR-231 an unfilled ad slot collapses with its label` | FR-231 | 수락한 브라우저에서 광고 단위에 `data-ad-status="unfilled"`를 넣으면 그 단위와 표시의 높이가 0이다 |
 | `FR-259 unset and rejected browsers get no ad slot and no AdSense request` | FR-259 | 선택 전 브라우저와 거부한 브라우저로 글 창을 열면 AdSense 출처로 나가는 요청이 0건이고 광고 단위 요소가 없다. 수락한 브라우저에서는 요청이 생긴다 |
-| `FR-260 a rejected browser has an empty document.cookie` | FR-260 | 거부한 브라우저로 화면을 돈 뒤 `document.cookie`가 비어 있다. 쿠키를 쓰는 분석 도구의 출처로 나가는 요청 0건은 도구가 정해진 뒤 그 출처로 더한다. 쿠키를 쓰지 않는 집계의 대역 beacon(FR-175)은 거부해도 불린다 |
+| `FR-229 an accepted browser on the default build sees no ad slot` | FR-229 | 기본 빌드에서 동의를 수락한 브라우저로 글 창을 열어도 광고 단위 요소와 AdSense script가 0개다 |
+| `FR-260 unset and rejected browsers send nothing to GA4` | FR-260 | 저장소가 빈 브라우저와 거부한 브라우저로 화면을 돈 뒤 `www.googletagmanager.com`과 `*.google-analytics.com`으로 나가는 요청이 0건이고 `document.cookie`가 비어 있다. 대역 beacon(FR-175)은 선택과 무관하게 불린다 |
+| `FR-263 an accepted browser requests the gtag script once` | FR-263 | 수락한 브라우저로 홈을 열면 gtag script 요청이 1건이다. 창을 더 열어도 늘지 않는다 |
+| `FR-264 one page view is sent per window address change` | FR-264 | 수락한 브라우저에서 글 창 두 개를 차례로 열면 기록된 화면 조회가 첫 화면 것까지 3건이고 주소가 각각 다르다 |
+| `FR-265 an accepted browser on the default build sends nothing to GA4` | FR-265 | 측정 ID 없는 기본 빌드에서 수락한 브라우저로 홈을 열면 GA4 출처로 나가는 요청이 0건이다 |
+| `FR-266 a search word never reaches GA4` | FR-266 | 수락한 브라우저에서 `tailscale`을 검색하면 가로챈 GA4 요청의 주소와 본문 어디에도 그 낱말이 없다. 용어 주소의 `#<slug>`도 없다 |
+| `FR-267 the site sends no event other than page_view` | FR-267 | 수락한 브라우저에서 바깥 링크를 누르고 검색칸을 제출해도 기록된 이벤트 이름이 화면 조회(`page_view`)뿐이다. 허용되는 이름은 `page_view`, `scroll`, `user_engagement`, `first_visit`, `session_start`다. gtag script가 대역이라 이 테스트가 볼 수 있는 것은 사이트 코드가 직접 부른 것뿐이다. 실제 script가 스스로 보내는 이벤트와 속성 쪽 자동 측정 설정은 8절 25가 본다 |
 | `FR-255 the consent card shows on a first visit` | FR-255 | 저장소가 빈 브라우저로 홈을 열면 카드가 보이고 네 요소가 있다. 방침 링크의 `href`가 `/<locale>/privacy/`다 |
 | `FR-256 the consent card stays across windows and reloads until a choice is made` | FR-256 | 카드가 보이는 채로 글 창을 열고 닫고 문서를 다시 불러와도 카드가 있다 |
 | `FR-257 accepting closes the card for this and later visits` | FR-257 | 수락 뒤 카드가 없고, 문서를 다시 불러와도 없다 |

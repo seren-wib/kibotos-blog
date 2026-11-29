@@ -5,7 +5,7 @@
 앱을 띄우는 방법은 다음과 같다.
 
 - 빌드 한 벌: `tests/build/`의 global setup이 `CONTENT_DIR=tests/fixtures/content`, 가짜 `NEXT_PUBLIC_CF_BEACON_TOKEN`, 임시 `OG_CACHE_DIR`로 `npm run build`를 한 번 돌리고 `next start`를 빈 포트에 띄운다. 테스트는 그 포트에 `fetch`를 `redirect: 'manual'`로 보낸다. 끝나면 프로세스를 내린다.
-- 광고 빌드: `npm run test:ads`가 가짜 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE`을 더해 한 번 더 빌드한다. 3.6의 "광고 빌드" 행과 4.2의 광고와 동의 행이 이 빌드에서 돈다.
+- 광고 빌드: `npm run test:ads`가 가짜 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE`과 가짜 `NEXT_PUBLIC_GA_MEASUREMENT_ID`를 더해 한 번 더 빌드한다. GA4 테스트도 이 빌드를 쓴다 (1.2). 3.6의 "광고 빌드" 행과 4.2의 광고와 동의 행이 이 빌드에서 돈다.
 - 깨진 콘텐츠: fixture 폴더를 임시 폴더로 복사하고 깨진 파일 하나를 더한 뒤, 그 폴더를 `CONTENT_DIR`로 주고 `npm run check:content`나 `npm run generate`를 자식 프로세스로 돌린다. 종료 코드와 출력을 본다.
 - 배포 명령: 임시 폴더에 배포 루트(`repo/`, `releases/`, `current`, `env`, `nodes`)를 만들고, `PATH` 앞에 가짜 `git`, `npm`, `systemctl`, `nginx`, `curl`, `ssh`, `rsync`를 둔다. 가짜 명령은 부른 인자를 기록하고 테스트가 정한 종료 코드를 준다. 실제 프로세스, nginx, Cloudflare는 없다.
 
@@ -93,14 +93,16 @@
 | `NFR-29 post responses carry the four security headers` | NFR-29 | `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options`가 있다 |
 | `NFR-20 no internal link in the built site is broken` | NFR-20 | 사이트맵의 화면에서 모은 사이트 안 링크를 전부 요청해 4xx·5xx가 0건이다 |
 
-### 3.6 광고 단위 (빌드 두 벌)
+### 3.6 광고 단위와 GA4 (빌드 두 벌)
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
-| `FR-229 the default build has no ad slot and no AdSense script` | FR-229 | 광고 설정 값 없는 빌드의 글 HTML에 광고 단위 요소와 AdSense script가 0개다 |
+| `FR-229 the default build's server HTML has no ad slot and no AdSense script` | FR-229 | 광고 설정 값 없는 빌드의 글 HTML에 광고 단위 요소와 AdSense script가 0개다. 동의를 수락한 브라우저에서도 없는 것은 4.2가 본다 |
 | `FR-259 the ad build's server HTML has no ad slot and no AdSense script` | FR-259 | 광고 빌드의 글 주소를 `fetch`로 받은 HTML에 광고 단위 요소와 AdSense script가 0개다. 서버는 방문자의 동의를 모르므로 서버 HTML은 선택 전과 같다 (SDD 4.10.12). 광고가 그려지는 것(FR-149, FR-227, FR-228)은 동의를 수락한 브라우저에서 4.2가 본다 |
 | `FR-190 no page turns on auto ads` | FR-190 | 광고 빌드의 모든 화면 HTML과 `.next/static`의 JavaScript 묶음에 `enable_page_level_ads`, `data-overlays`, `data-ad-frequency-hint`가 없다. 광고 요소는 브라우저에서 그려지므로 묶음도 본다. 계정 설정은 8절에서 눈으로 본다 |
-| `NFR-10 the ad build adds the AdSense origin to the CSP` | NFR-10 | 광고 빌드의 CSP에만 AdSense 출처가 있다 |
+| `NFR-10 the ad build adds the AdSense origin to the CSP` | NFR-10 | 광고 빌드의 CSP에만 AdSense 출처와 GA4 출처(SDD 9.1)가 있다 |
+| `FR-263, FR-265 no server HTML carries the gtag script` | FR-263, FR-265 | 기본 빌드와 광고 빌드의 서버 HTML에 gtag script 요소가 0개다. 동의가 브라우저에만 있어 서버는 넣지 않는다 (SDD 4.10.13) |
+| `FR-268 the policy mentions giscus, GitHub and the login session` | FR-268 | 방침 HTML에 giscus, GitHub, 로그인 세션을 말하는 문단이 있다 |
 
 ### 3.7 배포 명령 (가짜 명령)
 
@@ -126,12 +128,12 @@ Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 �
 | `NFR-22 check:assets finds no picture, font or cursor missing from the asset list` | NFR-22 | `docs/assets.md`와 `public/`의 파일을 대조해 빠진 것이 0개다 |
 | `NFR-23 check:test-names finds no test without a requirement ID` | NFR-23 | Vitest와 Playwright가 찍은 테스트 이름 중 요구사항 ID로 시작하지 않는 것이 0개다 |
 | `NFR-32 check:strings finds no Hangul literal outside the dictionaries` | NFR-32 | 사전 파일 밖 컴포넌트 소스의 한글 문자열 리터럴이 0개다 |
-| `DR-17 check:collected finds no CSP origin missing from the collected list` | FR-251 | 기본 빌드와 광고 빌드의 CSP 외부 출처마다 `collected.ts`에 그 도구의 줄이 있다. 없으면 0이 아닌 코드로 끝나고 출처가 출력된다 |
+| `DR-17 check:collected finds no CSP origin missing from the collected list` | FR-251 | 기본 빌드의 CSP와, 광고 설정 값과 GA4 측정 ID를 준 CSP의 외부 출처마다 `collected.ts`에 그 도구의 줄이 있다. AdSense와 GA4의 줄이 여기서 확인된다. 없으면 0이 아닌 코드로 끝나고 출처가 출력된다 |
 | `NFR-11 check:repo and gitleaks find no secret or internal address` | NFR-11 | gitleaks 0건, 사설 IP 대역과 tailnet 주소 패턴 0건이다 |
 
 - `check:assets` (NFR-22): `public/`에서 git에 든 그림, 글꼴, 커서 파일만 본다. 빌드가 만드는 것(`public/og/`, `public/data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `static/images` 연결)은 뺀다 (SDD 2.1). 그 파일들은 콘텐츠에서 나온 것이라 자산 목록의 대상이 아니다.
 - `check:strings` (NFR-32): 정규식이 아니라 TypeScript compiler API로 소스를 읽어 AST에서 찾는다. 보는 노드는 문자열 리터럴, template literal, JSX 안의 글자(JSXText), `aria-label`과 `title` 같은 JSX 속성 값이다. 주석은 AST에 없어서 걸리지 않는다. 대상은 `src/`에서 `src/i18n/`의 사전 파일을 뺀 것이다.
-- `check:collected` (DR-17): `scripts/check-collected.ts`가 `contentSecurityPolicy`가 만든 값에서 외부 출처를 뽑아 `missingCollectedTools`에 넘긴다. 광고 설정 값을 준 경우와 안 준 경우를 둘 다 본다. 외부 출처를 더하고 목록을 안 고친 PR이 여기서 실패한다. CSP에 출처가 드러나지 않는 수집은 이 검사가 못 본다 (1.5).
+- `check:collected` (DR-17): `scripts/check-collected.ts`가 `contentSecurityPolicy`가 만든 값에서 외부 출처를 뽑아 `missingCollectedTools`에 넘긴다. 광고 설정 값과 GA4 측정 ID를 준 경우와 안 준 경우를 둘 다 본다. 외부 출처를 더하고 목록을 안 고친 PR이 여기서 실패한다. CSP에 출처가 드러나지 않는 수집은 이 검사가 못 본다 (1.5).
 - `check:repo` (NFR-11): git에 든 파일 전체(문서와 테스트 포함)에서 다음 패턴을 찾는다. `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`(tailnet이 쓰는 대역)에 드는 IPv4 주소와 `.ts.net`으로 끝나는 이름이다. 문서에 예시로 적어야 하는 값은 `scripts/check-repo.allow`에 파일 경로와 값을 한 줄씩 적어 허용하고, 이 파일을 고치는 PR은 리뷰에서 줄마다 본다.
 - gitleaks (NFR-11): PR에서는 그 PR의 커밋 범위를, `main` push에서는 전체 이력을 본다. 전체 이력을 보려면 checkout이 `fetch-depth: 0`이어야 한다. 규칙과 허용 목록은 `.gitleaks.toml` 하나에 둔다.
 - 패턴으로 못 잡는 것: 알려진 접미사가 없는 내부 host 이름(기기 이름, 사설 DNS 이름)은 어떤 패턴에도 걸리지 않는다. 이것은 PR 리뷰에 기댄다. NFR-11의 "0건"은 위 패턴과 gitleaks 규칙에 대한 것이다.

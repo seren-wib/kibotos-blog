@@ -109,7 +109,7 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-165 legacyRedirects strips page numbers in one step` | FR-165 | 쪽 번호 주소 세 형식이 쪽 번호를 뗀 주소로 가고, 옛 규칙이 쪽 번호 주소로 보내던 20개의 목적지에 쪽 번호가 없다 |
 | `FR-164 normalizePath adds /kr and the trailing slash in one step` | FR-164 | `/about`, `/glossary`, `/blog/dev/git/`가 `/kr/...`로 바뀐다 |
 | `NFR-29 responseHeaders sets the four security headers` | NFR-29 | 네 헤더가 SDD 9.2의 값이다 |
-| `NFR-10 contentSecurityPolicy allows only the listed origins` | NFR-10 | 외부 출처가 giscus, Compiler Explorer, 방문 분석 도구뿐이고, 광고 설정 값을 줄 때만 AdSense 출처가 들어간다 |
+| `NFR-10 contentSecurityPolicy allows only the listed origins` | NFR-10 | 외부 출처가 giscus, Compiler Explorer, 방문 분석 도구뿐이고, 광고 설정 값을 줄 때만 AdSense 출처가, GA4 측정 ID를 줄 때만 GA4 출처가 들어간다. 두 값을 따로 줘도 각자의 출처만 더해진다 |
 
 ### 2.6 부가 화면
 
@@ -125,6 +125,8 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-218 iconPath returns the window address, or home for the latest posts icon` | FR-218 | 용어사전은 `/<locale>/glossary/`, 최신 글은 홈 주소다 |
 | `FR-227 inArticleAdIndex points before the second h2 only with three or more` | FR-227 | h2가 3개면 둘째 h2 자리, 2개면 없음이다 |
 | `DR-17 missingCollectedTools lists CSP origins that have no line in the collected list` | FR-251 | 목록에 줄이 없는 외부 출처를 주면 그 출처가 나오고, 전부 있으면 빈 배열이다 |
+| `FR-266 ga4Location strips the query and the hash` | FR-266 | `/kr/search/?q=tailscale`과 `/kr/glossary/#tailscale`을 주면 query와 hash가 없는 절대 주소가 나온다. 던지지 않는다 |
+| `FR-261 clearConsent removes the GA cookies of this site` | FR-261 | `_ga`와 `_ga_`로 시작하는 쿠키가 있는 가짜 문서에서 부르면 그 쿠키를 지우는 값이 쓰인다 (SDD 4.10.12) |
 | `FR-255 readConsent returns unset for a missing, broken or unreadable value` | FR-255 | 값이 없거나 JSON이 아니거나 저장소가 던지면 `unset`이다 |
 | `FR-257, FR-258 writeConsent stores the choice with the date and readConsent returns it` | FR-257, FR-258 | `accepted`나 `rejected`를 쓰면 `consent`에 `{ choice, date }`가 있고 읽은 값이 그 선택이다. 쓰기에 실패해도 던지지 않는다 |
 | `FR-261 clearConsent removes the stored choice` | FR-261 | 지운 뒤 읽은 값이 `unset`이다 |
