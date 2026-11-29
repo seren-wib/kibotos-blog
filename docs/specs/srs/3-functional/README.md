@@ -15,7 +15,7 @@ FR 하나에 기능 하나를 적는다. 검증은 테스트가 확인하는 관
 | [9-seo.md](9-seo.md) | 주소와 검색 색인 | FR-117 ~ FR-134, FR-162 ~ FR-169, FR-172, FR-175 |
 | [10-content.md](10-content.md) | 콘텐츠 읽기와 반영 | FR-135 ~ FR-141, FR-170 ~ FR-171 |
 | [11-extras.md](11-extras.md) | 부가 화면 (공지, 부팅, 우클릭, NEW!, 달토끼, 공유 카드, 광고) | FR-142 ~ FR-149, FR-189 ~ FR-231, FR-242 ~ FR-247, FR-269 |
-| [12-operations.md](12-operations.md) | 점검 화면의 블로그 쪽 동작 (2026-11-30 변경. 이전에는 "점검 화면과 노드", FR-232 ~ FR-241, FR-248이었다. FR-238 ~ FR-241은 지웠고 FR-232 ~ FR-236은 seren-infra로 옮겼다) | FR-232 ~ FR-237, FR-248 |
+| [12-operations.md](12-operations.md) | 점검 화면 (2026-11-30 변경. 이전에는 "점검 화면과 노드"였다. FR-238 ~ FR-241은 지웠고 FR-232 ~ FR-236은 seren-infra로 옮겼다. 지운 행도 파일에 남아 범위에 든다) | FR-232 ~ FR-241, FR-248 |
 | [13-privacy.md](13-privacy.md) | 개인정보처리방침과 동의 (2026-11-29 추가) | FR-249 ~ FR-268, FR-270 ~ FR-271 |
 | [14-build.md](14-build.md) | 빌드와 배포 (2026-11-30 추가) | FR-272 ~ FR-278 |
 | [15-contract.md](15-contract.md) | 인프라 contract (2026-11-30 추가) | FR-279 ~ FR-287 |
