@@ -41,6 +41,7 @@
 | `FR-280 the liveness path answers 200 with no-store` | `tests/deploy/image/container.test.ts` | FR-280 | 통과 (#43) |
 | `NFR-39 node in the image is major 24` | `tests/deploy/image/container.test.ts` | NFR-39 | 통과 (#43) |
 | `NFR-42 the container runs as a non-root user` | `tests/deploy/image/container.test.ts` | NFR-42 | 통과 (#43) |
+| `NFR-42 the source uses neither draft mode nor server actions` | `tests/unit/deploy/next-keys.test.ts` | NFR-42 | 통과 (#43) |
 | `NFR-42 no image layer holds a secret` | `tests/deploy/image/secrets.test.ts` | NFR-42 | 통과. 허용 목록은 Next.js가 빌드마다 만드는 키 파일 셋과 base image의 Node.js 헤더 폴더다 (3.9) (#43) |
 | `NFR-44 the container writes no request line to stdout` | `tests/deploy/image/container.test.ts` | NFR-44 | 통과 (#43) |
 
