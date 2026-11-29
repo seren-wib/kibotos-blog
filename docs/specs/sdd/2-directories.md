@@ -38,7 +38,7 @@ kibotos-blog/
   Dockerfile        # 블로그 image (2026-11-30 추가, 4.9.1)
   deploy/           # 빌드 Job이 도는 script(build/), 운영자 명령 build.sh, tools image, cache 비우기 script, edge 규칙 목록 cloudflare.yaml. hostname, 주소, 계정 ID는 들어가지 않는다. Kubernetes manifest는 seren-infra 레포 projects/kibotos-blog/에 있다 (4.9) (2026-11-30 변경. 이전에는 서버에서 도는 배포 명령과 systemd·nginx 설정 틀)
                     # (2026-11-30 뺌) workers/maintenance/: 점검 화면 Worker는 seren-infra 공용 Worker로 갔다
-  public/           # 레포에 든 정적 파일: 글꼴, 바탕 장면 그림, 로고, 아이콘, 커서, favicon, ads.txt, robots.txt, healthz.txt(2026-11-30 추가, 4.9.3), 플레이그라운드 실행 엔진
+  public/           # 레포에 든 정적 파일: 글꼴, 바탕 장면 그림, 로고, 아이콘, 커서, favicon, ads.txt, robots.txt, healthz.txt(2026-11-30 추가, 4.9.3). 플레이그라운드 실행 엔진은 빌드가 `node_modules`에서 복사한다 (2026-11-30 변경. 이전에는 레포에 든 파일 목록에 있었다. 4.6.4 (Claude Opus 5.5 결정, 2026-11-30))
   tests/            # 테스트. 이름은 요구사항 ID로 시작한다 (NFR-23)
     unit/ build/ deploy/ components/ screen/ e2e/   # 계층마다 폴더 하나 (2026-11-29 추가, STP 1.1). deploy/는 Dockerfile과 빌드 Job script의 테스트다 (2026-11-30 변경. 이전에는 배포 명령의 테스트)
     fixtures/content/   # 테스트용 콘텐츠 폴더 (NFR-25)
@@ -62,8 +62,9 @@ kibotos-blog/
 | Galmuri11 woff2 2개 (400, 700 ~ 900) | `public/fonts/` | npm `galmuri` 2.40.3, OFL |
 | DotGothic16 woff2 | `public/fonts/` | OFL. Google Fonts에서 받지 않는다 (12.1) |
 | "AI 생성" 칩의 로봇 그림 같은 작은 아이콘 | 컴포넌트 안 inline SVG | 직접 그린 것 |
+| 바탕화면 아이콘 5종(최신 글, 용어사전, 플레이그라운드, 프로필, 카테고리 폴더), 폴더 창의 큰 폴더 아이콘과 16px 파일 아이콘 | `public/icons/` (`latest.svg`, `glossary.svg`, `playground.svg`, `profile.svg`, `folder.svg`, `folder-large.svg`, `file.svg`) | 직접 그린 SVG 도트 그림(`rect`만, `shape-rendering="crispEdges"`, 토큰 색). 바탕화면 아이콘은 `DesktopIcon`의 `<img>`, 폴더 창 아이콘은 `folder.css`의 배경 그림이다. 프로필 아이콘은 시안처럼 로고 PNG를 넣지 않고 졸라맨을 도트로 새로 찍었다 (2026-11-30 추가, Claude Opus 5.5 결정, 개발자 위임) |
 
-빌드가 `public/` 아래에 만드는 것(`data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `og/`, `static/images` 복사본)은 git에 넣지 않는다. (2026-11-30 변경. 이전에는 `static/images` 연결) (2026-11-29 변경. `og/`를 더했다)
+빌드가 `public/` 아래에 만드는 것(`data/`, `feed.xml`, `en/feed.xml`, `tags/`, `en/tags/`, `sitemap.xml`, `og/`, `static/images` 복사본, `static/playground/` 엔진 복사본)은 git에 넣지 않는다. (2026-11-30 변경. `static/playground/`를 더했다 (Claude Opus 5.5 결정, 2026-11-30)) (2026-11-30 변경. 이전에는 `static/images` 연결) (2026-11-29 변경. `og/`를 더했다)
 
 ### 2.2 콘텐츠 폴더
 

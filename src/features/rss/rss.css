@@ -1,0 +1,105 @@
+/* RSS window (SDD 7.9). Colors and sizes come from tokens.css only. */
+
+.rss-window {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--well);
+  color: var(--ink);
+}
+.rss-window ul,
+.rss-window ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rss-feeds li {
+  display: grid;
+  grid-template-columns: minmax(8em, 14em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--list-gap);
+  min-height: var(--list-row);
+  padding: 2px var(--list-gap);
+  border-bottom: var(--border-width) solid var(--line);
+}
+.rss-feeds li.is-chosen {
+  background: var(--select);
+  color: var(--title-ink);
+}
+.rss-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.rss-feeds li.is-chosen .rss-name {
+  font-weight: bold;
+}
+.rss-address {
+  overflow: hidden;
+  font-family: ui-monospace, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rss-button {
+  height: var(--list-row);
+  padding: 0 12px;
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+  background: var(--face);
+  color: var(--ink);
+  font: inherit;
+  white-space: nowrap;
+}
+.rss-button:active {
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
+  background: var(--face-pressed);
+}
+
+.rss-preview {
+  flex: 1;
+  border-top: var(--border-width) solid var(--line);
+}
+.rss-heading {
+  margin: 0;
+  padding: var(--list-gap);
+  font-size: inherit;
+  font-weight: bold;
+}
+.rss-note {
+  margin: 0;
+  padding: 4px var(--list-gap);
+  color: var(--ink-sub);
+}
+.rss-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--list-gap);
+  min-height: var(--list-row);
+  padding: 2px var(--list-gap);
+}
+.rss-items a {
+  color: var(--link);
+}
+.rss-items time {
+  flex: none;
+  color: var(--ink-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone: the address goes under the name and the copy button (FR-176). */
+@media (max-width: 640px) {
+  .rss-feeds li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rss-address {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

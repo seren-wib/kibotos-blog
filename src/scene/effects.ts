@@ -2,20 +2,21 @@ import { celestialPosition, PICTURE_W, visibleRect } from './geometry';
 import type { Scene, Theme, View } from './types';
 
 // Periods and counts of the light effects (SDD 4.11.3). Times in ms, places in picture cells.
-export const GLOW_PERIOD = 8_000;
-export const GLOW_BASE = 9;
-export const GLOW_AMP = 2;
+// Canvas v49 writes the waves as sin(t * k) with t in seconds; the period is 2π / k (k = 1.4, 1.1, 0.5 ~ 3).
+export const GLOW_PERIOD = 4_488;
+export const GLOW_BASE = 10;
+export const GLOW_AMP = 1;
 export const STAR_COUNT = 150;
-export const STAR_PERIOD_MIN = 2_000;
-export const STAR_PERIOD_MAX = 7_000;
+export const STAR_PERIOD_MIN = 2_094;
+export const STAR_PERIOD_MAX = 12_566;
 /** Stars sit in the sky band, the top part of the picture. */
 export const STAR_SKY_H = 42;
 export const METEOR_GAP_MIN = 4_000;
 export const METEOR_GAP_MAX = 10_000;
-export const METEOR_DURATION = 800;
+export const METEOR_DURATION = 700;
 export const METEOR_TRAVEL = 28;
 export const METEOR_LENGTH = 10;
-export const BARN_PERIOD = 5_000;
+export const BARN_PERIOD = 5_712;
 export const RABBIT_FRAME = 400;
 
 const SEED_STARS = 0x5eed01;
@@ -89,7 +90,7 @@ export function sceneAt(theme: Theme, t: number, view: View, rabbit: boolean): S
       ? _stars().map((s) => ({ x: s.x, y: s.y, alpha: 0.55 + 0.45 * wave(t, s.period, s.phase) }))
       : [],
     meteors: night ? meteors(t, view) : [],
-    barn: night ? 0.7 + 0.3 * wave(t, BARN_PERIOD) : null,
+    barn: night ? 0.5 + 0.5 * wave(t, BARN_PERIOD) : null,
     rabbit: night && rabbit ? { frame: (Math.floor(t / RABBIT_FRAME) % 2) as 0 | 1 } : null,
   };
 }

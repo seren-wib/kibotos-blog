@@ -1,0 +1,223 @@
+/* Playground window (SDD 7.11) and the post embeds that share its parts (SDD 7.6).
+   Colors and sizes come from tokens.css only. */
+
+.playground-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--face);
+  color: var(--ink);
+}
+
+.playground-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--list-gap);
+  padding: var(--list-gap);
+}
+.playground-langs,
+.playground-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.playground-button {
+  min-height: var(--list-row);
+  padding: 3px 12px;
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+  background: var(--face);
+  color: var(--ink);
+  font: inherit;
+}
+.playground-button[aria-pressed='true'],
+.playground-button:active:not(:disabled) {
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
+  background: var(--face-pressed);
+}
+.playground-button[aria-pressed='true'] {
+  font-weight: bold;
+}
+.playground-button:disabled {
+  color: var(--ink-sub);
+}
+.playground-button:focus-visible {
+  outline: var(--border-width) solid var(--select);
+  outline-offset: 1px;
+}
+
+/* Only while C or C++ is chosen (SDD 7.11.2, FR-161). */
+.playground-notice {
+  margin: 0 var(--list-gap) var(--list-gap);
+  padding: 4px 8px;
+  border: var(--border-width) solid var(--line);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.playground-editor {
+  flex: 1 1 0;
+  min-height: 160px;
+  margin: 0 var(--list-gap);
+  overflow: hidden;
+  border: var(--border-width) solid var(--line);
+  background: var(--code-bg);
+}
+
+.playground-result {
+  flex: 0 0 35%;
+  min-height: 120px;
+  margin: var(--list-gap);
+  overflow: auto;
+  border: var(--border-width) solid var(--line);
+  background: var(--well);
+}
+.playground-status {
+  margin: 0;
+  padding: 8px;
+  color: var(--ink-sub);
+}
+.playground-output {
+  margin: 0;
+  padding: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--post-code-size);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.playground-stderr {
+  font-weight: bold;
+}
+.playground-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  border: 0;
+  background: var(--well);
+}
+
+/* Post embeds: a small window-shaped box (SDD 7.6). */
+.sql-playground,
+.sort-visualizer {
+  margin: var(--post-gap) 0;
+  border: var(--border-width) solid var(--line);
+  background: var(--face);
+  color: var(--ink);
+}
+.embed-title {
+  padding: 2px 8px;
+  background: var(--title-bar);
+  color: var(--title-ink);
+  font-weight: bold;
+}
+.embed-body .playground-bar {
+  padding: 0 0 var(--list-gap);
+}
+.embed-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--list-gap);
+  padding: var(--list-gap);
+}
+.embed-body .playground-notice,
+.embed-body .playground-result {
+  margin: 0;
+}
+.embed-body .playground-result {
+  flex: none;
+  min-height: 0;
+  max-height: 320px;
+}
+.playground-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: var(--border-width) solid var(--line);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--post-code-size);
+  line-height: 1.6;
+  resize: vertical;
+}
+.playground-textarea:focus-visible {
+  outline: var(--border-width) solid var(--select);
+}
+
+.sort-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 200px;
+  padding: 8px;
+  border: var(--border-width) solid var(--line);
+  background: var(--well);
+}
+.sort-bars [data-bar] {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 1.4em;
+  border: var(--border-width) solid var(--line);
+  background: var(--level-1);
+  color: var(--ink);
+  font-size: var(--post-small-size);
+  transition: height 0.12s;
+}
+.sort-bars [data-bar='cmp'],
+.sort-legend [data-legend='compare']::before {
+  background: var(--level-2);
+}
+.sort-bars [data-bar='swap'],
+.sort-legend [data-legend='swap']::before {
+  background: var(--level-3);
+}
+.sort-bars [data-bar='sorted'],
+.sort-legend [data-legend='sorted']::before {
+  background: var(--face-pressed);
+}
+.sort-caption {
+  margin: 0;
+  color: var(--ink-sub);
+}
+.sort-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sort-legend li::before {
+  content: '';
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 4px;
+  border: var(--border-width) solid var(--line);
+  background: var(--level-1);
+  vertical-align: -0.1em;
+}
+.sort-problems {
+  margin: 0;
+  padding-left: 1.2em;
+  font-weight: bold;
+}
+.sort-code pre {
+  max-height: 320px;
+  margin: 4px 0 0;
+  padding: 8px;
+  overflow: auto;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-size: var(--post-code-size);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sort-bars [data-bar] {
+    transition: none;
+  }
+}

@@ -3,7 +3,7 @@ import { slug } from 'github-slugger';
 import { getGlossary } from '../content/glossary';
 import { getPosts, toMeta } from '../content/posts';
 import { getTree } from '../content/tree';
-import type { Locale } from '../content/types';
+import { LOCALES, type Locale } from '../content/types';
 import type { FeedRef, ShellData } from './types';
 
 const LATEST = 50;
@@ -21,8 +21,11 @@ export async function buildShellData(locale: Locale): Promise<ShellData> {
   const [tree, posts, glossary] = await Promise.all([getTree(locale), getPosts(locale), getGlossary()]);
   const byDate = [...posts].sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order);
   const tags = [...new Set(posts.flatMap((p) => p.tags.map((t) => slug(t))))].sort();
+  // Both languages' full feeds, this language's first, then this language's tag feeds (SDD 4.6.2, FR-92).
+  const other = LOCALES.find((l) => l !== locale) ?? locale;
   const feeds: FeedRef[] = [
-    { id: 'all', label: 'all', url: feedUrl(locale), locale },
+    { id: `all:${locale}`, label: 'all', url: feedUrl(locale), locale },
+    { id: `all:${other}`, label: 'all', url: feedUrl(other), locale: other },
     ...tags.map((tag) => ({ id: `tag:${tag}`, label: tag, url: feedUrl(locale, tag), locale, tag })),
   ];
   return {
