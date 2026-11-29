@@ -106,6 +106,18 @@ export function initialState(pathname: string): WindowsState {
   return open(empty, { id: 'error', kind: 'error', path: null, title: windowSpec('error').titleKey });
 }
 
+/**
+ * The address turned out not to exist (`not-found.tsx`, FR-114). `initialState` already opens the
+ * error dialog for addresses no window owns; a post or folder address with an unknown slug made a
+ * direct entry window instead, which is replaced here.
+ */
+function notFound(state: WindowsState): WindowsState {
+  const kept = state.windows.filter((w) => !w.entry);
+  const hasError = kept.some((w) => w.id === 'error');
+  if (hasError && kept.length === state.windows.length) return state;
+  return open({ ...state, windows: kept }, { id: 'error', kind: 'error', path: null, title: windowSpec('error').titleKey });
+}
+
 function popstate(state: WindowsState, from: string, to: string, area?: Area): WindowsState {
   const left = windowFromPath(from);
   const next = windowFromPath(to);
@@ -153,6 +165,8 @@ export function windowsReducer(state: WindowsState, action: WindowAction): Windo
       return update(state, action.id, (w) => (w.status === 'loading' ? { status: 'error' } : null));
     case 'retry':
       return update(state, action.id, (w) => (w.status === 'error' ? { status: 'loading' } : null));
+    case 'notFound':
+      return notFound(state);
     case 'close':
       return close(state, action.id);
     case 'minimize':

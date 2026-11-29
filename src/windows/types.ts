@@ -48,6 +48,7 @@ export type WindowAction =
   | { type: 'register'; id: string; title: string; meta: WindowState['meta'] }
   | { type: 'fail'; id: string }
   | { type: 'retry'; id: string }
+  | { type: 'notFound' }
   | { type: 'close'; id: string }
   | { type: 'minimize'; id: string }
   | { type: 'toggleMaximize'; id: string }

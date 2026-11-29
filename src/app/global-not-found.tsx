@@ -5,10 +5,11 @@ import '@/styles/globals.css';
 import '@/windows/windows.css';
 import '@/features/states/states.css';
 
-// Every address no page was built for (SDD 4.1.6). Next.js serves this page as built, without the
-// shell layout (`experimental.globalNotFound`), so a 404 never renders a page on request (SDD 4.8)
-// and needs no content folder. It carries its own <html>: the 404 dialog on the sky colour. The
-// dialog picks its language from the address in the browser.
+// Addresses that match no layout (SDD 4.1.6, 4.8.1 row 10): a dotted path outside the languages such
+// as /foo.php, which proxy.ts leaves alone. Addresses under a language get the 404 inside the shell
+// (`[locale]/not-found.tsx`). Next.js draws this page without any layout (`experimental.globalNotFound`),
+// so it carries its own <html>: the 404 dialog on the sky colour. The dialog picks its language from
+// the address in the browser.
 export const metadata: Metadata = { title: '404 | kibotos.dev', robots: { index: false } };
 
 export default function GlobalNotFound() {
