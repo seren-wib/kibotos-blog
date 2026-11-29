@@ -15,7 +15,8 @@ vi.mock('@giscus/react', () => ({
 
 import { Comments } from '../../../src/features/post/Comments';
 import { CopyButton } from '../../../src/features/post/CopyButton';
-import { _resetTerms, TermPopover } from '../../../src/features/post/TermPopover';
+import { _resetGlossary } from '../../../src/features/glossary/glossaryStore';
+import { TermPopover } from '../../../src/features/post/TermPopover';
 import { Toc } from '../../../src/features/post/Toc';
 import { getDictionary } from '../../../src/i18n';
 import { intersect, observers, probe, setup, stubMedia, stubObserver } from '../features/harness';
@@ -26,7 +27,7 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   stubMedia();
   stubObserver();
-  _resetTerms();
+  _resetGlossary();
   fetchMock.mockReset();
   giscus.props.length = 0;
   vi.stubGlobal('fetch', fetchMock);

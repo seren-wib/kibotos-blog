@@ -1,34 +1,11 @@
 'use client';
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { GlossaryTerm, Locale } from '../../content/types';
+import { loadLetter } from '../glossary/glossaryStore';
 import { getDictionary } from '../../i18n';
 import { useWindowsContext } from '../../windows/useWindows';
 
-type Entry = Pick<GlossaryTerm, 'slug' | 'term' | 'categories' | 'ko' | 'en'>;
-
-// Letter files fetched once per page (SDD 4.3.9). The glossary window keeps its own store;
-// the two can share one when glossaryStore.loadLetter lands (SDD 5.4.5).
-const letters = new Map<string, Promise<Entry[]>>();
-
-/** Test hook: forget the fetched letter files. */
-export function _resetTerms() {
-  letters.clear();
-}
-
-function letterFile(letter: string): Promise<Entry[]> {
-  let got = letters.get(letter);
-  if (!got) {
-    got = fetch(`/data/glossary/${letter}.json`).then((r) => {
-      if (!r.ok) throw new Error(`glossary ${letter}: ${r.status}`);
-      return r.json() as Promise<Entry[]>;
-    });
-    got.catch(() => letters.delete(letter));
-    letters.set(letter, got);
-  }
-  return got;
-}
-
-type Open = { entry: Entry; top: number; left: number };
+type Open = { entry: GlossaryTerm; top: number; left: number };
 
 /**
  * The post body with the term link popup (SDD 4.3.6). One click handler on the body catches every
@@ -66,7 +43,8 @@ export function TermPopover({ locale, children }: { locale: Locale; children: Re
     const href = link.getAttribute('href') ?? '';
     const box = body.current.getBoundingClientRect();
     const at = link.getBoundingClientRect();
-    letterFile(letter)
+    // The letter file store is shared with the glossary window: fetched once per page (SDD 4.3.9, 5.4.5).
+    loadLetter(letter)
       .then((entries) => {
         const entry = entries.find((x) => x.slug === slug);
         if (!entry) throw new Error(`glossary ${slug}: not in ${letter}`);
