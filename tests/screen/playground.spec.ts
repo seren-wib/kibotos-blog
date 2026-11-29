@@ -185,7 +185,7 @@ test('FR-98 a JavaScript error shows in the result', async ({ page }) => {
   const content = win(page).locator('.cm-content');
   await content.click();
   await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.type('throw new Error("boom")');
+  await page.keyboard.insertText('throw new Error("boom")');
   await win(page).getByRole('button', { name: '실행' }).click();
   await expect(result(page)).toContainText('boom');
 });
