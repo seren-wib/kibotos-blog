@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, inject, it } from 'vitest';
 import { ENGINES, engineDir } from '../../../src/features/playground/engines';
 import { get, html } from './fetch';
 
@@ -35,10 +35,10 @@ describe('playground engines', () => {
       ...ENGINES.pyodide.files.map((f) => engineDir('pyodide') + f),
     ];
     for (const file of files) {
-      const response = await get(file);
+      // HEAD: the status and headers are enough; 14 MB of bodies would slow the other build tests.
+      const response = await fetch(`${inject('baseUrl')}${file}`, { method: 'HEAD' });
       expect(response.status, file).toBe(200);
       expect(response.headers.get('cache-control'), file).toBe('public, max-age=31536000, immutable');
-      await response.arrayBuffer();
     }
   });
 });

@@ -83,14 +83,30 @@ test('FR-97, FR-159 choosing a language swaps the example code and replaces the 
 
 test('FR-159 a language change leaves the address alone when another window owns it', async ({ page }) => {
   await page.goto('/kr/');
-  const taskbar = page.getByRole('toolbar', { name: '작업 표시줄' });
-  await taskbar.getByRole('button', { name: '플레이', exact: true }).click();
+  // The start menu opens windows the way that moves the address.
+  const fromMenu = async (item: string) => {
+    await page.getByRole('toolbar', { name: '작업 표시줄' }).getByRole('button', { name: '메뉴', exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: item, exact: true }).click();
+  };
+  await fromMenu('플레이그라운드');
   await expect(page).toHaveURL(/\/kr\/playground\/$/);
-  await taskbar.getByRole('button', { name: '용어사전', exact: true }).click();
+  await fromMenu('용어사전');
   await expect(page).toHaveURL(/\/kr\/glossary\/$/);
   await langButton(page, 'Python').click();
   await expect(win(page).locator('.cm-content')).toContainText('print(');
   await expect(page).toHaveURL(/\/kr\/glossary\/$/);
+});
+
+test('FR-159, FR-34 after a language change, back still closes the playground window', async ({ page }) => {
+  await page.goto('/kr/');
+  await page.getByRole('toolbar', { name: '작업 표시줄' }).getByRole('button', { name: '메뉴', exact: true }).click();
+  await page.getByRole('menu').getByRole('menuitem', { name: '플레이그라운드', exact: true }).click();
+  await expect(page).toHaveURL(/\/kr\/playground\/$/);
+  await langButton(page, 'C++').click();
+  await expect(page).toHaveURL(/\/kr\/playground\/cpp\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/kr\/$/);
+  await expect(win(page)).toHaveCount(0);
 });
 
 test('FR-99 reset brings back the example code', async ({ page }) => {
