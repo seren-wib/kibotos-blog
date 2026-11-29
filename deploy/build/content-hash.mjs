@@ -38,6 +38,18 @@ export async function contentHash(dir) {
   return list.digest('hex').slice(0, 7);
 }
 
+/**
+ * The image tag `<code sha7>-<content hash7>` (FR-273, SDD 10.2 `image.tagPattern`).
+ * @param {string} codeSha full or abbreviated commit sha, at least 7 hex characters
+ * @param {string} hash7 the result of contentHash
+ * @returns {string}
+ */
+export function imageTag(codeSha, hash7) {
+  if (!/^[0-9a-f]{7,40}$/.test(codeSha)) throw new Error(`not a commit sha: ${codeSha}`);
+  if (!/^[0-9a-f]{7}$/.test(hash7)) throw new Error(`not a content hash7: ${hash7}`);
+  return `${codeSha.slice(0, 7)}-${hash7}`;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = process.argv[2] ?? process.env.CONTENT_DIR;
   if (!dir) {
