@@ -31,8 +31,8 @@
 ### 2.2 범위 밖
 
 - 기존 글 재작성, 글 합치기, 난이도 매기기, 영어 번역: 콘텐츠 작업이라 글쓴이가 옛 레포·서버 콘텐츠 폴더에서 따로 한다. 이 프로젝트는 그 결과물을 읽어 화면에 낸다.
-- 인프라 전체: 노드 OS, 원격 접속, 방화벽, Kubernetes cluster(control plane, worker 노드, CNI, Argo CD, Gateway), Cloudflare Tunnel과 cluster 안 `cloudflared`, zone 기본 설정, 공용 점검 Worker, 시크릿 관리, cluster 백업, 백업 실행 수단(rclone, OAuth client, metric과 alert): `seren-wib/seren-infra`가 맡는다. 이 프로젝트는 블로그 image, Helm values, 빌드 Job, contract만 정한다 (2026-11-30 변경. 이전에는 "노트북 서버 OS 설치, 원격 접속, 방화벽, rclone의 Google 계정 연결: 서버 구축 작업(2026-11-28 대부분 끝)이 맡는다. 이 프로젝트는 블로그 프로세스와 배포 방식만 정한다"였다). (2026-11-29 변경. 이전에는 "백업 연결"이었다. 백업을 돌리는 작업과 그 검사는 이 프로젝트가 정한다 (SDD 4.9.7))
-- Google Cloud 프로젝트와 VM, homelab 노드 추가: seren-infra가 맡는다. control plane은 GCP가 아니라 집에 두고, GCP는 체험 크레딧 만료(2027-02-28)까지 cloud worker 실험에만 쓴다 (2026-11-30 추가). 블로그가 쓰던 GCP 프로젝트 `kibotos-blog`는 2026-11-29에 지웠다 (2026-11-29 추가) (2026-11-30 변경. 이전에는 "서버 구축 작업이 맡는다. 이 프로젝트는 그렇게 생긴 노드에 블로그를 올리고 내리는 방식만 정한다"였다)
+- 인프라 전체: 노드 OS, 원격 접속, 방화벽, Kubernetes cluster(control plane VM, worker 노드, CNI, Argo CD, Gateway), Cloudflare Tunnel과 cluster 안 `cloudflared`, zone 기본 설정, 공용 점검 Worker, 시크릿 관리, cluster 백업, 백업 실행 수단(rclone, OAuth client, metric과 alert): `seren-wib/seren-infra`가 맡는다. 이 프로젝트는 블로그 image, Helm values, 빌드 Job, contract만 정한다 (2026-11-30 변경. 이전에는 "노트북 서버 OS 설치, 원격 접속, 방화벽, rclone의 Google 계정 연결: 서버 구축 작업(2026-11-28 대부분 끝)이 맡는다. 이 프로젝트는 블로그 프로세스와 배포 방식만 정한다"였다). (2026-11-29 변경. 이전에는 "백업 연결"이었다. 백업을 돌리는 작업과 그 검사는 이 프로젝트가 정한다 (SDD 4.9.7))
+- Google Cloud 프로젝트와 VM, homelab 노드 추가: seren-infra가 맡는다. 블로그가 쓰던 GCP 프로젝트 `kibotos-blog`는 2026-11-29에 지웠다 (2026-11-29 추가) (2026-11-30 변경. 이전에는 "서버 구축 작업이 맡는다. 이 프로젝트는 그렇게 생긴 노드에 블로그를 올리고 내리는 방식만 정한다"였다)
 - 다른 side project(Stairno 등)를 같은 인프라에 올리는 일: seren-infra와 각 프로젝트가 맡는다. 블로그는 같은 cluster의 namespace 하나를 쓴다 (2026-11-30 추가)
 - failover와 load balancing: seren-infra에서 미뤘다. 다시 볼 신호는 worker 노드 2대 이상, 그리고 수익이다 (8.1). 그동안 블로그는 CDN 캐시, 점검 화면, replica 2(NFR-40)로 버틴다 (2026-11-30 추가)
 - 인프라를 다루는 블로그 글: 글쓴이 몫이다. 블로그 글은 인프라 시리즈와 블로그 리빌딩 글로 나누고 인프라 편을 먼저 쓴다 (8.1) (2026-11-30 추가)

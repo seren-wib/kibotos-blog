@@ -5,7 +5,7 @@
 | 단계 | 작업 | 산출물 | 예상 작업량 |
 | --- | --- | --- | --- |
 | 선행 (끝) | 노트북 서버 OS 설치, 원격 접속, 방화벽 | 서버 구축 기록 (레포 밖) | 끝 (2026-11-28). 이 노트북이 첫 homelab worker 노드가 된다 |
-| 선행 | seren-infra cluster: control plane(같은 날 변경. 이전에는 control plane VM. 집의 첫 homelab 노드가 worker와 같이 맡는다), worker 노드 가입, CNI, Argo CD, Gateway, Tunnel과 `cloudflared` (2026-11-30 추가) | `seren-wib/seren-infra` 문서와 설정 | seren-infra 일정. 블로그의 구현 순서 3 중 cluster 배포가 이것을 기다린다 |
+| 선행 | seren-infra cluster: control plane VM, worker 노드 가입, CNI, Argo CD, Gateway, Tunnel과 `cloudflared` (2026-11-30 추가) | `seren-wib/seren-infra` 문서와 설정 | seren-infra 일정. 블로그의 구현 순서 3 중 cluster 배포가 이것을 기다린다 |
 | 선행 (끝) | UI 시안 | Claude Design 캔버스 artboard 24개, UI 결정 기록 | 끝 (2026-11-29, 개발자 확정, 캔버스 v49) |
 | 0 계획 | 범위, 위험, 비용 (2026-11-29 변경. 이전에는 "범위, 차수, 위험, 비용"이었다) | SPMP (`docs/specs/spmp/`) | 1세션. Kubernetes 구조로 다시 쓰기 1세션 (2026-11-30 추가) |
 | 0~2 다시 쓰기 (2026-11-30 추가) | Kubernetes 구조와 레포 분리 반영. 0단계 ID 예약 → 1단계 SPMP, SRS, SDD 동시 → 2단계 STP, SIP (SDD 머지 뒤) → 3단계 README, CONTRIBUTING, 문서 목록 | 각 문서의 PR | 세션 7개 안팎 (추정) |
@@ -45,4 +45,4 @@ DNS 전환은 구현이 전부 끝나기를 기다리지 않는다. STP 인수 �
 | Cloudflare Workers 사용 (점검 화면) | 4 배포 | 무료 플랜에서 되는 것을 시험용 hostname의 Worker로 확인했다 (SDD 3.3). 블로그의 Worker와 `kibotos.dev/*` route는 안 함. 하루 요청 수는 안 쟀다 (2026-11-29 변경. 이전에는 "안 함. 무료 플랜으로 되는지는 SDD 미결"이었다). 공용 점검 Worker와 route는 seren-infra가 만든다. 블로그는 HTML과 경로 규칙만 낸다 (2026-11-30 추가) |
 | GHCR에 블로그 image push (2026-11-30 추가) | 3 구현의 순서 3 | 안 함. 빌드 Job이 쓰는 push token은 SDD 10에 이름만 둔다 |
 | seren-infra cluster와 블로그 namespace, Argo CD Application (2026-11-30 추가) | 3 구현의 순서 3, 4 배포 | 안 함. seren-infra 일정이다 |
-| Google Cloud 프로젝트와 VM | 없음 (2026-11-30 변경) | 블로그의 선행 조건이 아니다. 시험용 VM을 띄웠던 프로젝트 `kibotos-blog`는 2026-11-29 23:03 KST에 지웠다(2026-12-29까지 복구 가능). control plane은 seren-infra가 집에 둔다(같은 날 변경. 이전에는 "control plane VM은 seren-infra가 만든다"였다) (2026-11-30 변경. 이전에는 "프로젝트와 시험용 VM 1대를 만들어 SDD 3.4에 썼고, 무료 체험 기간(2027-02-27까지) 동안 띄워 둔다. 블로그를 올리는 노드 설정은 안 함"이었다) |
+| Google Cloud 프로젝트와 VM | 없음 (2026-11-30 변경) | 블로그의 선행 조건이 아니다. 시험용 VM을 띄웠던 프로젝트 `kibotos-blog`는 2026-11-29 23:03 KST에 지웠다(2026-12-29까지 복구 가능). control plane VM은 seren-infra가 만든다 (2026-11-30 변경. 이전에는 "프로젝트와 시험용 VM 1대를 만들어 SDD 3.4에 썼고, 무료 체험 기간(2027-02-27까지) 동안 띄워 둔다. 블로그를 올리는 노드 설정은 안 함"이었다) |
