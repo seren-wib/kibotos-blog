@@ -27,10 +27,11 @@ describe('profile address', () => {
   });
 });
 
-describe('tool windows are not indexed', () => {
-  it('DR-11 the RSS and profile addresses are noindex', async () => {
+// DR-11 keeps these out of the sitemap only; the profile address was indexed on the old blog (SDD 12.1).
+describe('tool window addresses', () => {
+  it('DR-11 the RSS and profile addresses carry no robots noindex', async () => {
     for (const path of ['/kr/rss/', '/en/rss/', '/kr/about/', '/en/about/']) {
-      expect(await html(path), path).toMatch(/<meta name="robots" content="noindex[^"]*"/);
+      expect(await html(path), path).not.toMatch(/<meta name="robots" content="noindex[^"]*"/);
     }
   });
 });
