@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   redirects: async () => legacyRedirects(),
   headers: async () => responseHeaders(),
+  // Addresses that match no layout get src/app/global-not-found.tsx (SDD 4.1.6, 12.1).
+  experimental: { globalNotFound: true },
 };
 
 export default nextConfig;
