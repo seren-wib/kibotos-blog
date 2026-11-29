@@ -15,11 +15,16 @@
   vertical-align: middle;
 }
 
-/* Place for the robot picture (SDD 7.3.1); the picture itself is not drawn yet. */
+/* The hand-drawn robot, an inline 10x10 pixel SVG (SDD 7.3.1, decision 6h). */
 .ai-chip-robot {
   display: inline-block;
+  flex: none;
   width: 10px;
   height: 10px;
+  fill: var(--title-ink);
+}
+.ai-chip-robot .ai-chip-eye {
+  fill: var(--ai);
 }
 
 .level-chip {

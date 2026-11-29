@@ -10,7 +10,12 @@ export function AiChip({ locale }: { locale: Locale }) {
   const { label, title } = getDictionary(locale).ai;
   return (
     <span className="ai-chip" data-ai-chip="" title={title}>
-      <span className="ai-chip-robot" aria-hidden="true" />
+      <svg className="ai-chip-robot" viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden="true">
+        <rect x="4" y="0" width="2" height="2" />
+        <rect x="2" y="2" width="6" height="6" />
+        <rect className="ai-chip-eye" x="3" y="4" width="1" height="1" />
+        <rect className="ai-chip-eye" x="6" y="4" width="1" height="1" />
+      </svg>
       {label}
     </span>
   );

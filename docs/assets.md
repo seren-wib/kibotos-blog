@@ -24,6 +24,20 @@ Hand-written SVG pixel art (`viewBox` 16×16, drawn at 32×32), made for this pr
 
 The hotspot is not stored in the SVG file. The CSS `cursor` value sets it.
 
+## Icons
+
+Hand-written SVG pixel art (only `rect`, `shape-rendering="crispEdges"`, colors from `src/styles/tokens.css` and the glossary red of SDD 7.0), drawn for this repository as placeholders after the UI canvas shapes (DR-13). Added on 2026-11-30. The "AI-generated" chip robot is an inline SVG in `src/features/posts/AiChip.tsx` and has no file.
+
+| File | Size (px) | Bytes | Source | License | Used for |
+| --- | --- | --- | --- | --- | --- |
+| `public/icons/latest.svg` | 64×64 (`viewBox` 32×32) | 566 | Drawn for this repository (placeholder) | MIT | Desktop icon, latest posts (FR-2) |
+| `public/icons/glossary.svg` | 64×64 (`viewBox` 32×32) | 656 | Drawn for this repository (placeholder) | MIT | Desktop icon, glossary (FR-2) |
+| `public/icons/playground.svg` | 64×64 (`viewBox` 32×32) | 680 | Drawn for this repository (placeholder) | MIT | Desktop icon, playground (FR-2) |
+| `public/icons/profile.svg` | 64×64 (`viewBox` 32×32) | 1,499 | Drawn for this repository (placeholder) | MIT | Desktop icon, profile (FR-2) |
+| `public/icons/folder.svg` | 64×64 (`viewBox` 32×32) | 536 | Drawn for this repository (placeholder) | MIT | Desktop icons of the 4 top categories (FR-3) |
+| `public/icons/folder-large.svg` | 48×48 (`viewBox` 24×24) | 535 | Drawn for this repository (placeholder) | MIT | Folders in the categories and folder windows (FR-49) |
+| `public/icons/file.svg` | 16×16 (`viewBox` 16×16) | 865 | Drawn for this repository (placeholder) | MIT | Posts in a category folder window (FR-50) |
+
 ## Fonts
 
 | File | Bytes | Source | License |
@@ -52,6 +66,13 @@ The DotGothic16 file covers this `unicode-range` (from the package `400.css`): `
 | `public/cursors/arrow.svg` | `355a3093f587e6b9551e9263e478f891639a72e46a14430f2e5444d5e196867a` |
 | `public/cursors/hand.svg` | `8d314ea2f0e9d74fa9dccfbca78087fa8fb7d336e2228d5e7eb336864293e56c` |
 | `public/cursors/hourglass.svg` | `b5f3cd02ab2dd998eaa5af4610e8346cf20bdf0be1e37ba542d1fad75a287af5` |
+| `public/icons/latest.svg` | `2372807c7d2ff33a80199d3ec54cee0fea93230cc58a879949e11f18d8f4443e` |
+| `public/icons/glossary.svg` | `b4f945b5fddcba82be95f1b14420098445dc8e26d13800e1117627c6218466c0` |
+| `public/icons/playground.svg` | `af7f50fbeb0c6a43b5a38b3e34ccb2de055f4b4c21d8ce4e92048d53f9997762` |
+| `public/icons/profile.svg` | `710a458954f71d454c93044cefae9d3eed8e81d321baecf0a55f15e1b587d850` |
+| `public/icons/folder.svg` | `d5be110a5cc030ba922e6b18a327aef1d1de064cd1032d546287973ea6fdf6c4` |
+| `public/icons/folder-large.svg` | `e3f1f6e917bf1066fc0b5e01bf93caf61c4a251073215bf3a5f83313fa0caa3d` |
+| `public/icons/file.svg` | `3f6214c87375093ddc8e43338cdfbf48c331f4d9d8a95312f0956c693e19b5ca` |
 | `public/fonts/galmuri11-2.40.3-400.woff2` | `f467d1b10e6b88dfa8399c9f93b38c7643e050abfe4fc15800ac0b000f5a57d6` |
 | `public/fonts/galmuri11-2.40.3-700.woff2` | `8643094f395aa2dbad6bc4385cc043314801eaec2e759d549435ec8ac4f2d078` |
 | `public/fonts/dotgothic16-5.3.1-latin-400.woff2` | `d29abf817463fdba7e9e87fc954cfa2b60ea6534e8a79c46e858a0dc5aa6a6f6` |
