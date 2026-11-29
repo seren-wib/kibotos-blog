@@ -1,0 +1,27 @@
+# Rules for gitleaks on the repository history (NFR-11) and on the unpacked image layers (NFR-42, STP 3.9).
+title = "kibotos-blog"
+
+[extend]
+useDefault = true
+
+# Image layers only (STP 3.9). These paths are never in git. Each allow list covers one rule on exact paths.
+# Premise: the blog uses neither draft mode nor Server Actions (tests/unit/deploy/next-keys.test.ts).
+[[allowlists]]
+description = "Random keys Next.js generates on every build"
+targetRules = ["generic-api-key"]
+paths = [
+  # preview and draft mode keys, new on every build
+  '''^/layers/[0-9]+/app/\.next/prerender-manifest\.json$''',
+  # the same preview and draft mode keys for the server, new on every build
+  '''^/layers/[0-9]+/app/\.next/server/preview-props\.json$''',
+  # Server Actions encryption key, new on every build
+  '''^/layers/[0-9]+/app/\.next/server/server-reference-manifest\.json$''',
+]
+
+[[allowlists]]
+description = "False positive in the base image (node:24-slim), not built by this repository"
+targetRules = ["generic-api-key"]
+paths = [
+  # Node.js V8 C++ header: a constant that looks like a key
+  '''^/layers/[0-9]+/usr/local/include/node/v8-internal\.h$''',
+]

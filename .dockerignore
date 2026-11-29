@@ -1,0 +1,9 @@
+# Allow list: the image gets only what Dockerfile copies (SDD 4.9.1).
+*
+!package.json
+!next.config.ts
+!node_modules/
+!public/
+!.next/
+.next/cache/
+.next/dev/

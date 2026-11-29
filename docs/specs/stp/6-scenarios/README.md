@@ -30,7 +30,20 @@
 
 | 테스트 | 파일 | SRS | 기대 (#PR) |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `FR-273 contentHash is the same for the same files in any order` | `tests/unit/deploy/content-hash.test.ts` | FR-273 | 통과 (#43) |
+| `FR-273 contentHash changes when one file changes or moves` | `tests/unit/deploy/content-hash.test.ts` | FR-273 | 통과 (#43) |
+| `FR-273 content-hash.mjs prints the hash and fails on a missing folder` | `tests/unit/deploy/content-hash.test.ts` | FR-273 | 통과 (#43) |
+| `FR-273 imageTag is the code sha7 and the content hash7 joined by a dash` | `tests/unit/deploy/content-hash.test.ts` | FR-273 | 통과 (#43) |
+| `FR-272 the container serves the home page with no mount and holds no mdx` | `tests/deploy/image/container.test.ts` | FR-272, DR-16 | 통과 (#43) |
+| `FR-272 the image serves the fixture posts without a content mount` | `tests/deploy/image/container.test.ts` | FR-272, DR-16 | todo. 순서 2의 콘텐츠 읽기가 들어온 PR이 채운다 (#43) |
+| `FR-279 the container listens on one port only` | `tests/deploy/image/container.test.ts` | FR-279 | 통과 (#43) |
+| `FR-280 the health URL answers 200 only once the server is ready` | `tests/deploy/image/container.test.ts` | FR-280 | 통과. 첫 200 뒤 fixture 글 주소 확인은 todo 행 `FR-280 after the first health 200 a fixture post answers 200`으로 남겼고 순서 2가 채운다 (#43) |
+| `FR-280 the liveness path answers 200 with no-store` | `tests/deploy/image/container.test.ts` | FR-280 | 통과 (#43) |
+| `NFR-39 node in the image is major 24` | `tests/deploy/image/container.test.ts` | NFR-39 | 통과 (#43) |
+| `NFR-42 the container runs as a non-root user` | `tests/deploy/image/container.test.ts` | NFR-42 | 통과 (#43) |
+| `NFR-42 the source uses neither draft mode nor server actions` | `tests/unit/deploy/next-keys.test.ts` | NFR-42 | 통과 (#43) |
+| `NFR-42 no image layer holds a secret` | `tests/deploy/image/secrets.test.ts` | NFR-42 | 통과. 허용 목록은 Next.js가 빌드마다 만드는 키 파일 셋과 base image의 Node.js 헤더 폴더다 (3.9) (#43) |
+| `NFR-44 the container writes no request line to stdout` | `tests/deploy/image/container.test.ts` | NFR-44 | 통과 (#43) |
 
 ### 6.2 순서 2: 콘텐츠 읽기, 셸, 창 관리자, 창 화면, 바탕 장면, 주소와 검색 색인
 

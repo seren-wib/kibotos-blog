@@ -1,0 +1,9 @@
+/*
+ * Design tokens (SDD 7). Components use only these custom properties, never raw colors or sizes.
+ * Dark values override the same names under [data-theme="dark"]. Values come from the UI mock.
+ */
+:root {
+}
+
+[data-theme='dark'] {
+}

@@ -8,3 +8,7 @@ node_modules/
 .DS_Store
 .claude/
 !spikes/maintenance-worker/probe.log
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

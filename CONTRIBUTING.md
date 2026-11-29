@@ -53,11 +53,11 @@ the pull request title.
 ```
 
 - `type` is one of: `feat`, `fix`, `docs`, `refactor`, `style`, `test`, `chore`, `ci`
-- `scope` is one of: `spmp`, `srs`, `sdd`, `stp`, `sip`, `spikes`. Omit it for root files,
-  `.github/`, `docs/images/` or changes touching several. A pull request that adds a new
-  code folder or workflow adds its scope here. The first of those planned in SDD 2.1 is
-  `deploy`, for `Dockerfile` and `deploy/` (the build Job scripts, `deploy/build.sh`,
-  `cloudflare.yaml`).
+- `scope` is one of: `spmp`, `srs`, `sdd`, `stp`, `sip`, `spikes`, `deploy`. `deploy` covers
+  `Dockerfile`, `deploy/` (the build Job scripts, `deploy/build.sh`, `cloudflare.yaml`) and
+  their tests in `tests/deploy/`. Omit the scope for root files, `.github/`, `docs/images/`
+  or changes touching several. A pull request that adds a new code folder or workflow adds
+  its scope here.
 - `summary`: English, imperative verb, lowercase, no trailing period, 50 characters or fewer.
 - Body is optional. Use it only to explain why.
 
@@ -73,14 +73,15 @@ ci: add the pull request checks
 
 ## CI and deploy
 
-- `docs-sync` ([docs-sync.yml](.github/workflows/docs-sync.yml)), the only workflow so far:
-  on a push to `main` that touches `docs/specs/`, `docs/images/` or
-  `.github/google-docs.json`, and on manual dispatch.
-- There is no pull request check yet. `ci.yml` is planned in STP section 7: on every pull
-  request and every push to `main`, with fixture content and no secrets. Its jobs are
-  `static`, `unit`, `build`, `e2e` (chromium, firefox, webkit), `ads`, `lighthouse`,
-  `image` (builds the `Dockerfile` with `docker buildx`, no push) and `contract`
-  (checks out seren-infra and runs `scripts/check-contract.ts` against SDD 10).
+- `docs-sync` ([docs-sync.yml](.github/workflows/docs-sync.yml)): on a push to `main` that
+  touches `docs/specs/`, `docs/images/` or `.github/google-docs.json`, and on manual
+  dispatch.
+- `ci` ([ci.yml](.github/workflows/ci.yml)), STP section 7: on every pull request and every
+  push to `main`, with fixture content and no secrets. Its jobs today are `static`, `unit`,
+  `build` and `image` (builds the `Dockerfile` with `docker buildx`, no push, and runs the
+  container tests). `e2e` (chromium, firefox, webkit), `ads`, `lighthouse` and `contract`
+  (checks out seren-infra and runs `scripts/check-contract.ts` against SDD 10) are added
+  with their first test.
 - `main` has no branch protection yet. Once `ci.yml` is on `main`, the required checks
   become `static`, `unit`, `build`, `e2e`, `ads`, `image` and `contract`; `contract` only
   after seren-infra has `projects/kibotos-blog/`. `lighthouse` stays optional.
