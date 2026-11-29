@@ -2,7 +2,7 @@
 
 **Question.** With `cloudflared` running for one tunnel on two machines, (1) how are requests split between them, (2) does stopping one `cloudflared` fail any request, and (3) can a release built on one machine be copied to a Google Cloud VM and started there as is? (SDD 3.4; FR-238 to FR-240, NFR-36)
 
-**Answer (2026-11-29).** Requests are not split. 1,000 of 1,000 requests, and 200 of 200 in a second run, went to one replica, so a second replica adds failover, not capacity. Stopping that replica's `cloudflared` with SIGTERM failed none of 70 requests sent once per second; traffic moved to the other replica within 2 seconds, and a request already in progress finished on the stopping replica before it exited. A release built on Windows ran on the Linux VM after `npm ci --omit=dev`. The VM's daily bill was not measured.
+**Answer (2026-11-29).** Requests are not split. 1,000 of 1,000 requests, and 200 of 200 in a second run, went to one replica, so a second replica adds failover, not capacity. Stopping that replica's `cloudflared` with SIGTERM failed none of 70 requests sent once per second; the other replica answered from 3 seconds after the signal, and a request already in progress finished on the stopping replica before it exited. A release built on Windows ran on the Linux VM after `npm ci --omit=dev`. The VM's daily bill was not measured.
 
 ## Setup
 

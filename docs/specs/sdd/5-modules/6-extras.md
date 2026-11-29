@@ -184,7 +184,7 @@ shell script라 함수 대신 명령으로 적는다.
 | 명령 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `deploy` | 4.9.2의 순서. 노드 목록이 있으면 4.9.6의 순서로 모든 노드에 올린 뒤 전환 | FR-141, FR-238, NFR-37 |
-| `deploy node add <이름>` | 노드에 지금 release를 올리고, 상태 확인 뒤 요청을 받게 한다 | FR-239, NFR-36 |
+| `deploy node add <이름>` | 노드에 지금 release를 올리고, 상태 확인 뒤 요청을 받게 한다. 붙은 노드는 다른 노드의 `cloudflared`가 끊기면 요청을 이어 받는다 | FR-239, NFR-36, NFR-38 |
 | `deploy node remove <이름>` | 노드가 요청을 그만 받게 하고 프로세스를 내린다 | FR-240, NFR-36 |
 | `deploy status` | 노드마다 이름, release, 상태를 한 줄씩 찍는다 | FR-241 |
 
