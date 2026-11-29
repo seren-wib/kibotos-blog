@@ -255,7 +255,7 @@ describe('windowsReducer', () => {
   });
 });
 
-describe('load failure', () => {
+describe('load failure and not found', () => {
   const opened = () => run(initialState('/kr/'), { type: 'open', ...post });
 
   it('FR-33 fail turns a loading route window into the fetch error and keeps it open', () => {
@@ -279,5 +279,16 @@ describe('load failure', () => {
   it('FR-33 a body that arrives after the failure still fills the window', () => {
     const s = run(opened(), { type: 'fail', id: post.id }, { type: 'register', id: post.id, title: 'X', meta: null });
     expect(byId(s, post.id)?.status).toBe('ready');
+  });
+
+  it('FR-114 notFound replaces the direct entry window of the address with the error dialog', () => {
+    const s = run(initialState('/kr/blog/dev/git/no-such-post/'), { type: 'notFound' });
+    expect(s.windows.map((w) => w.kind)).toEqual(['error']);
+    expect(activeWindow(s)?.id).toBe('error');
+  });
+
+  it('FR-114 notFound keeps a single error dialog', () => {
+    const s = run(initialState('/kr/nope/'), { type: 'notFound' });
+    expect(s.windows.filter((w) => w.kind === 'error')).toHaveLength(1);
   });
 });

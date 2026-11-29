@@ -7,6 +7,7 @@ vi.mock('next/navigation', async () => (await import('../features/nav')).navigat
 import { ErrorDialog } from '../../../src/features/states/ErrorDialog';
 import { FetchError } from '../../../src/features/states/FetchError';
 import { LoadingPane } from '../../../src/features/states/LoadingPane';
+import { NotFound } from '../../../src/features/states/NotFound';
 import { views } from '../../../src/features/views';
 import { getDictionary } from '../../../src/i18n';
 import { ShellProvider } from '../../../src/shell/ShellProvider';
@@ -104,6 +105,19 @@ describe('ErrorDialog', () => {
 
   it('FR-114 views registers the error dialog as the error window body', () => {
     expect(views.error).toBe(ErrorDialog);
+  });
+});
+
+describe('NotFound', () => {
+  it('FR-114 not found on a post address replaces the direct entry window with the error dialog', () => {
+    shell('/kr/blog/dev/git/no-such-post/', <NotFound />);
+    expect(ids()).toEqual(['error']);
+    expect(within(frame('error')!).getByRole('alertdialog')).toBeTruthy();
+  });
+
+  it('FR-114 not found on an unknown address keeps the one error dialog', () => {
+    shell('/kr/nope/', <NotFound />);
+    expect(ids()).toEqual(['error']);
   });
 });
 
