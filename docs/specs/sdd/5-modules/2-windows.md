@@ -7,7 +7,7 @@
 | `WindowKind` | 창 종류 값 (4.1.1) | FR-151 |
 | `WindowState` | 창 하나의 상태 (4.1.1) | FR-21 ~ FR-28 |
 | `WindowsState` | 창 전체와 `nextZ`, `phone` | FR-28, FR-31 |
-| `WindowAction` | `open`, `register`, `fail`, `retry` (2026-11-30 추가, 4.1.2), `close`, `minimize`, `toggleMaximize`, `focus`, `move`, `minimizeAll`, `taskbarClick`, `navigateFolder`, `popstate`, `setPhone` | FR-10 ~ FR-13, FR-22 ~ FR-28, FR-34 |
+| `WindowAction` | `open`, `register`, `fail`, `retry` (2026-11-30 추가, 4.1.2), `notFound` (2026-11-30 추가, 4.1.6), `close`, `minimize`, `toggleMaximize`, `focus`, `move`, `minimizeAll`, `taskbarClick`, `navigateFolder`, `popstate`, `setPhone` | FR-10 ~ FR-13, FR-22 ~ FR-28, FR-34 |
 | `WindowSpec` | 창 종류별 기본값: 제목 키, 아이콘, 기본 자리와 크기, 주 메뉴 여부, 주소를 만드는 함수 | FR-8, FR-9 |
 
 #### 5.2.2 `reducer.ts`

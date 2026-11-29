@@ -21,8 +21,8 @@
 | 6 | `proxy.ts` | 언어 접두사가 없거나 끝 슬래시가 없는 주소. 파일 확장자가 있는 주소와 `/_next/`는 건드리지 않는다 | 둘을 한 번에 고친 주소로 308 (FR-164) |
 | 7 | Next.js `public/` | 파일이 있는 주소 (`/feed.xml`, `/data/...`, `/static/...`, `/sitemap.xml`, `/robots.txt`, `/ads.txt`) | 파일 |
 | 8 | Next.js | 빌드 때 만든 페이지 | 200 |
-| 9 | (2026-11-30 없앰, 4.1.6) | `/<locale>/` 아래 그 밖 | 10번이 받는다 |
-| 10 | Next.js `global-not-found` | 빌드 때 만든 페이지가 없는 모든 주소 (2026-11-30 변경) | 404, 셸 없는 오류 대화상자 (FR-114) |
+| 9 | Next.js `[locale]/[...rest]` | `/<locale>/` 아래 그 밖 | 404, 셸 안 오류 대화상자 (FR-114) |
+| 10 | Next.js `global-not-found` | 어느 layout에도 안 맞는 주소 | 404, 셸 없는 오류 대화상자 |
 
 `next.config.ts`의 주소 관련 설정은 세 개다.
 
@@ -35,7 +35,7 @@ const config: NextConfig = {
 };
 ```
 
-모든 `[locale]`, `[parent]`, `[category]`, `[slug]`, `[lang]` 페이지는 `generateStaticParams`로 빌드 때 전부 만들고 `dynamicParams = false`다. 빌드 때 없던 주소는 서버가 그리지 않고 404를 준다. 요청을 받아 그리는 페이지가 없으므로 서버 응답에 `Set-Cookie`가 붙을 일이 없다 (NFR-13).
+모든 `[locale]`, `[parent]`, `[category]`, `[slug]`, `[lang]` 페이지는 `generateStaticParams`로 빌드 때 전부 만들고 `dynamicParams = false`다. 빌드 때 없던 주소는 서버가 그리지 않고 404를 준다. 요청을 받아 그리는 페이지가 없으므로 서버 응답에 `Set-Cookie`가 붙을 일이 없다 (NFR-13). (2026-11-30 추가) 예외는 `/<locale>/` 아래 404다. `[...rest]`와 `not-found.tsx`가 셸 layout과 함께 요청 때 그려지고, 셸 데이터는 build 산출물에서 읽는다 (4.1.6, 4.2.1). 이 응답에도 `Set-Cookie`가 없다(빌드 테스트).
 
 #### 4.8.2 정적 페이지 (FR-117 ~ FR-120)
 

@@ -95,6 +95,7 @@ SRS 6.2가 SDD에 넘긴 결정이다. 전부 `GET`으로 받는 JSON 파일이�
 | 주소 | 내용 | 받는 때 | 요구사항 |
 | --- | --- | --- | --- |
 | `/data/<locale>/posts.json` | `PostMeta[]`. 그 언어 발행 글 전부, 발행일 내림차순 | 최신 글 창을 50개 넘게 내릴 때, 글 목록 창을 열 때 | FR-38, FR-42 |
+| `/data/<locale>/shell.json` (2026-11-30 추가) | `ShellData` (4.2.1) | 브라우저는 받지 않는다. 셸 layout이 빌드 때와 요청 때(셸 안 404) 서버에서 읽는다 | FR-3, FR-114, FR-272 |
 | `/data/<locale>/search.json` | `{ posts: { path, title, summary, text }[], vocab: string[] }` | 검색을 처음 제출할 때 | FR-83, FR-91 |
 | `/data/glossary/<letter>.json` | `{ slug, term, categories, ko, en }[]` | 글자 섹션을 펼칠 때, 용어 팝업을 띄울 때 | FR-76, FR-69 |
 | `/data/glossary/names.json` | `[slug, term, letter][]` | 용어를 처음 찾을 때, 용어 주소로 들어왔을 때 | FR-79, FR-80, FR-86 |

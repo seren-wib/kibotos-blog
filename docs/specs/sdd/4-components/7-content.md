@@ -105,6 +105,7 @@ mdx 플러그인은 옛 블로그의 목록을 옮긴다. 옛 글이 같은 모�
 | 파일 | 쓰는 부품 |
 | --- | --- |
 | `data/<locale>/posts.json` | 글 찾기와 읽기 |
+| `data/<locale>/shell.json` (2026-11-30 추가) | 셸 (4.2.1) |
 | `data/<locale>/search.json` | 검색 |
 | `data/glossary/<letter>.json`, `data/glossary/names.json` | 용어사전 |
 | `feed.xml`, `en/feed.xml`, `tags/<tag>/feed.xml`, `en/tags/<tag>/feed.xml` | 주소와 검색 색인 |

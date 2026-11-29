@@ -387,7 +387,7 @@ CodeMirror 편집기다. 고정폭 글꼴과 줄 번호를 쓴다.
 
 작은 대화상자다. 빨간 ✕ 아이콘, "주소를 찾을 수 없어요", 들어온 주소, "확인"과 "글 목록" 버튼이 있다.
 
-(2026-11-30 추가) 셸 없이 `--sky` 단색 바탕 한가운데 460px 폭 창 틀로 그린다. 제목 막대는 "kibotos.dev"이고 버튼이 없다. ✕ 아이콘은 `--danger` 원(`--error-icon` 32px)에 `--danger-ink` 두 획이다 (4.1.6). 화면: `docs/images/error-dialog-kr.png` (Claude Opus 5.5 결정, 2026-11-30)
+(2026-11-30 추가) 셸 위 데스크톱 가운데의 `error` 창이다. 대화상자 틀이라 제목 막대("오류")에 닫기 버튼만 있다. ✕ 아이콘은 `--danger` 원(`--error-icon` 32px)에 `--danger-ink` 두 획이다 (4.1.6). `[locale]` 밖 주소의 `global-not-found.tsx`는 같은 대화상자를 셸 없이 `--sky` 단색 바탕 한가운데 460px 폭으로 그리고, 제목 막대는 "kibotos.dev"에 버튼이 없다. 화면: `docs/images/error-dialog-kr.png`(셸 안) (Claude Opus 5.5 결정, 2026-11-30)
 
 #### 7.12.3 SCR-12-03 받기 실패
 

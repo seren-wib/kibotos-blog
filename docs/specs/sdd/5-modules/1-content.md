@@ -117,7 +117,7 @@
 | `copy-images.ts` | `npm run copy-images` | 콘텐츠 폴더의 `images`를 `public/static/images`로 복사한다. 크기와 수정 시각이 같으면 건너뛴다 (2026-11-30 변경. 이전에는 `link-images.ts`로 잇는다고 적었다. 4.7.1을 따른다 (Claude Opus 5.5 결정, 개발자 위임)) | FR-66 |
 | `lib.ts` (2026-11-30 추가) | | 사이트 주소·이름·설명, XML escape, 파일 쓰기, `--out` 인자. 설명은 `src/data/`의 사이트 설정이 생길 때까지 옛 블로그 siteMetadata의 설명 문구다 (Claude Opus 5.5 결정, 개발자 위임) | FR-126, FR-123 |
 | `generate.ts` | `npm run generate` | 아래 생성 함수를 차례로 부른다 | |
-| `generate-data.ts` | | `posts.json`, 용어사전 파일 | FR-38, FR-76, FR-79 |
+| `generate-data.ts` | | `posts.json`, 용어사전 파일, `shell.json` (2026-11-30 추가, 4.2.1) | FR-38, FR-76, FR-79, FR-272 |
 | `generate-search-index.ts` | | `search.json` | FR-83, FR-91 |
 | `generate-feeds.ts` | | 피드 파일 | FR-126 ~ FR-128, FR-166 |
 | `generate-sitemap.ts` | | `sitemap.xml` | FR-123, FR-124, FR-162, FR-163 |
