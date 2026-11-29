@@ -35,7 +35,7 @@ describe('generate', () => {
       expect(shell.totalPosts).toBe(total);
       expect(shell.tree.length).toBeGreaterThan(0);
       expect(shell.latest[0]).not.toHaveProperty('body');
-      expect(shell.feeds[0].id).toBe('all');
+      expect(shell.feeds[0].id).toBe(`all:${locale}`);
     }
   });
 
