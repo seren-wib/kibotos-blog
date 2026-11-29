@@ -163,6 +163,7 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-273 contentHash is the same for the same files in any order` | FR-273 | fixture 콘텐츠 폴더를 두 번 복사해 파일을 만든 순서를 바꿔도 `content-hash.mjs`의 결과가 같다 |
 | `FR-273 contentHash changes when one file changes or moves` | FR-273 | 한 파일의 내용 한 글자를 바꾸면 결과가 다르다. 내용은 그대로 두고 경로만 바꿔도 다르다 |
 | `FR-273 imageTag is the code sha7 and the content hash7 joined by a dash` | FR-273 | tag가 `^[0-9a-f]{7}-[0-9a-f]{7}$`(SDD 10.2의 `image.tagPattern`)에 맞고, 앞 7자가 준 커밋 sha의 앞 7자다. `latest-build`는 그 정규식에 맞지 않는다 |
+| `FR-273 content-hash.mjs prints the hash and fails on a missing folder` (2026-11-30 추가) | FR-273 | 명령으로 부르면 함수와 같은 hash7 한 줄을 찍는다. 없는 폴더를 주면 0이 아닌 코드로 끝난다. 빌드 Job의 2단계가 이 명령을 부른다 (SDD 4.9.2) |
 | `FR-276 mergeStatic copies the files the two previous images built without overwriting` | FR-276 | 임시 폴더에 새 빌드의 `.next/static`과, 직전 image 둘의 `.next/static`·`static-own.txt`를 두고 `merge-static.mjs`를 돌리면, 두 `static-own.txt`에 적힌 파일이 전부 새 폴더에 있다. 이름이 같은 파일은 새 빌드의 내용 그대로다 |
 | `FR-276 mergeStatic stops at three builds of files` | FR-276 | 직전 image의 `.next/static`에 그 image가 복사해 온 더 옛 파일(`static-own.txt`에 없는 것)이 있으면 새 폴더에 들어가지 않는다. 직전 image가 없으면(첫 빌드) 새 빌드의 파일만 있다 |
 | `FR-277 purgeAndWarm purges the zone before requesting the sitemap addresses` | FR-277 | 가짜 `fetch`의 기록에서 Cloudflare API의 전체 비우기 요청이 첫째이고, 그 뒤 `WARM_ORIGIN`(없으면 `SITE_URL`)의 `sitemap.xml`에 있는 주소와 정적 데이터 파일이 한 번씩 요청된다 |

@@ -153,13 +153,16 @@ Docker가 있는 Linux에서 돈다 (`npm run test:image`). image는 fixture 콘
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
 | `FR-272 the image serves the fixture posts without a content mount` | FR-272, DR-16 | 콘텐츠 폴더 mount 없이 띄운 container에 fixture 글 주소, 홈, `/data/posts.json`을 `curl`하면 200이다. image의 파일 목록에 콘텐츠 폴더의 `.mdx` 원본이 0개다 (SDD 4.9.1) |
+| `FR-272 the container serves the home page with no mount and holds no mdx` (2026-11-30 추가. 위 행 중 순서 2의 콘텐츠 읽기 없이 볼 수 있는 몫이다) | FR-272, DR-16 | 콘텐츠 폴더 mount 없이 띄운 container의 mount 목록이 비어 있고, `/kr/`와 `/en/`이 200이며, `/app` 아래(`node_modules` 밖)에 `.mdx` 파일이 0개다 |
 | `FR-279 the container listens on one port only` | FR-279 | `/kr/`를 container port 3000(SDD 10.2)으로 받으면 200이고, container 안에서 listen 중인 TCP port 목록이 3000 하나다 |
 | `FR-280 the health URL answers 200 only once the server is ready` | FR-280 | container를 띄운 순간부터 1초 간격으로 health URL(`/kr/`)을 부르면 첫 200 전의 응답은 전부 연결 실패나 200이 아닌 코드이고, 첫 200 뒤 fixture 글 주소도 200이다. liveness 경로 `/healthz.txt`는 200이고 `Cache-Control: no-store`다 (SDD 4.9.3) |
+| `FR-280 the liveness path answers 200 with no-store` (2026-11-30 추가. 위 행의 끝 문장을 따로 뗐다. 위 행은 첫 200 전후의 순서만 본다) | FR-280 | `/healthz.txt`가 200이고 `Cache-Control: no-store`다 (SDD 4.9.3) |
 | `NFR-39 node in the image is major 24` | NFR-39 | container 안 `node --version`의 major가 24다 |
 | `NFR-42 no image layer holds a secret` | NFR-42 | `docker save`로 받은 image의 layer를 전부 풀어 놓은 폴더에 gitleaks를 돌려 0건이다. 레포의 `.gitleaks.toml` 규칙을 쓴다. 빌드에 넣은 가짜 beacon token은 공개 값의 자리라 허용 목록에 그 값 하나만 둔다 |
 | `NFR-42 the container runs as a non-root user` | NFR-42 | container 안 `id -u`가 0이 아니다. 루트 파일 시스템이 읽기 전용인 상태에서 위 행들이 통과한다 |
 | `NFR-44 the container writes no request line to stdout` | NFR-44 | 표지 경로(테스트가 만든 임의 문자열이 든 주소) 하나를 요청한 뒤 container log 전체에 그 문자열이 0건이다 |
 
+- NFR-42 행의 허용 목록 (2026-11-30 추가, Claude Opus 5.5 결정, 개발자 위임): 가짜 beacon token 말고 둘을 더 허용한다. 하나는 Next.js가 빌드마다 새로 만드는 무작위 키가 든 `.next/prerender-manifest.json`, `.next/server/preview-props.json`(preview·draft mode 키), `.next/server/server-reference-manifest.*`(Server Actions 암호화 키)다. 블로그는 draft mode도 Server Actions도 쓰지 않아 public image에 들어 있어도 쓰이는 곳이 없다. 다른 하나는 base image의 `/usr/local/include/node/`(Node.js C++ 헤더)로, 레포가 만든 파일이 아니다. gitleaks 기본 규칙은 `node_modules/`를 건너뛴다. 2026-11-30 로컬에서 잰 실제 검사량은 30.7 MB다.
 - 이 image는 직전 image가 없는 첫 빌드라 옛 chunk(FR-276)를 담지 않는다. 옛 chunk는 2.8과 3.7이 함수와 순서로, 8절 34가 실제 빌드 셋으로 본다.
 - CI의 image는 push하지 않는다. GHCR push, 실제 콘텐츠의 image, BuildKit rootless로 만든 image는 8절 31이 본다. CI는 Docker Buildx, cluster는 BuildKit rootless라 builder 설정은 다르고 `Dockerfile`은 같다 (SDD 12.1).
 
