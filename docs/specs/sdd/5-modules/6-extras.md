@@ -190,7 +190,7 @@ shell script라 함수 대신 명령으로 적는다.
 
 | 타입, 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
-| `CollectedItem` | `{ tool, data, where, purpose, consent: 'none' \| 'required' \| 'open' }`. SRS 6.4의 한 줄 | DR-17, FR-251 |
+| `CollectedItem` | `{ tool, data, where, purpose, consent: 'none' \| 'required', origins: string[] }`. SRS 6.4의 한 줄. `origins`는 그 도구의 CSP 출처 | DR-17, FR-251 |
 | `collected` (`collected.ts`) | `CollectedItem[]`. 수집하는 데이터 목록의 원본 | DR-17 |
 | `PrivacyWindow` | 방침 문안, 고친 날짜, `collected`로 그린 표 | FR-249 ~ FR-252, FR-254 |
 
@@ -216,14 +216,20 @@ shell script라 함수 대신 명령으로 적는다.
 
 ##### writeConsent, clearConsent
 
-- 시그니처: `writeConsent(storage: Storage, choice: 'accepted' | 'rejected', today: string): void`, `clearConsent(storage: Storage, cookies: { names(): string[]; remove(name: string): void }): void`
-- 반환·예외: `consent`에 `{ choice, date }`를 쓰거나 지운다. `clearConsent`는 이름이 `_ga`이거나 `_ga_`로 시작하는 쿠키도 지운다(4.10.12). 쿠키를 다루는 것을 인자로 받아 테스트가 가짜를 넣는다. 쓰기에 실패해도 던지지 않는다.
+- 시그니처: `writeConsent(storage: Storage, choice: 'accepted' | 'rejected', today: string): void`, `clearConsent(storage: Storage): void`
+- 반환·예외: `consent`에 `{ choice, date }`를 쓰거나 지운다. 쓰기에 실패해도 던지지 않는다.
 - 요구사항: FR-257, FR-258, FR-261
+
+##### removeAnalyticsCookies
+
+- 시그니처: `removeAnalyticsCookies(cookies: { names(): string[]; remove(name: string, options: { domain?: string; path: string }): void }, domain: string): void`
+- 반환·예외: 이름이 `_ga`이거나 `_ga_`로 시작하는 쿠키를 host에만 걸린 것과 `domain`에 걸린 것 둘 다 `path: '/'`로 지운다. 쿠키를 다루는 것을 인자로 받아 테스트가 가짜를 넣는다. 셸이 뜰 때 동의 상태가 `accepted`가 아니면 부른다.
+- 요구사항: FR-261, NFR-30
 
 #### 5.6.12 `src/shell/Ga4.tsx` (2026-11-29 추가)
 
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
-| `Ga4` | 측정 ID가 있고 동의가 `accepted`일 때 gtag script를 한 번 붙이고 `config`를 한 번 부른다. 그 밖에는 `gtag`를 부르지 않는다 | FR-260, FR-263, FR-265, FR-266 |
+| `Ga4` | 측정 ID가 있고 동의가 `accepted`일 때 gtag script를 한 번 붙이고 `js`와 `config`를 한 번씩 부른다. 그 밖에는 `gtag`를 부르지 않는다 | FR-260, FR-263, FR-265, FR-266 |
 
 (2026-11-29 같은 날 뺌: `ga4Location`. 화면 조회를 GA4의 자동 측정에 맡기고 검색어를 떼지 않기로 했다.)
