@@ -13,6 +13,6 @@
 | [7-content.md](7-content.md) | 콘텐츠 파이프라인 | FR-135 ~ FR-140, FR-170 ~ FR-171 |
 | [8-routing-seo.md](8-routing-seo.md) | 주소와 검색 색인 | FR-117 ~ FR-134, FR-162 ~ FR-169, FR-172, FR-175 |
 | [9-deploy.md](9-deploy.md) | 배포와 edge, 노드 | FR-141, FR-172, FR-238 ~ FR-241 |
-| [10-extras.md](10-extras.md) | 부가 화면 (2026-11-29 변경. 이전에는 "부가 화면 (2차)", FR-142 ~ FR-149, FR-189 ~ FR-190이었다) | FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247 |
+| [10-extras.md](10-extras.md) | 부가 화면 (2026-11-29 변경. 이전에는 "부가 화면 (2차)", FR-142 ~ FR-149, FR-189 ~ FR-190이었다) | FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-254 |
 | [11-backdrop.md](11-backdrop.md) | 바탕 장면, 달토끼 | FR-178 ~ FR-183, FR-189, FR-222, FR-223 |
 | [12-maintenance.md](12-maintenance.md) | 점검 화면 (2026-11-29 추가) | FR-232 ~ FR-237, FR-248 |

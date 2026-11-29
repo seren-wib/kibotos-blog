@@ -14,7 +14,7 @@
 | 종류 | 창 | 내용이 오는 곳 | 주소 |
 | --- | --- | --- | --- |
 | route 창 | 글, 상위 카테고리 폴더, 카테고리 폴더 | 서버가 빌드 때 그린 것. 셸 안에서 열면 가로챈 route(`@window/(.)blog/...`)의 RSC payload, 직접 들어오면 그 주소의 페이지 | SRS 6.1의 주소 (FR-117, FR-118) |
-| client 창 | 최신 글, 카테고리, 글 목록, 용어사전, 프로필, 플레이그라운드, RSS 구독, 검색 결과, 공지사항 (2026-11-29 추가) | 브라우저에서 그린다. 셸이 처음 받은 데이터나 정적 데이터 파일을 쓴다 | 아래 표. 최신 글과 카테고리 창은 주소를 바꾸지 않는다 |
+| client 창 | 최신 글, 카테고리, 글 목록, 용어사전, 프로필, 플레이그라운드, RSS 구독, 검색 결과, 공지사항, 개인정보처리방침 (2026-11-29 추가) | 브라우저에서 그린다. 셸이 처음 받은 데이터나 정적 데이터 파일을 쓴다 | 아래 표. 최신 글과 카테고리 창은 주소를 바꾸지 않는다 |
 
 client 창의 주소 (FR-151, FR-152). SRS가 SDD에 넘긴 결정이다. 근거는 12.1에 있다.
 
@@ -27,6 +27,7 @@ client 창의 주소 (FR-151, FR-152). SRS가 SDD에 넘긴 결정이다. 근거
 | RSS 구독 | `/<locale>/rss/` | `rss` |
 | 검색 결과 | `/<locale>/search/?q=<검색어>` | `search` |
 | 공지사항 (2026-11-29 추가, FR-203) | `/<locale>/notices/` | `notices` |
+| 개인정보처리방침 (2026-11-29 추가, FR-249) | `/<locale>/privacy/` | `privacy` |
 
 창 상태는 객체 하나다.
 
@@ -34,7 +35,7 @@ client 창의 주소 (FR-151, FR-152). SRS가 SDD에 넘긴 결정이다. 근거
 type WindowKind =
   | 'latest' | 'categories' | 'posts' | 'glossary' | 'profile' | 'playground' | 'rss' | 'search'
   | 'folder' | 'post' | 'error'
-  | 'notices' | 'info';   // 2026-11-29 추가. 공지사항 창, 정보·속성 대화상자 (4.10)
+  | 'notices' | 'info' | 'privacy';   // 2026-11-29 추가. 공지사항 창, 정보·속성 대화상자, 개인정보처리방침 창 (4.10)
 
 type WindowState = {
   id: string;            // 'latest', 'glossary', 'folder:dev', 'post:/kr/blog/dev/git/x/', 'error'
