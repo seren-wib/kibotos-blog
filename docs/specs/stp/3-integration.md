@@ -97,8 +97,8 @@
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
-| `FR-229 the default build's server HTML has no ad slot and no AdSense script` | FR-229 | 광고 설정 값 없는 빌드의 글 HTML에 광고 단위 요소와 AdSense script가 0개다. 브라우저에서 글 창을 열어도 없는 것은 4.2가 본다 |
-| `FR-149 the ad build's server HTML has no ad slot and no AdSense script` | FR-149 | 광고 빌드의 글 주소를 `fetch`로 받은 HTML에 광고 단위 요소와 AdSense script가 0개다. 광고 단위는 브라우저에서 그려진다 (SDD 4.10.9). 그려진 모양과 자리는 4.2가 본다 |
+| `FR-229 the default build's server HTML has no ad slot and no AdSense script` | FR-229 | 광고 설정 값 없는 빌드의 글 HTML에 광고 단위 요소와 AdSense script가 0개다. 수락한 브라우저에서도 없는 것은 4.2가 본다 |
+| `FR-149 the ad build's server HTML has no ad slot and no AdSense script` | FR-149 | 광고 빌드의 글 주소를 `fetch`로 받은 HTML에 광고 단위 요소와 AdSense script가 0개다. 서버는 방문자의 동의를 모르고, 광고 단위는 수락한 브라우저에서만 그려진다 (FR-259). 그려진 모양과 자리는 4.2가 본다 |
 | `FR-190 no page turns on auto ads` | FR-190 | 광고 빌드의 모든 화면 HTML과 `.next/static`의 JavaScript 묶음에 `enable_page_level_ads`, `data-overlays`, `data-ad-frequency-hint`가 없다. 광고 요소는 브라우저에서 그려지므로 묶음도 본다. 계정 설정은 8절에서 눈으로 본다 |
 | `NFR-10 the ad build adds the AdSense origin to the CSP` | NFR-10 | 광고 빌드의 CSP에만 AdSense 출처와 GA4 출처(SDD 9.1)가 있다 |
 | `FR-263, FR-265 no server HTML carries the gtag script` | FR-263, FR-265 | 기본 빌드와 광고 빌드의 서버 HTML에 gtag script 요소가 0개다. 동의가 브라우저에만 있어 서버는 넣지 않는다 (SDD 4.10.13) |
