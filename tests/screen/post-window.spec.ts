@@ -72,14 +72,23 @@ test('FR-65 a wide table scrolls inside its box, not the window body', async ({ 
   expect(await body(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('FR-63 the copy button puts the code on the clipboard', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('FR-63 the copy button puts the code on the clipboard', async ({ page }) => {
+  // Reading the clipboard needs a permission only Chromium grants to tests, so the page records
+  // what it writes instead. The same check runs on all three engines (STP 7.1).
+  await page.addInitScript(() => {
+    const w = window as unknown as { copied: string[] };
+    w.copied = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => void w.copied.push(text) },
+    });
+  });
   await page.goto(BASICS);
   await page.locator('.code-block').first().getByRole('button', { name: '복사' }).click();
   await expect(page.locator('.code-block').first().getByRole('button', { name: '복사됨' })).toBeVisible();
-  // The Windows clipboard turns line ends into CRLF.
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied.replace(/\r\n/g, '\n')).toBe('const answer = 42;\nconsole.log(answer);');
+  expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([
+    'const answer = 42;\nconsole.log(answer);',
+  ]);
 });
 
 test('FR-69 a term link opens its popup next to the link', async ({ page }) => {
