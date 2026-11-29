@@ -33,7 +33,7 @@
 .../page/<n>/ (옛 쪽 번호 주소)                -> 쪽 번호를 뗀 주소 (308 한 번)
 그 밖의 주소                                    404 오류 대화상자
 
-블로그 Pod가 응답하지 못하고 캐시에 없는 주소  503 점검 화면 (2026-11-29 추가. 2026-11-30 변경. 이전에는 "서버가 응답하지 못하고")
+블로그 Pod가 응답하지 못하고 캐시에 없는 주소  503 점검 화면, seren-infra가 낸다 (2026-11-29 추가. 2026-11-30 변경. 이전에는 "서버가 응답하지 못하고", seren-infra 표시 없음)
 ```
 
 공지사항 창의 주소와 공유 카드 이미지의 주소 형식은 SDD가 정한 것을 옮겨 적었다 (2026-11-29). 글 목록 창, 검색 결과 창, RSS 구독 창의 주소 형식과, 홈에서 용어사전·프로필·플레이그라운드 창을 열 때 주소에 표시하는 형식은 SDD에서 정한다 (FR-151). 색인 대상이 아니다.
@@ -47,7 +47,7 @@
 | 서비스 | 방향 | 쓰는 것 |
 | --- | --- | --- |
 | giscus | 브라우저 → giscus.app → GitHub Discussions | 옛 레포 Discussions, 글 pathname으로 찾기 (2026-11-29 변경. 이전에는 pathname mapping) |
-| CDN | 방문자 → CDN → seren-infra cluster → 블로그 Pod | 캐시, HTTPS, 블로그 Pod가 응답하지 못할 때의 점검 화면. cache 비우기는 빌드 쪽이 Cloudflare API로 부른다 (FR-277) (2026-11-29 변경. 점검 화면을 더했다. 2026-11-30 변경. 이전에는 방향이 "방문자 → CDN → 서버"였고 cache 비우기가 없었다) |
+| CDN | 방문자 → CDN → seren-infra cluster → 블로그 Pod | 캐시, HTTPS, 블로그 Pod가 응답하지 못할 때의 점검 화면(seren-infra 공용 점검 Worker). cache 비우기는 빌드 쪽이 Cloudflare API로 부른다 (FR-277) (2026-11-29 변경. 점검 화면을 더했다. 2026-11-30 변경. 이전에는 방향이 "방문자 → CDN → 서버"였고 cache 비우기가 없었다) |
 | Compiler Explorer | 브라우저 → godbolt.org | 플레이그라운드의 C, C++ 컴파일과 실행 |
 | Cloudflare Web Analytics | 브라우저 → Cloudflare | 조회 수, 유입 경로. 쿠키를 쓰지 않는다. 운영자는 그 도구의 대시보드에서 본다 (2026-11-29 변경. 이전에는 "방문 분석 도구 (SDD에서 고름)"이었다) |
 | Google Search Console | 운영자 → Google | 사이트맵 제출, 새 글 URL 검사 |
