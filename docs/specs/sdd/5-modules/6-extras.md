@@ -111,7 +111,7 @@
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `NewBadge` | NEW! 표시와 두 애니메이션 | FR-147, FR-221 |
-| `AdSlot` | "광고" 표시, 정사각형 `ins.adsbygoogle`, script 상태(`ads.ts`)를 같이 보기, 동의 상태에 따라 비맞춤 광고 요청, 보일 때 `push`, 못 받으면 접기 | FR-149, FR-228 ~ FR-231, FR-259 |
+| `AdSlot` | 동의가 `accepted`이고 광고 설정 값이 있을 때만 그린다. "광고" 표시, 정사각형 `ins.adsbygoogle`, script 상태(`ads.ts`)를 같이 보기, 보일 때 `push`, 못 받으면 접기 | FR-149, FR-228 ~ FR-231, FR-259 |
 
 #### 5.6.6 `src/seo/og.ts`, `scripts/generate-og.ts`
 
