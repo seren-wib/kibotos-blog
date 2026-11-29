@@ -141,6 +141,24 @@
 - 반환·예외: 그 언어의 실행기. 엔진이 필요한 언어는 이때 받는다.
 - 요구사항: FR-98, FR-100, NFR-12
 
+##### runWithTimeout (2026-11-30 추가)
+
+- 시그니처: `runWithTimeout(runner: Runner, code: string, options?: { ms?: number; signal?: AbortSignal }): Promise<RunResult>` (`runners.ts`)
+- 반환·예외: 실행 결과. `ms`(기본 `RUN_TIMEOUT_MS` 10,000)가 지나면 `TimeoutError`로, `signal`이 먼저 끝나면 그 이유로 reject한다.
+- 요구사항: FR-98 (Claude Opus 5.5 결정, 2026-11-30)
+
+##### langOfPath (2026-11-30 추가)
+
+- 시그니처: `langOfPath(path: string | null | undefined): PlaygroundLang | null` (`address.ts`)
+- 반환·예외: `/<locale>/playground/<lang>/`의 언어. 여섯 언어 밖이면 null.
+- 요구사항: FR-159 (Claude Opus 5.5 결정, 2026-11-30)
+
+##### parseTrace (2026-11-30 추가)
+
+- 시그니처: `parseTrace(stdout: string): Trace` (`trace.ts`)
+- 반환·예외: `SortVisualizer` 프로그램이 찍은 단계(`INIT`, `PHASE`, `CMP`, `SWAP`, `SORTED`, `DONE`)를 다시 돌린 화면 프레임과 문제 목록 (`noInit`, `range`, `noDone`, `mismatch`, `unsorted`).
+- 요구사항: FR-67 (Claude Opus 5.5 결정, 2026-11-30)
+
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `PlaygroundWindow` | 언어 고르기, 편집기, 실행, 초기화, 결과, 전송 안내 | FR-97 ~ FR-99, FR-159, FR-161 |
