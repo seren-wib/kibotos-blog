@@ -1,10 +1,13 @@
 'use client';
+import dynamic from 'next/dynamic';
 import type { WindowView } from '../windows/context';
 import type { WindowKind } from '../windows/types';
 import { CategoriesWindow } from './folder/CategoriesWindow';
 import { GlossaryWindow } from './glossary/GlossaryWindow';
 import { LatestWindow } from './latest/LatestWindow';
 import { PostsWindow } from './posts/PostsWindow';
+import { ProfileWindow } from './profile/ProfileWindow';
+import { RssWindow } from './rss/RssWindow';
 import { SearchWindow } from './search/SearchWindow';
 
 /** Body component of each client window kind, for the window manager (SDD 5.2, 5.4). */
@@ -14,4 +17,8 @@ export const views: Partial<Record<WindowKind, WindowView>> = {
   posts: PostsWindow,
   glossary: GlossaryWindow,
   search: SearchWindow,
+  // Split out so the editor and the runners come only when the window opens (FR-100).
+  playground: dynamic(() => import('./playground/PlaygroundWindow').then((m) => m.PlaygroundWindow)),
+  rss: RssWindow,
+  profile: ProfileWindow,
 };

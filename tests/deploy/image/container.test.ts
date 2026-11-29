@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { engineDir } from '../../../src/features/playground/engines';
 import { docker, listeningPorts, removeContainer, runBlog, status, waitFor200 } from './docker';
 
 // STP 3.9. The image is the default fixture build. The container runs with a read-only root file system.
@@ -32,6 +33,11 @@ describe('blog container', () => {
     expect(await status(`${base}/en/blog/cs-fundamentals/data-structures/ch10-heap/`)).toBe(200);
     expect(await status(`${base}/data/kr/posts.json`)).toBe(200);
     expect(await status(`${base}/static/images/dev/git-graph.png`)).toBe(200);
+  });
+
+  it('NFR-10, FR-100 the image serves the playground engines the build copied', async () => {
+    expect(await status(`${base}${engineDir('sql.js')}sql-wasm.wasm`)).toBe(200);
+    expect(await status(`${base}${engineDir('pyodide')}pyodide.asm.wasm`)).toBe(200);
   });
 
   it('FR-279 the container listens on one port only', async () => {

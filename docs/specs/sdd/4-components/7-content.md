@@ -17,9 +17,12 @@ contentlayer 같은 콘텐츠 계층을 두지 않는다. Node.js의 `fs`로 파
 npm run build
   1. check:content   # 4.7.6. 실패하면 0이 아닌 코드로 끝난다
   2. copy-images     # <CONTENT_DIR>/images -> public/static/images (실제 파일 복사)
-  3. generate        # public/data/**, public/feed.xml, public/en/feed.xml, public/tags/**, public/en/tags/**, public/sitemap.xml, public/og/**
-  4. next build      # 페이지 prerender. 같은 src/content 함수를 쓴다
+  3. copy-playground # node_modules의 sql.js, Pyodide 핵심 파일 -> public/static/playground/<엔진>-<버전>/ (4.6.4)
+  4. generate        # public/data/**, public/feed.xml, public/en/feed.xml, public/tags/**, public/en/tags/**, public/sitemap.xml, public/og/**
+  5. next build      # 페이지 prerender. 같은 src/content 함수를 쓴다
 ```
+
+(2026-11-30 변경. 3단계 copy-playground를 더했다 (Claude Opus 5.5 결정, 2026-11-30))
 
 `CONTENT_DIR`이 없으면 1단계에서 실패한다. 테스트와 CI는 `CONTENT_DIR=tests/fixtures/content`를 명시해서 돈다 (NFR-25). 기본값을 fixture로 두지 않는 이유는 빌드 Job에서 환경 변수가 빠졌을 때 fixture로 빌드된 사이트가 나가는 일을 막기 위해서다. (2026-11-30 변경. 이전에는 "서버에서")
 
