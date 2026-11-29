@@ -1,61 +1,69 @@
 ## 3. 설치 절차
 
-서비스마다 한 번 하는 일이다. 끝나면 상태 열에 날짜를 적는다. "누가" 열의 개발자는 개발자 계정이나 DNS 권한이 있어야 하는 일이다. 시크릿은 이름만 적는다. 표의 순서대로 하면 앞의 행이 뒤의 행이 쓰는 값을 만든다. 3.2와 3.3은 이어서 하고, 첫 배포는 3.3의 끝에 있다.
+서비스마다 한 번 하는 일이다. 끝나면 상태 열에 날짜를 적는다. "누가" 열의 개발자는 개발자 계정이나 DNS 권한이 있어야 하는 일이다. 시크릿은 이름만 적는다. 표의 순서대로 하면 앞의 행이 뒤의 행이 쓰는 값을 만든다. 3.1이 끝난 뒤 3.2와 3.3을 이어서 하고, 첫 빌드와 첫 rollout은 3.3의 끝에 있다. seren-infra 레포에 넣는 값은 그 레포에 PR로 넣고, 2.6처럼 SDD 10절 표와 같아야 한다. (2026-11-30 변경. 이전에는 "3.2와 3.3은 이어서 하고, 첫 배포는 3.3의 끝에 있다"였다)
 
-### 3.1 노트북 서버 기본
+### 3.1 seren-infra 쪽 준비
 
-| 순서 | 하는 일 | 누가 | 상태 |
-| --- | --- | --- | --- |
-| 1 | OS 설치, 원격 접속, 방화벽, 덮개와 충전 설정. 구축 기록은 레포 밖에 있다 | 서버 구축 작업 | 대부분 끝 (2026-11-28, SPMP 2.2) |
+(2026-11-30 변경. 이전 제목은 "노트북 서버 기본"이었고, OS 설치, 원격 접속, 방화벽, 덮개와 충전 설정을 적었다. 노트북은 seren-infra cluster의 노드가 되어 그 설치는 seren-infra SIP로 옮겼다)
 
-### 3.2 블로그 실행 환경 (기본 노드)
+블로그 설치를 시작하기 전에 seren-infra SIP에서 끝나 있어야 하는 것이다. 블로그는 끝났는지만 본다.
 
 | 순서 | 하는 일 | 누가 | 상태 |
 | --- | --- | --- | --- |
-| 1 | 서버 노출 스파이크(SDD 3.2)가 서버에 남긴 것을 지운다: 시험용 `cloudflared` 서비스, 스파이크 앱(`spikes/window-routes` 사본), 스파이크용 Node.js 22.22.1. 스파이크 때 바꾼 서버 설정은 서버 구축 기록(레포 밖)과 대조해 되돌린다. SDD 12.2의 24시간 cache 측정을 마치거나 하지 않기로 한 뒤에 한다 | 운영자, 개발자 확인 | 안 함 |
-| 2 | Node.js 24 LTS(NodeSource), nginx, `cloudflared`, rclone을 깐다 | 운영자 | 안 함 |
-| 3 | 배포 루트를 만들고 레포를 `repo/`에 clone한다 (SDD 2.3) | 운영자 | 안 함 |
-| 4 | 환경 변수 파일을 만들고 권한을 600으로 둔다: `CONTENT_DIR`, `OG_CACHE_DIR`, `BACKUP_REMOTE`, `WARM_ORIGIN`(시험용 hostname). Cloudflare 값(`CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_API_TOKEN`, `NEXT_PUBLIC_CF_BEACON_TOKEN`)은 3.3의 6, 7에서 받아 넣는다. 광고와 GA4 값은 3.9까지 비워 둔다 (SDD 10) | 운영자, 값은 개발자 | 안 함 |
-| 5 | `deploy/`의 systemd 템플릿 unit과 nginx 설정을 넣는다. nginx와 Next.js는 loopback에만 붙이고 nginx access log를 끈다 (SDD 9). 부팅 때 `current`의 프로세스와 nginx가 뜨게 켠다. `cloudflared`는 3.3의 2에서 켠다 | 운영자 | 안 함 |
-| 6 | 콘텐츠 폴더를 만든다: 옛 블로그의 글, 용어사전 jsonl, 이미지를 SDD 2.2의 구조로 옮기고 `category-tree.json`을 만든다. 옮기기 전후의 파일 수(2026-11-29에 잰 옛 레포는 KR 105편, EN 104편, 이미지 571개)를 비교해 적고, `check:content`가 통과해야 한다 | 글쓴이, Claude | 안 함 |
+| 1 | seren-infra SIP의 cluster 설치가 끝났다: 노드, Gateway, Tunnel, Argo CD와 Image Updater, 운영 접근 경로. 서버 노출 스파이크(SDD 3.2)가 노트북에 남긴 것(시험용 `cloudflared` 서비스, 스파이크 앱, 스파이크용 Node.js)을 지우는 것도 그 SIP의 첫 단계다 (2026-11-30 옮김. 이전에는 3.2의 1이었다) | seren-infra 작업, 개발자 확인 | 안 함 |
+| 2 | 콘텐츠 노드에 label `content=kibotos-blog`가 붙어 있고, PersistentVolume `kibotos-blog-content`(`ReadOnlyMany`)가 그 노드의 콘텐츠 폴더를 가리킨다 (SDD 10.2, FR-282) | seren-infra 작업, 개발자 확인 | 안 함 |
+| 3 | 블로그 namespace의 Pod Security 설정과 manifest 정책 검사가 빌드 Job `image` container의 seccomp, AppArmor `Unconfined`를 허용하는지 본다. 허용되지 않으면 SDD 12.2의 "BuildKit rootless의 실행 조건"으로 돌아간다 | Claude, 개발자 확인 | 안 함 |
+
+### 3.2 블로그 workload
+
+(2026-11-30 변경. 이전 제목은 "블로그 실행 환경 (기본 노드)"였고, Node.js 24, nginx, `cloudflared`, rclone 설치, 배포 루트와 레포 clone, 권한 600의 환경 변수 파일, systemd unit과 nginx 설정, 콘텐츠 폴더 만들기의 여섯 행이었다. 프로세스와 설정은 image와 seren-infra의 manifest로 바뀌었고, 콘텐츠 폴더 행은 2로 남겼다)
+
+| 순서 | 하는 일 | 누가 | 상태 |
+| --- | --- | --- | --- |
+| 1 | GHCR push token을 범위 `write:packages`만으로 발급하고, seren-infra 레포에 SOPS Secret `ghcr-push`(type `kubernetes.io/dockerconfigjson`)로 넣는다 (SDD 10.1, NFR-42) | 개발자, 넣는 것은 Claude | 안 함 |
+| 2 | 콘텐츠 폴더를 만든다: 옛 블로그의 글, 용어사전 jsonl, 이미지를 SDD 2.2의 구조로 콘텐츠 노드의 폴더에 옮기고 `category-tree.json`을 만든다. 옮기기 전후의 파일 수(2026-11-29에 잰 옛 레포는 KR 105편, EN 104편, 이미지 571개)를 비교해 적고, `check:content`가 통과해야 한다 (2026-11-30 변경. 이전에는 서버의 콘텐츠 폴더였다. 순서는 이전 3.2의 6) | 글쓴이, Claude | 안 함 |
+| 3 | seren-infra 레포 `projects/kibotos-blog/`에 `values.yaml`과 `manifests/`를 넣는다. 값은 SDD 4.9.8의 Deployment와 PDB, 4.9.2의 CronJob 둘(`blog-build`는 `suspend: true`), 4.9.9의 cache 비우기 Job, 10.2의 contract 값이다. hostname 파일에는 `kibotos.dev`와 시험용 hostname을 둔다. ConfigMap `blog-build-env`의 광고와 GA4 값은 3.9까지 비워 두고, `blog-purge-env`의 `WARM_ORIGIN`은 시험용 hostname이다. Cloudflare 값은 3.3의 6, 7에서 받아 넣는다 (2026-11-30 변경. 이전에는 서버의 환경 변수 파일과 systemd unit이었다) | Claude, 개발자 승인 | 안 함 |
+| 4 | `scripts/check-contract.ts`로 3의 manifest와 SDD 10절 표를 대조해 빠진 것과 남는 것이 0개다 (FR-281) | Claude | 안 함 |
 
 ### 3.3 Cloudflare
 
+(2026-11-30 변경. Tunnel, Worker 배포, zone 설정은 seren-infra 몫이 되어 2, 8 행을 옮겼고 5, 9 행을 다시 썼다. 행 번호는 다른 문서가 부르므로 그대로 둔다)
+
 | 순서 | 하는 일 | 누가 | 상태 |
 | --- | --- | --- | --- |
-| 1 | 스파이크(SDD 3.2 ~ 3.4)가 만든 Cloudflare 리소스를 지운다: Tunnel 2개, 시험용 subdomain의 DNS 레코드 3개, 그 hostname들에 건 Cache Rule과 Single Redirect, 스파이크 Worker와 그 route. SDD 12.2의 24시간 cache 측정이 끝난 뒤에 한다. 지운 뒤 zone의 DNS 레코드, 규칙, Worker 목록에 스파이크 것이 없는지 본다 | 개발자 승인, Claude | 안 함 |
-| 2 | 운영용 Tunnel A를 locally managed로 만들고(`cloudflared tunnel create`), 자격 증명을 서버의 `cloudflared` 설정 폴더에 둔다. ingress는 `deploy/cloudflared.yml` 틀로 시험용 hostname 한 줄만 넣고, 시험용 hostname의 DNS 레코드를 Tunnel A로 만든다. `cloudflared`를 enable하고 띄운다 (SDD 12.1) | 개발자, 서버 쪽은 운영자 | 안 함 |
-| 3 | 시험용 hostname의 응답에 `X-Robots-Tag: noindex`를 붙이는 Response Header Transform Rule을 건다. 링크하지 않아도 공개 DNS에 있어 검색에 걸릴 수 있다. 버린 것: Cloudflare Access로 막기 (방문자에게 `CF_Authorization` 쿠키가 붙어 STP 8.1의 5가 보는 "edge가 쿠키를 붙이지 않는다"를 그 hostname에서 볼 수 없고, 리허설 도구가 요청마다 인증을 붙여야 한다). 결정 기록은 SDD 12.1 (협의 결정) (2026-11-29 변경. 이전에는 "(Claude Opus 5.5 제안, 협의 전)"이었다. 개발자가 같은 날 동의했다) | 개발자 승인, Claude | 안 함 |
-| 4 | SDD 4.9.3의 설정 중 Always Use HTTPS, Cache Rule, Single Redirect 2개, Browser Cache TTL, Web Analytics를 시험용 hostname에 건다. Tunnel ingress는 2, Transform Rule은 3, Worker route는 9, WAF 규칙과 대비 hostname의 Cache Rule은 3.8의 6에서 건다. 값은 `deploy/cloudflare.md`에 적는다 (2026-11-29 변경. 이전에는 "SDD 4.9.3의 설정을 시험용 hostname에 건다"였다) | 개발자 승인, Claude | 안 함 |
-| 5 | zone의 기능 설정을 `deploy/cloudflare.md`의 목록과 대조한다. 꺼져 있어야 하는 것: Bot Fight Mode(`__cf_bm` 쿠키, NFR-13, SDD 12.2), Email Address Obfuscation(HTML에 script를 넣어 CSP에 걸린다, NFR-10), Rocket Loader(script를 바꿔 싣는다), Automatic HTTPS Rewrites(HTML을 고친다), 관리형 robots.txt와 AI 봇 차단(서버의 `robots.txt`와 다른 응답이 나간다). 켜야 할 것이 생기면 개발자가 정하고, 쿠키나 데이터가 생기면 수집하는 데이터 목록(SRS 6.4)과 방침에 먼저 적는다 | 개발자 | 안 함 |
-| 6 | `CLOUDFLARE_API_TOKEN`을 그 zone의 cache 비우기 권한만으로 발급하고, zone ID와 함께 서버 환경 변수 파일에 넣는다 | 개발자, 넣는 것은 운영자 | 안 함 |
-| 7 | Web Analytics 사이트를 등록하고 자동 주입을 끈다. 사이트 token을 `NEXT_PUBLIC_CF_BEACON_TOKEN`에 넣는다 | 개발자 | 안 함 |
-| 8 | Worker 배포 token(Workers 편집 권한만)과 account ID를 개발 기기의 환경 변수에 둔다 | 개발자 | 안 함 |
-| 9 | Worker를 올리고 `FALLBACK_KEY`를 `wrangler secret put`으로 넣는다. `FALLBACK_ORIGINS`는 3.8의 6까지 비워 둔다. route는 대시보드에서 시험용 hostname에 붙이고 한도를 넘었을 때 Fail open으로 둔다 (SDD 4.12.1) | 개발자 승인, Claude | 안 함 |
-| 10 | 첫 `deploy`를 돌린다. cache 채우기는 `WARM_ORIGIN`(시험용 hostname)으로 간다 | 운영자 | 안 함 |
+| 1 | 스파이크(SDD 3.2 ~ 3.4)가 시험용 subdomain에 건 Cache Rule과 Single Redirect를 지운다. 스파이크가 만든 Tunnel, DNS 레코드, 스파이크 Worker와 그 route를 지우는 것은 계정 작업이라 seren-infra SIP를 따른다. SDD 12.2의 24시간 cache 측정이 끝나거나 하지 않기로 한 뒤에 한다. 지운 뒤 zone의 규칙 목록에 스파이크 것이 없는지 본다 (2026-11-30 변경. 이전에는 Tunnel 2개, DNS 레코드 3개, 스파이크 Worker까지 이 행에서 지웠다) | 개발자 승인, Claude | 안 함 |
+| 2 | (2026-11-30 옮김) 운영 Tunnel을 만들고 시험용 hostname을 붙이는 것은 seren-infra SIP를 따른다. 블로그는 3.2의 3에서 hostname 파일에 시험용 hostname을 둔다. 이전에는 locally managed Tunnel A를 만들고 자격 증명을 서버에 두고 `deploy/cloudflared.yml` 틀로 ingress를 넣었다 | seren-infra 작업 | 안 함 |
+| 3 | 시험용 hostname의 응답에 `X-Robots-Tag: noindex`를 붙이는 Response Header Transform Rule을 건다. 링크하지 않아도 공개 DNS에 있어 검색에 걸릴 수 있다. 버린 것: Cloudflare Access로 막기 (방문자에게 `CF_Authorization` 쿠키가 붙어 STP 8.1이 보는 "edge가 쿠키를 붙이지 않는다"를 그 hostname에서 볼 수 없고, 리허설 도구가 요청마다 인증을 붙여야 한다). 결정 기록은 SDD 12.1 (협의 결정) (2026-11-29 변경. 이전에는 "(Claude Opus 5.5 제안, 협의 전)"이었다. 개발자가 같은 날 동의했다) | 개발자 승인, Claude | 안 함 |
+| 4 | `deploy/cloudflare.yaml`의 Cache Rule, Single Redirect 2개, Web Analytics를 시험용 hostname에 건다. Cache Rule은 hostname 조건만 시험용 hostname으로 바꾼 같은 규칙이다(SDD 4.9.3의 조건은 `kibotos.dev`). 건 뒤 `scripts/check-edge.ts`로 대조해 hostname 조건 말고 다른 것이 0개다 (FR-287). Transform Rule은 3에서 건다 (2026-11-29 변경. 이전에는 "SDD 4.9.3의 설정을 시험용 hostname에 건다"였다) (2026-11-30 변경. 이전에는 Always Use HTTPS와 Browser Cache TTL도 이 행에서 걸었고, Worker route는 9, WAF 규칙과 대비 hostname의 Cache Rule은 3.8의 6에서 걸었으며, 값 파일은 `deploy/cloudflare.md`였다. zone 설정 둘은 5로, Worker route는 seren-infra로 갔고, WAF 규칙은 대비 hostname과 함께 없어졌다) | 개발자 승인, Claude | 안 함 |
+| 5 | zone 설정이 블로그의 필수 값과 같은지 Cloudflare API로 대조한다: Always Use HTTPS 켬, Browser Cache TTL Respect Existing Headers, Bot Fight Mode 끔(`__cf_bm` 쿠키, NFR-13), Email Address Obfuscation 끔(HTML에 script를 넣어 CSP에 걸린다, NFR-10). 다른 것이 0개여야 한다 (NFR-43, SDD 4.9.3). 값을 바꾸는 것은 seren-infra 몫이다. 이전 목록에 있던 Rocket Loader, Automatic HTTPS Rewrites, 관리형 robots.txt와 AI 봇 차단은 필수 값에 들지 않았다. 대조할 때 함께 보고, 켜져 있으면 개발자에게 알린다. 켜야 할 것이 생기면 개발자가 정하고, 쿠키나 데이터가 생기면 수집하는 데이터 목록(SRS 6.4)과 방침에 먼저 적는다 (2026-11-30 변경. 이전에는 zone의 기능 설정을 `deploy/cloudflare.md`의 목록과 대조하고 블로그가 직접 껐다) | 개발자 | 안 함 |
+| 6 | `CLOUDFLARE_API_TOKEN`을 그 zone의 cache 비우기 권한만으로 발급해 seren-infra 레포에 SOPS Secret `cloudflare-purge`(key `token`)로 넣고, zone ID를 ConfigMap `blog-purge-env`의 `CLOUDFLARE_ZONE_ID`에 넣는다 (SDD 10.1) (2026-11-30 변경. 이전에는 서버 환경 변수 파일에 넣었다) | 개발자, 넣는 것은 Claude | 안 함 |
+| 7 | Web Analytics 사이트를 등록하고 자동 주입을 끈다. 사이트 token을 ConfigMap `blog-build-env`의 `NEXT_PUBLIC_CF_BEACON_TOKEN`에 넣는다 (2026-11-30 변경. 이전에는 환경 변수 파일) | 개발자 | 안 함 |
+| 8 | (2026-11-30 옮김) Worker 배포 token과 account ID는 seren-infra 점검 Worker의 것이다. 이전에는 개발 기기의 환경 변수에 뒀다 | seren-infra 작업 | 안 함 |
+| 9 | 점검 판정 설정을 2.4의 순서로 seren-infra 레포에 넣는다. 시험용 hostname에 Worker route를 붙이는 것은 seren-infra 작업이다 (SDD 4.12.1) (2026-11-30 변경. 이전에는 블로그의 Worker를 올리고 `FALLBACK_KEY`를 `wrangler secret put`으로 넣고 route를 대시보드에서 붙였다) | Claude, 개발자 승인 | 안 함 |
+| 10 | 첫 빌드와 첫 rollout을 한다. 개발 기기에서 `deploy/build.sh`를 돌린다. 직전 image가 없어 옛 chunk는 비운 채로 빌드한다 (SDD 4.9.2의 5단계). 첫 push로 GHCR에 블로그 image package가 생기면 바로 public으로 바꾼다 (SDD 10.2, 12.1). 그 전에는 블로그 Pod가 image를 받지 못해 `ImagePullBackOff`로 기다린다. Argo CD의 블로그 Application이 `Healthy`가 되고 PostSync가 `WARM_ORIGIN`(시험용 hostname)으로 cache를 채우면 4.1을 돈다 (2026-11-30 변경. 이전에는 서버에서 첫 `deploy`를 돌렸다) | 운영자, package 공개는 개발자 | 안 함 |
 | 11 | 운영 hostname의 설정과 DNS는 2.5의 4 ~ 8 | 개발자 | 안 함 |
 
 ### 3.4 Google Drive 백업
 
-콘텐츠 폴더 하나만 보낸다 (SDD 1.1, NFR-27). 방식은 SDD 4.9.7이다: systemd timer가 하루 한 번 `rclone sync`를 `--backup-dir`, `--max-delete 50`과 함께 돌리고, 콘텐츠 폴더 검사를 통과해야 돌며, 성공 시각을 배포 명령과 `deploy status`가 찍는다.
+(2026-11-30 옮김. 이전에는 백업 전용 Google Cloud 프로젝트와 `drive.file` OAuth client 등록, 개발 기기에서 `rclone authorize`로 받은 token을 서버에 붙이기, `BACKUP_REMOTE`와 `kibotos-backup.timer`, 한 번 손으로 돌리기, 빈 폴더로 되살리기의 다섯 행이었다. 실행, rclone 설정 Secret, OAuth client, 멈춘 백업 alert는 seren-infra 콘텐츠 백업으로 옮겼다 (SDD 4.9.7))
 
-Drive에 보내려면 서버의 rclone이 개발자의 Google 계정으로 Drive API를 부를 권한(OAuth token)이 있어야 한다. 블로그에 로그인 기능이 생기는 것이 아니다. rclone이 Google에 자기를 밝힐 OAuth client는 개발자가 백업 전용 Google Cloud 프로젝트에 직접 등록하고, 범위는 `drive.file`이다 (SDD 12.1, 개발자 결정). 동의 화면을 Testing으로 두면 token이 7일 뒤 끊겨 백업이 조용히 멈추므로 Production으로 게시한다. (2026-11-29 변경. 이전에는 rclone 기본 client를 썼다)
+백업 설치는 seren-infra SIP를 따른다. 블로그 몫은 대상 폴더(contract `backup.path`)와 동기화 전 검사 규칙(FR-284)이다 (SDD 10.2). 콘텐츠 폴더의 유일한 사본이므로 전환 전에 아래를 본다.
 
 | 순서 | 하는 일 | 누가 | 상태 |
 | --- | --- | --- | --- |
-| 1 | 백업 전용 Google Cloud 프로젝트를 만든다(결제 계정 없음). OAuth 동의 화면을 사용자 유형 External로 만들고 범위 `drive.file`을 넣은 뒤 Production으로 게시한다. 게시할 때 앱 검증을 요구하지 않는지 화면에서 확인한다. 사용자 인증 정보에서 OAuth client ID(데스크톱 앱)를 발급받는다 | 개발자 | 안 함 |
-| 1a | rclone을 Google 계정에 연결한다. 서버에는 브라우저가 없으므로 개발 기기에서 `rclone authorize "drive" <client ID> <client secret>`로 Google 로그인을 한 번 하고, 받은 token을 서버의 `rclone config`에 붙인다. 그 remote에 같은 client ID와 secret을 넣고 범위는 `drive.file`로 고른다 (2026-11-29 변경. 이전에는 client ID를 비워 rclone 기본 client를 썼다) | 개발자 (서버 구축 작업) | 안 함 |
-| 2 | `BACKUP_REMOTE`를 환경 변수 파일에 넣고 `kibotos-backup.timer`를 enable한다 | 운영자 | 안 함 |
-| 3 | 백업 서비스를 한 번 손으로 돌리고, `deploy status`에 마지막 백업 시각이 찍히는지 본다 | 운영자 | 안 함 |
-| 4 | Drive의 `current/`를 빈 폴더로 한 번 되살려 파일 수가 콘텐츠 폴더와 같고 `check:content`가 통과하는지 본다 | 운영자 | 안 함 |
+| 1 | seren-infra의 콘텐츠 백업이 콘텐츠 폴더 전체를 대상으로 한 번 성공했고, monitoring의 마지막 백업 성공 시각이 24시간 이내다 (NFR-27) | 개발자 확인 | 안 함 |
+| 2 | Drive의 사본을 빈 폴더로 한 번 되살려 파일 수가 콘텐츠 폴더와 같고 `check:content`가 통과한다. 되살리는 절차는 seren-infra SIP를 따른다 | 운영자 | 안 함 |
 
 ### 3.5 GitHub
 
+(2026-11-30 변경. 이전에는 브랜치 보호 한 행과 "배포는 서버에서 사람이 하므로 CI에 둘 시크릿은 없다"였다. GHCR 행을 더했다)
+
 | 순서 | 하는 일 | 누가 | 상태 |
 | --- | --- | --- | --- |
-| 1 | `ci.yml`이 `main`에 들어간 뒤 브랜치 보호에 STP 7.2의 필수 검사 다섯을 건다 | 개발자 | 안 함 |
+| 1 | `ci.yml`이 `main`에 들어간 뒤 브랜치 보호에 STP 7의 필수 검사를 건다 (NFR-24) | 개발자 | 안 함 |
+| 2 | 블로그 image package가 public이고, 로그인하지 않은 `docker pull`이 된다 (3.3의 10, SDD 10.2) | 개발자 | 안 함 |
 
-배포는 서버에서 사람이 하므로 CI에 둘 시크릿은 없다 (SDD 10). 댓글은 옛 레포의 Discussions를 그대로 쓰고 설정 값은 코드의 상수다. 옛 레포를 archive하지 않는다 (SPMP 8.1).
+CI에는 여전히 시크릿이 없다. CI는 `Dockerfile`을 push 없이 빌드하고, image를 올리는 것은 cluster 안의 빌드 Job뿐이다 (SDD 10.3). 블로그 레포는 public이라 빌드 Job이 token 없이 받는다. 댓글은 옛 레포의 Discussions를 그대로 쓰고 설정 값은 코드의 상수다. 옛 레포를 archive하지 않는다 (SPMP 8.1).
 
 ### 3.6 Vercel (옛 블로그)
 
@@ -66,21 +74,12 @@ Drive에 보내려면 서버의 rclone이 개발자의 Google 계정으로 Drive
 | 순서 | 하는 일 | 누가 | 상태 |
 | --- | --- | --- | --- |
 | 1 | 속성 `sc-domain:kibotos.dev`를 확인한다 | 개발자 | 속성 있음 (2026-11-29 확인) |
-| 2 | 전환 전에 404 목록과 리디렉션 목록을 내려받는다 (STP 8.1의 10) | 개발자 | 안 함 |
+| 2 | 전환 전에 404 목록과 리디렉션 목록을 내려받는다 (2.5의 2, STP 8.1의 옛 주소 행) | 개발자 | 안 함 |
 | 3 | 전환 뒤 사이트맵을 낸다 (2.5의 11) | 개발자 | 안 함 |
 
-### 3.8 추가 노드 (Google Cloud VM, 구현 순서 6)
+### 3.8 추가 노드
 
-| 순서 | 하는 일 | 누가 | 상태 |
-| --- | --- | --- | --- |
-| 1 | Google Cloud 프로젝트와 VM을 만든다. OS는 Ubuntu다. 노드 스파이크(SDD 3.4)의 VM을 쓴다면 그 스파이크가 띄운 `cloudflared`와 시험 서버를 먼저 지운다 | 개발자 | 프로젝트와 시험용 VM 1대를 만들었다 (2026-11-29, SDD 3.4). 스파이크 프로세스가 아직 떠 있다 |
-| 2 | 월 10달러 예산 알림을 건다 (SPMP 5.2, 8.1). 무료 체험 크레딧이 낸 금액은 비용 확인에서 0원으로 친다 (SPMP 8.1) | 개발자 | 안 함 |
-| 3 | 들어오는 포트를 열지 않고 원격 접속을 연다. 그 경로는 블로그의 Tunnel과 별개여야 한다. 블로그 `cloudflared`를 내려도 닿아야 노드를 뺄 수 있다. 기본 노드에서 이 노드로 가는 SSH 키를 만든다 | 서버 구축 작업 | 안 함 |
-| 4 | swap 2 GB를 만든다. Node.js 24, nginx, `cloudflared`를 깔고 배포 루트, 환경 변수 파일, systemd unit을 기본 노드와 같게 둔다. 레포 clone, 콘텐츠 원본, Cloudflare API token은 두지 않는다 (SDD 9.4). 환경 변수 파일에는 프로세스가 실행에 쓰는 값만 넣는다 | 운영자 | 안 함 |
-| 5 | 이 노드의 Tunnel B를 locally managed로 만들고 자격 증명을 넣는다. ingress에는 대비 hostname 한 줄만 둔다. 대비 hostname의 DNS 레코드를 Tunnel B로 만든다. `cloudflared`는 enable하지 않는다. 켜는 것은 `deploy node add`의 5단계다 (SDD 4.9.6) | 개발자, 서버 쪽은 운영자 | 안 함 |
-| 6 | Cloudflare에 두 가지를 건다: 대비 hostname으로 온 요청 중 `X-Kibotos-Fallback` 헤더가 `FALLBACK_KEY`와 다른 것을 막는 WAF 사용자 정의 규칙, Cache Rule의 hostname 조건에 대비 hostname 더하기. Worker의 `FALLBACK_ORIGINS`에 대비 hostname을 넣는다 | 개발자 승인, Claude | 안 함 |
-| 7 | 노드 스파이크(SDD 3.4)를 노드마다 Tunnel을 두는 구조로 다시 돌린다 (SDD 12.2). 창 route 스파이크(SDD 3.1)의 검사를 두 노드의 Linux와 Node.js 24에서 다시 돌려 5절에 적는다 | Claude, 개발자 승인 | 안 함 |
-| 8 | `deploy node add <이름>` | 운영자 | 안 함 |
+(삭제, 2026-11-30, 장애 대비 노드가 없어졌다) 이전에는 Google Cloud VM 만들기, 예산 알림, 원격 접속, swap과 런타임 설치, Tunnel B, WAF 규칙, 노드 스파이크 다시 돌리기, `deploy node add`의 여덟 행이었다. 시험용 VM과 Google Cloud 프로젝트는 2026-11-29에 지웠다 (SDD 12.2). cluster 노드를 더하는 것은 seren-infra SIP를 따른다.
 
 ### 3.9 AdSense와 GA4 (구현 순서 5)
 
@@ -89,9 +88,9 @@ Drive에 보내려면 서버의 rclone이 개발자의 Google 계정으로 Drive
 | 1 | AdSense 사이트 승인을 신청한다. 전환을 기다리지 않고 지금 한다 (SPMP 8.1, 개발자 결정). 심사는 신청할 때 `kibotos.dev`에 있는 옛 블로그를 본다 | 개발자 | 신청 전. 지금 신청하기로 했다 (2026-11-29) |
 | 2 | 승인된 계정의 게시자 ID가 옛 블로그의 `ads.txt`와 같은지 보고, 그 값을 `NEXT_PUBLIC_ADSENSE_CLIENT`로 쓴다. 전환 뒤 새 블로그의 `/ads.txt`가 같은 ID를 내는지 본다 | 개발자, Claude | 안 함 |
 | 3 | 광고 단위를 새 블로그에 넣기 전에, 닫고 최소화하고 가려질 수 있는 창 안의 광고가 AdSense 배치 정책에 걸리지 않는지 정책 문서와 대조한다 (SDD 12.2) | Claude, 개발자 확인 | 안 함 |
-| 4 | 광고 단위를 만든다. 자동 광고를 끈다 (FR-190). 제한된 광고 설정이 있으면 끈다 (SRS 7.1, STP 8.3의 23) | 개발자 | 안 함 |
-| 5 | GA4 속성을 만든다: 자동 측정 전부 켬, Google signals 끔, Google Ads 연결 없음 (FR-267), browser history 변화로 화면 조회 세기 켬 (FR-264), 자료 보유 기간 14개월 (SRS 7.1). 확인은 STP 8.3의 25 | 개발자 | 안 함 |
-| 6 | `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`를 환경 변수 파일에 넣고 `deploy` | 운영자, 값은 개발자 | 안 함 |
+| 4 | 광고 단위를 만든다. 자동 광고를 끈다 (FR-190). 제한된 광고 설정이 있으면 끈다 (SRS 7.1, STP 8.3) | 개발자 | 안 함 |
+| 5 | GA4 속성을 만든다: 자동 측정 전부 켬, Google signals 끔, Google Ads 연결 없음 (FR-267), browser history 변화로 화면 조회 세기 켬 (FR-264), 자료 보유 기간 14개월 (SRS 7.1). 확인은 STP 8.3의 GA4 행 | 개발자 | 안 함 |
+| 6 | `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`를 seren-infra 레포의 ConfigMap `blog-build-env`에 넣고(2.6), `deploy/build.sh`로 다시 빌드한다. 빌드 때 박히는 값이라 sync만으로는 바뀌지 않는다 (2026-11-30 변경. 이전에는 환경 변수 파일에 넣고 `deploy`) | Claude, 값은 개발자 | 안 함 |
 | 7 | STP 8.3을 돈다 | Claude, 개발자 | 안 함 |
 
 ### 3.10 사이트 설정 값
