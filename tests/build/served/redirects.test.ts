@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { request } from 'node:http';
 import { describe, expect, inject, it } from 'vitest';
 import { legacyRedirects } from '../../../src/redirects/legacy';
 import { resolveRedirect } from '../../unit/routing/match';
@@ -17,6 +18,16 @@ async function answer(path: string, headers?: Record<string, string>) {
   const location = response.headers.get('location');
   return { status: response.status, location: location?.replace(inject('baseUrl'), '') ?? null };
 }
+
+const bareAnswer = (path: string) =>
+  new Promise((resolve, reject) => {
+    request(`${inject('baseUrl')}${path}`, (response) => {
+      response.resume();
+      resolve({ status: response.statusCode, location: response.headers.location?.replace(inject('baseUrl'), '') });
+    })
+      .on('error', reject)
+      .end();
+  });
 
 // One redirect: the given status to the destination, and the destination does not redirect again.
 async function expectOneStep(source: string, destination: string, status = 308): Promise<number> {
@@ -52,8 +63,8 @@ describe('redirects of the built blog', () => {
       expect(await answer('/', { 'accept-language': language }), language).toEqual({ status: 307, location: to });
       expect((await get(to)).status).toBe(200);
     }
-    // fetch always sends `accept-language: *`. An empty value stands for a request without the header.
-    expect(await answer('/', { 'accept-language': '' })).toEqual({ status: 307, location: '/en/' });
+    // fetch always sends Accept-Language, so the request without the header goes through node:http.
+    expect(await bareAnswer('/')).toEqual({ status: 307, location: '/en/' });
   });
 
   it('FR-130 every legacy rule sample redirects with a single 308', async () => {
