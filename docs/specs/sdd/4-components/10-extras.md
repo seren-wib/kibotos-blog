@@ -1,4 +1,4 @@
-### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-254)
+### 4.10 부가 화면 (FR-142 ~ FR-149, FR-190 ~ FR-221, FR-224 ~ FR-231, FR-242 ~ FR-247, FR-249 ~ FR-262)
 
 (2026-11-29 변경. 이전에는 제목이 "부가 화면 (2차)"였고, 1차 설계가 막지 않게 잡아 둔 자리만 표 하나로 적었다. 차수를 없애고 기능마다 소절을 채웠다. 달토끼는 바탕 장면 부품(4.11.6)에, 점검 화면은 4.12에 있다.)
 
@@ -147,7 +147,7 @@
 - 처리:
   - 본문 끝: `PostView`가 본문 뒤, 이전·다음 글 앞에 `AdSlot position="end"`를 그린다 (FR-149).
   - 본문 안: 직접 구현한 rehype 플러그인 `rehypeAdSlot`이 `inArticleAdIndex(children)`으로 자리를 찾아 둘째 h2 바로 앞에 `ad-slot` 요소를 넣고, mdx 컴포넌트 표가 이것을 `AdSlot position="in-article"`로 그린다. h2가 3개 미만이면 넣지 않는다 (FR-227).
-  - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 있으면 "광고" 표시와 `ins.adsbygoogle`(게시자 ID, 단위 ID, 반응형)을 그린다. script는 `ads.ts`의 모듈 상태 하나(`idle`, `loading`, `loaded`, `failed`)로 다룬다. 처음 뜬 `AdSlot`이 `script` 요소를 붙여 `loading`으로 만들고, 뒤에 뜬 것은 그 상태를 같이 본다. `adsbygoogle.push({})`는 그 자리가 화면에 보일 때(`IntersectionObserver`, 폭이 0보다 클 때) 한 번만 부른다. 최소화된 창이나 가려진 창 안의 폭 0인 자리에서 부르면 AdSense가 오류를 낸다.
+  - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 동의 상태가 `accepted`가 아니어도 `null`을 그린다 (FR-259, 4.10.12. 2026-11-29 추가). 있으면 "광고" 표시와 `ins.adsbygoogle`(게시자 ID, 단위 ID, 반응형)을 그린다. script는 `ads.ts`의 모듈 상태 하나(`idle`, `loading`, `loaded`, `failed`)로 다룬다. 처음 뜬 `AdSlot`이 `script` 요소를 붙여 `loading`으로 만들고, 뒤에 뜬 것은 그 상태를 같이 본다. `adsbygoogle.push({})`는 그 자리가 화면에 보일 때(`IntersectionObserver`, 폭이 0보다 클 때) 한 번만 부른다. 최소화된 창이나 가려진 창 안의 폭 0인 자리에서 부르면 AdSense가 오류를 낸다.
 - 응답: 창 틀, 제목 막대, 버튼 모양 없이 본문 단 폭의 상자 하나다. 위에 "광고"(EN "Advertisement") 표시가 있다 (FR-228, DR-14).
 - 오류: script를 못 받으면(광고 차단 포함) 모듈 상태가 `failed`가 되고, 떠 있는 `AdSlot`과 그 뒤에 뜨는 `AdSlot`이 전부 자신을 접는다. `error` 이벤트는 한 번만 오므로 이벤트가 아니라 상태를 본다.
 - script는 `AdSlot`이 처음 뜰 때 붙으므로 글 창이 없는 화면에서는 AdSense로 나가는 요청이 없다 (FR-230). `layout.tsx`에 script를 두지 않는다.
@@ -184,7 +184,7 @@ sequenceDiagram
 
 #### 4.10.11 개인정보처리방침 창 (FR-249 ~ FR-254, DR-17)
 
-2026-11-29 추가. 개인정보 동의 화면은 요구사항이 정해지기 전이라 설계가 없다 (12.2).
+2026-11-29 추가. 개인정보 동의 카드는 4.10.12에 있다.
 
 - 경로: `/<locale>/privacy/`. 시작 메뉴의 "개인정보처리방침" 항목.
 - 입력: `src/data/privacy/collected.ts`(수집하는 데이터 목록), `src/data/privacy/kr.mdx`, `en.mdx`(방침 문안).
@@ -195,3 +195,25 @@ sequenceDiagram
 - 이 주소는 사이트맵에 넣지 않는다. `noindex`는 걸지 않는다. 방침은 누구나 찾을 수 있어야 한다.
 - 방침 문안과 목록을 콘텐츠 폴더가 아니라 레포에 둔다. 방침은 코드가 부르는 외부 도구와 같이 바뀌어야 하고, 도구를 더하는 PR이 목록을 같이 고쳤는지 리뷰에서 볼 수 있다.
 - CI의 검사 하나(`scripts/check-collected.ts`)가 CSP의 외부 출처(9.1)마다 `collected.ts`에 그 도구의 줄이 있는지 본다. 외부 출처를 더하고 목록을 안 고치면 실패한다 (DR-17).
+
+#### 4.10.12 개인정보 동의 카드 (FR-255 ~ FR-262, DR-12, NFR-30)
+
+2026-11-29 추가.
+
+- 경로: 모든 화면. 셸이 뜬 뒤.
+- 입력: localStorage `consent`.
+- 처리: 동의 상태는 셋이다: `unset`(선택 전), `accepted`, `rejected`. `ConsentProvider`(`src/shell/ConsentProvider.tsx`)가 뜬 뒤 `readConsent(storage)`로 읽어 context로 내려 준다. `ConsentCard`는 상태가 `unset`일 때만 그린다 (FR-255). "수락"과 "거부"는 `writeConsent(storage, choice, today)`로 `{ choice, date }`를 쓰고 상태를 바꾼다 (FR-257, FR-258). 카드는 창 관리자의 창이 아니라 셸의 고정 요소라서 창을 열고 닫거나 주소가 바뀌어도 그대로 있고, 닫는 버튼이 없다 (FR-256). 방침 창의 "동의 다시 선택" 버튼은 `clearConsent(storage)`를 불러 상태를 `unset`으로 되돌린다 (FR-261).
+- 응답: 작업 표시줄 바로 위, 화면 오른쪽 아래에 붙는 작은 상자다(폰 폭에서는 폭 전체). 한두 문장, 방침 링크, "수락"과 "거부" 버튼. `position: fixed`이고 화면을 덮는 배경을 깔지 않는다 (FR-262).
+- 오류: localStorage를 못 쓰는 브라우저에서는 선택이 저장되지 않아 상태가 늘 `unset`이다. 카드가 방문마다 뜨고 광고와 쿠키는 없다.
+- 서버 HTML에는 카드가 없다. 선택이 브라우저에만 있기 때문이다. 종의 점, NEW! 표시와 같은 규칙이다. JavaScript가 꺼져 있으면 카드도 없고 광고와 분석 script도 돌지 않는다.
+- 동의를 보는 곳은 둘이다. `AdSlot`(4.10.9)은 `adConfig`가 있고 상태가 `accepted`일 때만 그린다. 아니면 `null`이라 script도 붙지 않는다 (FR-259). 쿠키를 쓰는 방문 분석 script를 넣는 컴포넌트도 `accepted`일 때만 넣는다 (FR-260). 그 도구는 정해지지 않았다 (12.2). 쿠키를 쓰지 않는 Cloudflare Web Analytics(4.8.8)는 동의를 보지 않는다.
+- `accepted`에서 `unset`이나 `rejected`로 바뀌면 이미 불린 AdSense script와 그것이 쓴 쿠키는 그 문서에 남아 있다. `clearConsent`는 저장 값을 지운 뒤 문서를 다시 불러온다. 다시 불러온 문서에서는 script가 붙지 않는다. 이미 쓰인 광고 쿠키를 이 사이트가 지울 수 있는지는 확인하지 않았다 (12.2).
+- 부팅 화면(4.10.5)이 떠 있는 동안에는 부팅 화면이 카드 위를 덮는다. 부팅 화면이 닫히면 카드가 보인다.
+
+| 상태 | 이벤트 | 다음 상태 |
+| --- | --- | --- |
+| `unset` (카드 보임, 광고와 쿠키 없음) | "수락" | `accepted` |
+| `unset` | "거부" | `rejected` |
+| `unset` | 화면 이동, 다시 불러오기, 다시 방문 | `unset` |
+| `accepted` (카드 없음, 광고 있음) | 방침 창의 "동의 다시 선택" | `unset` (문서를 다시 불러온다) |
+| `rejected` (카드 없음, 광고와 쿠키 없음) | 방침 창의 "동의 다시 선택" | `unset` |

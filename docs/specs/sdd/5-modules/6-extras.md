@@ -203,3 +203,23 @@ shell script라 함수 대신 명령으로 적는다.
 - 시그니처: `missingCollectedTools(cspOrigins: string[], items: CollectedItem[]): string[]` (`scripts/check-collected.ts`)
 - 반환·예외: CSP의 외부 출처 중 `items`에 그 도구의 줄이 없는 것. 비어 있지 않으면 검사가 실패한다.
 - 요구사항: DR-17
+
+#### 5.6.11 `src/shell/consent.ts`, `ConsentProvider.tsx` (2026-11-29 추가)
+
+| 타입, 컴포넌트 | 책임 | 요구사항 |
+| --- | --- | --- |
+| `Consent` | `'unset' \| 'accepted' \| 'rejected'` | FR-255 ~ FR-258 |
+| `ConsentProvider` | 뜬 뒤 저장 값을 읽어 상태를 context로 내려 준다. `useConsent()` | FR-259, FR-260 |
+| `ConsentCard` | 선택 전에만 보이는 카드. 설명, 방침 링크, 수락, 거부 | FR-255 ~ FR-258, FR-262 |
+
+##### readConsent
+
+- 시그니처: `readConsent(storage: Storage): Consent`
+- 반환·예외: `consent` 값의 `choice`. 값이 없거나 JSON이 아니거나 저장소를 못 읽으면 `unset`.
+- 요구사항: FR-255 ~ FR-258
+
+##### writeConsent, clearConsent
+
+- 시그니처: `writeConsent(storage: Storage, choice: 'accepted' | 'rejected', today: string): void`, `clearConsent(storage: Storage): void`
+- 반환·예외: `consent`에 `{ choice, date }`를 쓰거나 지운다. 쓰기에 실패해도 던지지 않는다.
+- 요구사항: FR-257, FR-258, FR-261
