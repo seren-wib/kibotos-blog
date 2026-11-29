@@ -235,3 +235,11 @@ shell script라 함수 대신 명령으로 적는다.
 | `Ga4` | 측정 ID가 있고 동의가 `accepted`일 때 gtag script를 한 번 붙이고 `js`와 `config`를 한 번씩 부른다. 그 밖에는 `gtag`를 부르지 않는다 | FR-260, FR-263, FR-265, FR-266 |
 
 (2026-11-29 같은 날 뺌: `ga4Location`. 화면 조회를 GA4의 자동 측정에 맡기고 검색어를 떼지 않기로 했다.)
+
+##### reachedDepth
+
+- 시그니처: `reachedDepth(scrollTop: number, clientHeight: number, scrollHeight: number, ratio: number): boolean` (`src/features/post/scrollDepth.ts`)
+- 반환·예외: `scrollTop + clientHeight`가 `scrollHeight * ratio` 이상이면 참. `scrollHeight`가 `clientHeight` 이하(스크롤이 없는 글)여도 참.
+- 요구사항: FR-271
+
+`useScrollDepth`(hook)는 글 창의 스크롤 영역에서 `reachedDepth`가 처음 참이 될 때 GA4 스크롤 이벤트를 한 번 보낸다. 동의가 `accepted`이고 측정 ID가 있을 때만이다 (FR-271).

@@ -47,7 +47,7 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 3.1과 3.2
 
 - 질문: Cloudflare Tunnel로 공유기 포트를 열지 않고 HTTPS가 붙는가 (NFR-8, NFR-9). 서버가 꺼졌을 때 edge cache가 200을 주는가 (NFR-5). `/`에서 `Accept-Language`로 307을 edge에서 보낼 수 있는가 (FR-129, FR-172). 전부 무료 플랜에서 되는가 (NFR-26).
 - 결론: **된다. 무료 플랜에서 시험용 hostname이 Tunnel로 HTTPS 200을 주고, 서버의 앱과 `cloudflared`를 둘 다 내린 상태에서 cache된 주소는 200(HIT), `/`는 언어에 맞는 307을 준다. cache에 없는 주소는 530이 나간다. 계정 단계 검사 8개 중 7개가 통과했고, 서버를 내린 뒤 24시간을 버티는지는 측정 중이다.** (2026-11-29 변경. 처음에는 계정 단계를 돌리기 전이라 전부 확인 전이라고 적었다. 돌린 뒤 이 결론에 "4개 중 3개"라고 잘못 적었고, 같은 날 아래 표와 README의 칸 나눔에 맞춰 8개로 바로잡았다)
-- 방법: 2026-11-29에 Cloudflare 공식 문서(developers.cloudflare.com)를 읽었다. 로컬에서 되는 확인은 3.1에서 했다(서버 쪽 307, `Cache-Control`, `_rsc`). 같은 날 소유자 승인을 받아 계정 단계를 돌렸다: 노트북 서버(Ubuntu Server 26.04)에 `cloudflared` 2026.11.2와 Node.js 22.22.1을 깔고 `spikes/window-routes`를 loopback 3210 포트에 띄웠다. Cloudflare 무료 플랜 계정에서 Tunnel 하나, 시험용 subdomain 하나(apex는 건드리지 않았다), 그 hostname만 거는 Cache Rule 1개와 Single Redirect 2개를 넣었다. 밖에서의 확인은 다른 기기에서 `curl`로 했고 요청은 전부 같은 edge 위치 한 곳으로 갔다. 넣은 값과 검사 번호는 `spikes/server-exposure/README.md`에 있고, 아래 "계정" 행이 그 검사 1 ~ 8과 하나씩 맞는다.
+- 방법: 2026-11-29에 Cloudflare 공식 문서(developers.cloudflare.com)를 읽었다. 로컬에서 되는 확인은 3.1에서 했다(서버 쪽 307, `Cache-Control`, `_rsc`). 같은 날 개발자 승인을 받아 계정 단계를 돌렸다: 노트북 서버(Ubuntu Server 26.04)에 `cloudflared` 2026.11.2와 Node.js 22.22.1을 깔고 `spikes/window-routes`를 loopback 3210 포트에 띄웠다. Cloudflare 무료 플랜 계정에서 Tunnel 하나, 시험용 subdomain 하나(apex는 건드리지 않았다), 그 hostname만 거는 Cache Rule 1개와 Single Redirect 2개를 넣었다. 밖에서의 확인은 다른 기기에서 `curl`로 했고 요청은 전부 같은 edge 위치 한 곳으로 갔다. 넣은 값과 검사 번호는 `spikes/server-exposure/README.md`에 있고, 아래 "계정" 행이 그 검사 1 ~ 8과 하나씩 맞는다.
 - 결과:
 
 | 단계 | 확인 | 결과 |

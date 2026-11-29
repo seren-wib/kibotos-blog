@@ -36,7 +36,7 @@ kibotos.dev를 옛 블로그에서 이 서버로 옮기는 날의 순서다. 각
 
 1. 서버에서 실제 콘텐츠로 빌드해 Tunnel의 시험용 hostname으로 확인한다. 옛 사이트맵 주소 279개와 redirect 규칙 표본을 돌린다 (NFR-21).
 2. 옛 블로그에 `archive.kibotos.dev`를 붙이고 noindex를 건다 (NFR-28). noindex는 요청 host가 `archive.kibotos.dev`일 때만 붙게 건다(옛 레포 `next.config.js` `headers()`의 `has` host 조건으로 `X-Robots-Tag: noindex`). 옛 배포 하나가 이 단계부터 3단계까지 두 host를 같이 내보내기 때문이다. host 조건 없이 걸면 그 사이 `kibotos.dev`도 noindex가 된다. 확인: `kibotos.dev` 응답에 noindex가 없고 `archive.kibotos.dev` 응답에는 있다. (2026-11-29 변경. 이전에는 모든 화면에 noindex를 건다고만 적었다)
-3. `kibotos.dev`를 Tunnel에 붙인다. DNS 변경이라 소유자가 한다. 확인: 바뀐 뒤 `kibotos.dev` 응답에 noindex가 없다.
+3. `kibotos.dev`를 Tunnel에 붙인다. DNS 변경이라 개발자가 한다. 확인: 바뀐 뒤 `kibotos.dev` 응답에 noindex가 없다.
 4. Search Console에 사이트맵을 다시 낸다.
 
 (2026-11-29 추가) 점검 화면 Worker는 1단계에서 시험용 hostname의 route로 먼저 확인하고, 3단계에서 `kibotos.dev`를 Tunnel에 붙인 뒤 `kibotos.dev/*` route를 붙인다. 확인: 서버가 떠 있을 때 표본 주소의 응답이 Worker를 붙이기 전과 같다 (FR-237).

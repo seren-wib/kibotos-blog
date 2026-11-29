@@ -7,9 +7,9 @@ Drive 폴더: 내 드라이브/projects-docs/kibotos-blog
 | 문서 | 폴더 | Google Docs | ID 범위 |
 | --- | --- | --- | --- |
 | 프로젝트 계획서 (SPMP) | [spmp/](spmp/README.md) | 만들기 전 | |
-| 요구사항 명세서 (SRS) | [srs/](srs/README.md) | 만들기 전 | DR-1 ~ DR-17, FR-1 ~ FR-270, NFR-1 ~ NFR-37, UC-1 ~ UC-15 |
+| 요구사항 명세서 (SRS) | [srs/](srs/README.md) | 만들기 전 | DR-1 ~ DR-17, FR-1 ~ FR-271, NFR-1 ~ NFR-37, UC-1 ~ UC-15 |
 | 설계 명세서 (SDD) | [sdd/](sdd/README.md) | 만들기 전 | SCR-01 ~ SCR-20 |
 
 스파이크 코드: `spikes/window-routes/`, `spikes/server-exposure/` (SDD 3절). `spikes/maintenance-worker/`, `spikes/tunnel-replica/`는 돌리기 전이라 아직 없다.
 
-역할 이름: 결정하고 확인하는 사람은 "소유자"다 (2026-11-29 변경. 이전에는 "의뢰인"이었다. SPMP 8.1). 결정 기록의 표기는 "(소유자 결정)", "(협의 결정)", "(제안, 협의 전)" 셋이다 (2026-11-29, SPMP 8.1).
+역할 이름: 결정하고 확인하는 사람은 "개발자", 같이 설계하고 쓰는 AI 코딩 에이전트는 "Claude"다. 결정 기록의 표기는 "(개발자 결정)", "(협의 결정)", "(Claude 제안, 협의 전)" 셋이다 (2026-11-29, SPMP 8.1).

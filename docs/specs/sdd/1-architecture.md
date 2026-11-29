@@ -39,7 +39,7 @@ DB는 없다. 서버가 받는 쓰기 요청도 없다.
 | 데이터 | 위치 | 누가 쓰는가 | 누가 읽는가 |
 | --- | --- | --- | --- |
 | 글 mdx, 용어사전 jsonl, 이미지, 카테고리 트리 | 서버의 콘텐츠 폴더 (레포 밖) | 글쓴이 | 빌드 |
-| 테스트용 콘텐츠 | 레포 `tests/fixtures/content/` | 개발자 | 테스트, CI 빌드 (NFR-25) |
+| 테스트용 콘텐츠 | 레포 `tests/fixtures/content/` | Claude | 테스트, CI 빌드 (NFR-25) |
 | 빌드 결과 (HTML, RSC payload, JS, CSS) | 서버의 release 디렉터리 `.next/` | 빌드 | Next.js 프로세스 |
 | 정적 데이터 파일 (글 목록, 용어사전 글자 파일, 검색 색인, 피드, 사이트맵) | 서버의 release 디렉터리 `public/` | 빌드 | 브라우저, RSS 리더, 크롤러 |
 | 응답 cache | Cloudflare edge | edge | edge |
