@@ -5,6 +5,7 @@ import { sceneAt } from './effects';
 import { PICTURE_H, PICTURE_W } from './geometry';
 import { useScene } from './SceneProvider';
 import { readTheme, readView } from './view';
+import './scene.css';
 
 const FRAME_MS = 80;
 const REDUCE = '(prefers-reduced-motion: reduce)';

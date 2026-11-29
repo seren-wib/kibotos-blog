@@ -2,6 +2,8 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { getDictionary, type Dictionary } from '../i18n';
 import type { ShellData } from './types';
+import './shell.css';
+import '../styles/cursors.css';
 
 type ShellValue = { data: ShellData; dict: Dictionary };
 
