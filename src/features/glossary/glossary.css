@@ -1,0 +1,92 @@
+/* Glossary window (SDD 7.7). Colors and sizes come from tokens.css only. */
+
+.glossary-window {
+  min-height: 100%;
+  background: var(--well);
+  color: var(--ink);
+}
+.glossary-find {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--list-gap);
+  border-bottom: var(--border-width) solid var(--line);
+  background: var(--face);
+}
+.glossary-find input {
+  width: 100%;
+  height: var(--list-row);
+  padding: 0 6px;
+  border: var(--border-width) solid var(--line);
+  background: var(--well);
+  color: var(--ink);
+}
+.glossary-window ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.glossary-section h3 {
+  margin: 0;
+  font-size: inherit;
+}
+.glossary-section h3 button,
+.glossary-result {
+  display: block;
+  width: 100%;
+  min-height: var(--list-row);
+  padding: 2px var(--list-gap);
+  border: 0;
+  border-bottom: 1px solid var(--face);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
+.glossary-section h3 button {
+  font-weight: bold;
+}
+.glossary-section h3 button::before {
+  content: '▸ ';
+}
+.glossary-section h3 button[aria-expanded='true']::before {
+  content: '▾ ';
+}
+.glossary-section h3 button:hover,
+.glossary-result:hover {
+  background: var(--face);
+}
+.glossary-note {
+  margin: 0;
+  padding: 4px calc(var(--list-gap) * 3);
+  color: var(--ink-sub);
+}
+
+.term-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--list-gap);
+  padding: 4px var(--list-gap) 4px calc(var(--list-gap) * 3);
+  border-bottom: 1px solid var(--face);
+  transition: background-color 0.4s;
+}
+.term-entry[data-highlight] {
+  background: var(--select);
+  color: var(--title-ink);
+}
+.term-entry-text {
+  flex: 1 1 16em;
+}
+.term-entry-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.term-chip {
+  padding: 0 6px;
+  border: var(--border-width) solid var(--line);
+  background: var(--face);
+  color: var(--ink);
+  font-size: var(--post-small-size);
+}
