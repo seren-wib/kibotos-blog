@@ -9,6 +9,12 @@ export async function html(path: string): Promise<string> {
   return response.text();
 }
 
+/** The RSC payload inlined in a server HTML page (the `self.__next_f.push([1, "..."])` scripts), as one string. */
+export function flight(page: string): string {
+  const chunks = page.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g);
+  return [...chunks].map((m) => JSON.parse(m[1]) as string).join('');
+}
+
 /** The text of the first element carrying `data-field="<name>"`, or null when there is none. */
 export function field(page: string, name: string): string | null {
   const match = page.match(new RegExp(`data-field="${name}"[^>]*>([^<]*)<`));

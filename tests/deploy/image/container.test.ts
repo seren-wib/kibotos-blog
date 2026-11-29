@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { flight } from '../../build/served/fetch';
 import { docker, listeningPorts, removeContainer, runBlog, status, waitFor200 } from './docker';
 
 // STP 3.9. The image is the default fixture build. The container runs with a read-only root file system.
@@ -34,14 +35,14 @@ describe('blog container', () => {
     expect(await status(`${base}/static/images/dev/git-graph.png`)).toBe(200);
   });
 
-  it('FR-114, FR-272 with no content mount an unknown address answers 404 with the shell and the error dialog', async () => {
+  // The 404 inside the shell arrives in the RSC payload (SDD 4.1.6); the payload holds the shell layout and its data.
+  it('FR-114, FR-272 with no content mount an unknown address answers 404 with the shell layout', async () => {
     for (const path of ['/kr/does-not-exist/', '/kr/blog/dev/git/no-such-post/', '/kr/blog/no-such-parent/']) {
       const response = await fetch(`${base}${path}`, { redirect: 'manual' });
-      const page = await response.text();
+      const payload = flight(await response.text());
       expect(response.status, path).toBe(404);
-      expect(page, path).toContain('class="taskbar"');
+      expect(payload, path).toContain('"totalPosts":8');
     }
-    expect(await (await fetch(`${base}/kr/does-not-exist/`)).text()).toContain('class="error-dialog"');
   });
 
   it('FR-279 the container listens on one port only', async () => {

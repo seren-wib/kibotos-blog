@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { get } from './fetch';
+import { flight, get } from './fetch';
 
 // STP 3, SDD 4.1.6. Addresses no page was built for: status, cache header and which 404 page answers.
 // setup.ts starts `next start` with CONTENT_DIR removed, as in the image (FR-272), so a 404 inside the
@@ -34,26 +34,27 @@ describe('404 inside the shell', () => {
     }
   });
 
-  it('FR-114 an unknown address draws the shell with the error dialog in the server HTML', async () => {
+  // The 404 inside the shell comes in the RSC payload and draws after hydration (SDD 4.1.6, spike 3.1 item 8):
+  // the server HTML is Next.js's error document. The payload carries the shell layout with the shell data
+  // of the language, read from the build output; the screen test sees the taskbar and the dialog.
+  it('FR-114, FR-272 an unknown address carries the shell layout and its build-time data in the RSC payload', async () => {
     const page = await (await get('/kr/does-not-exist/')).text();
-    expect(page).toContain('class="taskbar"');
-    expect(page).toContain('data-window-id="error"');
-    expect(page).toContain('class="error-dialog"');
+    const payload = flight(page);
+    expect(payload).toContain('"lang":"ko"');
+    expect(payload).toContain('"totalPosts":8');
+    expect(payload).toContain('NEXT_HTTP_ERROR_FALLBACK;404');
     expect(page).not.toContain('class="error-page"');
   });
 
-  it('FR-114, FR-117, FR-118 unknown post and folder slugs draw the shell of their language', async () => {
+  it('FR-114, FR-117, FR-118 unknown post and folder slugs carry the shell of their language', async () => {
     for (const path of ['/kr/blog/dev/git/no-such-post/', '/kr/blog/no-such-parent/', '/kr/blog/dev/no-such-category/']) {
-      const page = await (await get(path)).text();
-      expect(page, path).toContain('class="taskbar"');
-      expect(page, path).toContain('<html lang="ko"');
+      const payload = flight(await (await get(path)).text());
+      expect(payload, path).toContain('"lang":"ko"');
+      expect(payload, path).toContain('"totalPosts":8');
     }
-    expect(await (await get('/en/nope/')).text()).toContain('<html lang="en"');
-  });
-
-  it('FR-115 OK is a link to the home of the language', async () => {
-    const page = await (await get('/en/nope/')).text();
-    expect(page).toContain('<a class="state-button" href="/en/">');
+    const en = flight(await (await get('/en/nope/')).text());
+    expect(en).toContain('"lang":"en"');
+    expect(en).toContain('"totalPosts":7');
   });
 });
 
