@@ -1,4 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 
 export function docker(args: string[]): string {
   return execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -24,8 +26,16 @@ export function runBlog(image: string): { id: string; port: number } {
   return { id, port };
 }
 
+/** Removes the container. With CONTAINER_LOG_DIR set (CI), first saves its logs there for the failure artifact. */
 export function removeContainer(id: string | undefined): void {
-  if (id) docker(['rm', '--force', id]);
+  if (!id) return;
+  const logDir = process.env.CONTAINER_LOG_DIR;
+  if (logDir) {
+    mkdirSync(logDir, { recursive: true });
+    const result = spawnSync('docker', ['logs', id], { encoding: 'utf8' });
+    writeFileSync(path.join(logDir, `${id.slice(0, 12)}.log`), `${result.stdout}${result.stderr}`);
+  }
+  docker(['rm', '--force', id]);
 }
 
 export async function status(url: string): Promise<number | 'no connection'> {
