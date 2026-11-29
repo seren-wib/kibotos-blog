@@ -10,7 +10,7 @@
 | `NoticeRef` | `{ id, title, date }`. `ShellData.notices`의 항목 | FR-143, FR-197 |
 | `MenuItem` | `{ id, label, bold?: boolean, children?: MenuItem[], run?: () => void }` | FR-145, FR-146 |
 | `IconOrder` | `'default' \| 'name'` | FR-213 |
-| `AdPosition` | `'end' \| 'in-article'` | FR-149, FR-227 |
+| `AdPosition` | (2026-11-29 같은 날 뺌. 광고 자리가 본문 끝 하나라 타입이 필요 없다) | FR-149 |
 | `NodeStatus` | `{ name, release, state: 'active' \| 'failed' \| 'unreachable' }` | FR-241 |
 
 #### 5.6.2 `src/content/notices.ts`
@@ -100,22 +100,18 @@
 - 반환·예외: 두 `YYYY-MM-DD`가 같으면 참.
 - 요구사항: FR-147
 
-##### inArticleAdIndex
-
-- 시그니처: `inArticleAdIndex(children: { tagName?: string }[]): number | null` (`src/content/rehype-ad-slot.ts`)
-- 반환·예외: h2가 3개 이상이면 둘째 h2의 index, 아니면 `null`.
-- 요구사항: FR-227
+(2026-11-29 같은 날 뺌: `inArticleAdIndex`. 본문 안 광고를 없앴다.)
 
 ##### adConfig
 
-- 시그니처: `adConfig(position: AdPosition): { client: string; slot: string } | null` (`post/ads.ts`)
-- 반환·예외: 게시자 ID와 그 자리의 단위 ID. 둘 중 하나라도 없으면 `null`.
+- 시그니처: `adConfig(): { client: string; slot: string } | null` (`post/ads.ts`)
+- 반환·예외: 게시자 ID와 본문 끝 단위 ID. 둘 중 하나라도 없으면 `null`.
 - 요구사항: FR-229
 
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `NewBadge` | NEW! 표시와 두 애니메이션 | FR-147, FR-221 |
-| `AdSlot` | "광고" 표시, `ins.adsbygoogle`, script 상태(`ads.ts`)를 같이 보기, 보일 때 `push`, 못 받으면 접기 | FR-149, FR-227 ~ FR-231 |
+| `AdSlot` | "광고" 표시, 정사각형 `ins.adsbygoogle`, script 상태(`ads.ts`)를 같이 보기, 동의 상태에 따라 비맞춤 광고 요청, 보일 때 `push`, 못 받으면 접기 | FR-149, FR-228 ~ FR-231, FR-259 |
 
 #### 5.6.6 `src/seo/og.ts`, `scripts/generate-og.ts`
 

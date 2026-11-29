@@ -36,7 +36,7 @@ mdx 플러그인은 옛 블로그의 목록을 옮긴다. 옛 글이 같은 모�
 | rehype | `rehype-katex` | KaTeX 마크업 (FR-64) |
 | rehype | `rehype-prism-plus` | 구문 강조 (FR-62) |
 | rehype | 표 감싸기 (직접 구현) | `table`을 가로 스크롤 상자로 (FR-65) |
-| rehype | `rehypeAdSlot` (직접 구현, 2026-11-29 추가) | h2가 3개 이상이면 둘째 h2 앞에 광고 자리 요소를 넣는다 (FR-227, 4.10.9) |
+| rehype | (2026-11-29 같은 날 뺌) `rehypeAdSlot` | 넣지 않는다. 본문 안 광고(FR-227)를 없앴다 |
 
 옛 블로그가 `pliny`에서 가져다 쓰던 것(`remarkCodeTitles`, `remarkImgToJsx`, `remarkExtractFrontmatter`) 중 코드 제목만 직접 구현하고 나머지는 쓰지 않는다. 이미지는 `next/image`로 바꾸지 않고 `<img>` 그대로 낸다 (FR-66).
 

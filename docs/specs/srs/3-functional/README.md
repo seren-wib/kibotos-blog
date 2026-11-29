@@ -14,7 +14,7 @@ FR 하나에 기능 하나를 적는다. 검증은 테스트가 확인하는 관
 | [8-states.md](8-states.md) | 상태 화면 (로딩, 404) | FR-112 ~ FR-116 |
 | [9-seo.md](9-seo.md) | 주소와 검색 색인 | FR-117 ~ FR-134, FR-162 ~ FR-169, FR-172, FR-175 |
 | [10-content.md](10-content.md) | 콘텐츠 읽기와 반영 | FR-135 ~ FR-141, FR-170 ~ FR-171 |
-| [11-extras.md](11-extras.md) | 부가 화면 (공지, 부팅, 우클릭, NEW!, 달토끼, 공유 카드, 광고) | FR-142 ~ FR-149, FR-189 ~ FR-231, FR-242 ~ FR-247 |
+| [11-extras.md](11-extras.md) | 부가 화면 (공지, 부팅, 우클릭, NEW!, 달토끼, 공유 카드, 광고) | FR-142 ~ FR-149, FR-189 ~ FR-231, FR-242 ~ FR-247, FR-269 |
 | [12-operations.md](12-operations.md) | 점검 화면과 노드 | FR-232 ~ FR-241, FR-248 |
 | [13-privacy.md](13-privacy.md) | 개인정보처리방침과 동의 (2026-11-29 추가) | FR-249 ~ FR-268 |
 
