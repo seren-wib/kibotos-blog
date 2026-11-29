@@ -1,0 +1,42 @@
+{
+  "name": "kibotos-blog",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit --project components",
+    "test:unit": "vitest run --project unit",
+    "test:components": "vitest run --project components",
+    "test:build": "npm run build && vitest run --project build",
+    "test:deploy": "vitest run --project deploy",
+    "test:image": "vitest run --project image",
+    "test:screen": "playwright test --project=screen",
+    "test:e2e": "playwright test --project=e2e"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "jsdom": "31.0.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
