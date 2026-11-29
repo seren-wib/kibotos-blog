@@ -1,13 +1,13 @@
 ## 1. 프로젝트 식별
 
-kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한국어 원본과 영어 번역본으로 싣는 개인 기술 블로그다. 이 프로젝트는 블로그를 오픈소스 블로그 스타터 없이 새로 만들고, 화면을 옛날 데스크톱 OS 풍의 창 UI(바탕화면, 창 관리자, 작업 표시줄, 시작 메뉴)와 양떼목장 낮·밤 바탕 장면으로 바꾸며, 호스팅을 Vercel에서 개인 노트북 서버로 옮긴다. 옛 블로그는 archive.kibotos.dev로 남긴다.
+kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한국어 원본과 영어 번역본으로 싣는 개인 기술 블로그다. 이 프로젝트는 블로그를 오픈소스 블로그 스타터 없이 새로 만들고, 화면을 옛날 데스크톱 OS 풍의 창 UI(바탕화면, 창 관리자, 작업 표시줄, 시작 메뉴)와 양떼목장 낮·밤 바탕 장면으로 바꾸며, 호스팅을 Vercel에서 개인 인프라로 옮긴다. 블로그는 코드와 콘텐츠를 함께 넣은 container image로 빌드되고, 인프라 레포 `seren-wib/seren-infra`가 운영하는 Kubernetes cluster(GCP 서울 control plane, homelab worker 노드)에서 돈다. 옛 블로그는 archive.kibotos.dev로 남긴다. (2026-11-30 변경. 이전에는 "호스팅을 Vercel에서 개인 노트북 서버로 옮긴다"였다. 8.1)
 
 | 항목 | 내용 |
 | --- | --- |
-| 이름 | kibotos.dev (새 블로그), archive.kibotos.dev (옛 블로그), 레포 `seren-wib/kibotos-blog` (public). 옛 레포 `seren-wib/vercel-blog`는 참고용이며 giscus 댓글 저장소로 계속 쓴다 |
+| 이름 | kibotos.dev (새 블로그), archive.kibotos.dev (옛 블로그), 레포 `seren-wib/kibotos-blog` (public). 옛 레포 `seren-wib/vercel-blog`는 참고용이며 giscus 댓글 저장소로 계속 쓴다. 블로그가 올라가는 인프라는 `seren-wib/seren-infra` (public)가 맡는다 (2026-11-30 추가) |
 | 개발자 | 블로그 주인 (글쓴이, 운영자 겸함) |
 | 개발 | 개발자 1명(블로그 주인)과 Claude(AI 코딩 에이전트) |
-| 유형 | 정적 생성 위주의 웹 사이트. 서버 DB 없음. 외부 연동: giscus(GitHub Discussions), Google AdSense, Google Search Console, CDN, Google Drive(콘텐츠 백업), Cloudflare Workers(점검 화면), Google Cloud(장애 대비 노드), Google Analytics 4(동의한 방문자의 방문 통계) (2026-11-29 변경. 뒤의 셋을 더했다. Google Cloud는 이전에는 "자원이 모자랄 때의 노드"라고 적었다) |
+| 유형 | 정적 생성 위주의 웹 사이트. 서버 DB 없음. 외부 연동: giscus(GitHub Discussions), Google AdSense, Google Search Console, CDN, Google Drive(콘텐츠 백업), Cloudflare Workers(seren-infra 공용 점검 Worker, 블로그는 점검 화면 HTML과 경로 규칙을 낸다), GitHub Container Registry(블로그 image), seren-infra Kubernetes cluster(배포 대상, contract는 SRS 3.15), Google Analytics 4(동의한 방문자의 방문 통계) (2026-11-29 변경. Drive, Workers, Google Cloud, GA4를 더했다) (2026-11-30 변경. 이전에는 Google Cloud(장애 대비 노드)가 있었고 Workers는 블로그의 점검 화면이었다. Google Cloud를 빼고 GHCR과 seren-infra cluster를 더했다. 8.1) |
 | 마감 | 정하지 않음 (8.2 미결) |
 | 배경 | 아래 표 |
 
@@ -20,6 +20,10 @@ kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한�
 | 2026-11-28 ~ 29 | Claude Design으로 UI 시안을 만들었다. artboard 24개, 결정 50여 건 |
 | 2026-11-29 | 레포를 만들고 문서(SPMP → SRS → SDD)부터 쓰기로 했다 |
 | 2026-11-29 | 개발자가 UI 디자인을 확정했다 (캔버스 v49, artboard 24개). 바탕은 양떼목장 낮·밤 도트 그림이다 |
+| 2026-11-29 | 단계 문서 SPMP, SRS, SDD, STP, SIP가 노트북 서버 + Google Cloud 장애 대비 노드 구조로 머지됐다 (PR #22까지) |
+| 2026-11-29 | 개발자가 인프라를 블로그 레포에서 떼어 public 레포 `seren-wib/seren-infra`로 옮기고, upstream Kubernetes(kubeadm) cluster로 바꾸기로 했다. control plane은 GCP 서울 VM 1대, worker는 homelab 노드다. 블로그는 콘텐츠까지 넣은 container image로 빌드한다 (8.1) |
+| 2026-11-29 | 장애 대비 노드를 시험하던 GCP 프로젝트 `kibotos-blog`를 23:03 KST에 지웠다. 2026-12-29까지 복구할 수 있고, 체험 크레딧은 billing account에 남았다 |
+| 2026-11-30 | 단계 문서를 Kubernetes 구조로 다시 쓰기 시작했다. SPMP, SRS, SDD를 먼저 고치고 STP, SIP가 뒤따른다 |
 
 옛 블로그 규모 (2026-11-29, 옛 레포 `2af8e38` 기준 실측):
 
