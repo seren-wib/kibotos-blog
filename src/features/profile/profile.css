@@ -1,0 +1,97 @@
+/* Profile window (SDD 7.10): a fixed-size tab dialog. Colors and sizes come from tokens.css only. */
+
+.profile-window {
+  display: flex;
+  flex-direction: column;
+  gap: var(--list-gap);
+  min-height: 100%;
+  padding: var(--list-gap);
+  background: var(--face);
+  color: var(--ink);
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.profile-head img {
+  flex: none;
+  image-rendering: pixelated;
+}
+/* The logo is drawn dark on a transparent background; the dark screen inverts it (SDD 2). */
+[data-theme='dark'] .profile-head img {
+  filter: invert(1);
+}
+.profile-name,
+.profile-role {
+  margin: 0;
+}
+.profile-name {
+  font-weight: bold;
+}
+.profile-role {
+  color: var(--ink-sub);
+}
+
+.profile-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: calc(-1 * var(--list-gap));
+}
+.profile-tabs [role='tab'] {
+  position: relative;
+  height: var(--list-row);
+  padding: 0 12px;
+  border: var(--border-width) solid var(--line);
+  border-bottom: 0;
+  background: var(--face);
+  color: var(--ink);
+  font: inherit;
+}
+.profile-tabs [role='tab'][aria-selected='true'] {
+  z-index: 1;
+  margin-bottom: calc(-1 * var(--border-width));
+  padding-bottom: var(--border-width);
+  background: var(--well);
+  font-weight: bold;
+}
+
+.profile-panel {
+  flex: 1;
+  padding: var(--list-gap) 12px;
+  border: var(--border-width) solid var(--line);
+  background: var(--well);
+  overflow: auto;
+}
+.profile-panel p {
+  margin: 0 0 var(--list-gap);
+}
+.profile-panel ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.profile-panel li + li {
+  margin-top: 4px;
+}
+.profile-panel a {
+  color: var(--link);
+}
+
+.profile-contact {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.profile-contact div {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: var(--list-gap);
+}
+.profile-contact dt {
+  font-weight: bold;
+}
+.profile-contact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

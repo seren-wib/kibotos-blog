@@ -125,7 +125,7 @@
 ##### parseFeed
 
 - 시그니처: `parseFeed(xml: string, limit: number): { title: string; link: string; date: string }[]` (`rss/parseFeed.ts`)
-- 반환·예외: 피드의 최근 항목. XML이 아니면 빈 배열.
+- 반환·예외: 피드의 최근 항목. XML이 아니면 빈 배열. `date`는 `pubDate`를 UTC `YYYY-MM-DD`로 바꾼 값이고, 읽을 수 없는 날짜는 적힌 글자 그대로다 (Claude 결정, 2026-11-30).
 - 요구사항: FR-94
 
 | 컴포넌트 | 책임 | 요구사항 |
