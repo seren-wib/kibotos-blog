@@ -189,3 +189,17 @@ shell script라 함수 대신 명령으로 적는다.
 | `deploy node add <이름>` | 노드에 지금 release를 올리고, 상태 확인 뒤 요청을 받게 한다 | FR-239, NFR-36 |
 | `deploy node remove <이름>` | 노드가 요청을 그만 받게 하고 프로세스를 내린다 | FR-240, NFR-36 |
 | `deploy status` | 노드마다 이름, release, 상태를 한 줄씩 찍는다 | FR-241 |
+
+#### 5.6.10 `src/data/privacy/`, `src/features/privacy/` (2026-11-29 추가)
+
+| 타입, 컴포넌트 | 책임 | 요구사항 |
+| --- | --- | --- |
+| `CollectedItem` | `{ tool, data, where, purpose, consent: 'none' \| 'required' \| 'open' }`. SRS 6.4의 한 줄 | DR-17, FR-251 |
+| `collected` (`collected.ts`) | `CollectedItem[]`. 수집하는 데이터 목록의 원본 | DR-17 |
+| `PrivacyWindow` | 방침 문안, 고친 날짜, `collected`로 그린 표 | FR-249 ~ FR-252, FR-254 |
+
+##### missingCollectedTools
+
+- 시그니처: `missingCollectedTools(cspOrigins: string[], items: CollectedItem[]): string[]` (`scripts/check-collected.ts`)
+- 반환·예외: CSP의 외부 출처 중 `items`에 그 도구의 줄이 없는 것. 비어 있지 않으면 검사가 실패한다.
+- 요구사항: DR-17

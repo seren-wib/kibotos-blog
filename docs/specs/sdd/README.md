@@ -1,6 +1,6 @@
 # kibotos-blog 설계 명세서 (SDD)
 
-작성일 2026-11-29. kibotos.dev 새 블로그를 어떤 부품으로 나누고, 부품이 어떻게 통신하며, 화면과 데이터와 배포를 어떻게 만드는지 적는다. 요구사항은 SRS의 ID(DR, FR, NFR)로 가리킨다. 요구사항 전부(FR-1 ~ FR-248)를 구현할 수 있는 수준까지 적는다 (2026-11-29 변경. 이전에는 1차(FR-1 ~ FR-141, FR-150 ~ FR-188)는 구현할 수 있는 수준까지, 2차(FR-142 ~ FR-149, FR-189 ~ FR-190)는 부품과 화면 ID만 잡고 2차 구현 전에 채운다고 적었다). 설계 전에 돌린 스파이크 두 개의 결과가 3절에 있고, 코드는 `spikes/`에 있다. 점검 화면과 노드 배포는 스파이크를 돌리기 전이라 3절에 질문만 있다. 코드는 이 문서를 따른다. 둘이 어긋나면 같은 PR에서 한쪽을 고친다. 이 문서가 확정되면 STP로 넘어간다.
+작성일 2026-11-29. kibotos.dev 새 블로그를 어떤 부품으로 나누고, 부품이 어떻게 통신하며, 화면과 데이터와 배포를 어떻게 만드는지 적는다. 요구사항은 SRS의 ID(DR, FR, NFR)로 가리킨다. 요구사항 전부(FR-1 ~ FR-254)를 구현할 수 있는 수준까지 적는다 (2026-11-29 변경. 이전에는 1차(FR-1 ~ FR-141, FR-150 ~ FR-188)는 구현할 수 있는 수준까지, 2차(FR-142 ~ FR-149, FR-189 ~ FR-190)는 부품과 화면 ID만 잡고 2차 구현 전에 채운다고 적었다). 설계 전에 돌린 스파이크 두 개의 결과가 3절에 있고, 코드는 `spikes/`에 있다. 점검 화면과 노드 배포는 스파이크를 돌리기 전이라 3절에 질문만 있다. 코드는 이 문서를 따른다. 둘이 어긋나면 같은 PR에서 한쪽을 고친다. 이 문서가 확정되면 STP로 넘어간다.
 
 Google Docs: 만들기 전
 
@@ -9,10 +9,10 @@ Google Docs: 만들기 전
 | [1-architecture.md](1-architecture.md) | 아키텍처 | |
 | [2-directories.md](2-directories.md) | 디렉터리 구조 | |
 | [3-spikes.md](3-spikes.md) | 스파이크 | |
-| [4-components/](4-components/README.md) | 컴포넌트 설계 | FR-1 ~ FR-248 |
+| [4-components/](4-components/README.md) | 컴포넌트 설계 | FR-1 ~ FR-254 |
 | [5-modules/](5-modules/README.md) | 클래스·모듈 명세 | |
 | [6-data-model.md](6-data-model.md) | 데이터 모델 | |
-| [7-screens.md](7-screens.md) | 화면 설계 | SCR-01 ~ SCR-18 |
+| [7-screens.md](7-screens.md) | 화면 설계 | SCR-01 ~ SCR-19 |
 | [8-api.md](8-api.md) | API 설계 규칙 | |
 | [9-security.md](9-security.md) | 보안과 개인정보 | |
 | [10-environment.md](10-environment.md) | 환경과 시크릿 | |

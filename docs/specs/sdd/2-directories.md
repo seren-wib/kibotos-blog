@@ -20,18 +20,18 @@ kibotos-blog/
           (.)blog/[parent]/page.tsx
           (.)blog/[parent]/[category]/page.tsx
           (.)blog/[parent]/[category]/[slug]/page.tsx
-        posts/ glossary/ about/ rss/ search/ notices/ playground/[[...lang]]/
+        posts/ glossary/ about/ rss/ search/ notices/ privacy/ playground/[[...lang]]/
                                         # 도구 창 주소. 직접 들어오는 경우에만 서버가 준다
     windows/        # 창 관리자: reducer, 창 틀, route 창 등록, 주소 동기화
     shell/          # 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이
     scene/          # 바탕 장면: 낮·밤 그림 위 Canvas 빛 효과 (2026-11-29 추가)
-    features/       # 창마다 폴더 하나: latest, posts, folder, post, glossary, search, rss, profile, playground, states, notices, info
+    features/       # 창마다 폴더 하나: latest, posts, folder, post, glossary, search, rss, profile, playground, states, notices, info, privacy
     content/        # 콘텐츠 폴더 읽기: 글, frontmatter 검사, mdx 컴파일, 용어사전, 카테고리 트리
     seo/            # metadata, canonical, hreflang, JSON-LD
     redirects/      # 옛 주소 규칙 표 (옛 블로그 data/redirects.js에서 옮긴 것)
     i18n/           # 화면 문자열 사전 kr, en
     styles/         # 디자인 토큰(CSS custom property), 전역 CSS
-    data/           # 프로필 내용, 플레이그라운드 예시 코드, 사이트 설정
+    data/           # 프로필 내용, 플레이그라운드 예시 코드, 사이트 설정, 개인정보처리방침 문안과 수집하는 데이터 목록
     proxy.ts        # / 의 언어 redirect, 언어 접두사와 끝 슬래시를 한 번에 고치는 redirect
   scripts/          # 빌드 전 단계: 콘텐츠 검사, 정적 데이터 파일·피드·사이트맵·공유 카드 이미지 생성, 이미지 폴더 연결
   deploy/           # 서버에서 도는 배포 명령과 systemd·nginx 설정 틀 (호스트 이름과 주소는 들어가지 않는다)
