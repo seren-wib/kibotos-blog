@@ -40,8 +40,9 @@ describe('404', () => {
     }
   });
 
-  it('FR-115, FR-116 the dialog links to the home and the post list of each language', async () => {
+  it('FR-115, FR-116 the dialog links to the home and the post list', async () => {
+    // The server HTML is the Korean dialog; the browser switches /en/ addresses to English (screen test).
     const page = await (await get('/en/nope/')).text();
-    for (const href of ['/kr/', '/kr/posts/', '/en/', '/en/posts/']) expect(page).toMatch(new RegExp(`<a[^>]*href="${href}"`));
+    for (const href of ['/kr/', '/kr/posts/']) expect(page).toMatch(new RegExp(`<a[^>]*href="${href}"`));
   });
 });

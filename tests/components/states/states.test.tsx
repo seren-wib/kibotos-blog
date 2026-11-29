@@ -92,6 +92,16 @@ describe('ErrorDialog', () => {
     expect(window.location.pathname).toBe('/kr/posts/');
   });
 
+  it('FR-115, FR-116 without the window manager both buttons are links of the language of the address', () => {
+    window.history.replaceState(null, '', '/en/nope.php');
+    render(<ErrorDialog />);
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog.textContent).toContain(en.states.notFound);
+    expect(dialog.querySelector('[data-field="path"]')?.textContent).toBe('/en/nope.php');
+    expect(within(dialog).getByRole('link', { name: en.states.ok }).getAttribute('href')).toBe('/en/');
+    expect(within(dialog).getByRole('link', { name: en.states.posts }).getAttribute('href')).toBe('/en/posts/');
+  });
+
   it('FR-114 views registers the error dialog as the error window body', () => {
     expect(views.error).toBe(ErrorDialog);
   });
