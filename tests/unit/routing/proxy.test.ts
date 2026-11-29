@@ -36,6 +36,8 @@ describe('proxy', () => {
       ['en-US', '/en/'],
       ['fr-FR,kok;q=0.5', '/en/'],
       [null, '/en/'],
+      // A language the visitor refuses does not count (preferredLocale, SDD 5.3.3).
+      ['ja,ko;q=0', '/en/'],
     ];
     for (const [lang, to] of cases) {
       const res = proxy(request('/', lang === null ? {} : { 'accept-language': lang }));
