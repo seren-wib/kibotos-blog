@@ -11,3 +11,5 @@ Drive 폴더: 내 드라이브/projects-docs/kibotos-blog
 | 설계 명세서 (SDD) | [sdd/](sdd/README.md) | 만들기 전 | SCR-01 ~ SCR-18 |
 
 스파이크 코드: `spikes/window-routes/`, `spikes/server-exposure/` (SDD 3절). `spikes/maintenance-worker/`, `spikes/tunnel-replica/`는 돌리기 전이라 아직 없다.
+
+역할 이름: 결정하고 확인하는 사람은 "소유자"다 (2026-11-29 변경. 이전에는 "의뢰인"이었다. SPMP 8.1).
