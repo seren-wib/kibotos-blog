@@ -30,7 +30,7 @@ const serve = () =>
   fetchMock.mockImplementation(async (url: string) =>
     url in files ? { ok: true, status: 200, text: async () => files[url] } : { ok: false, status: 404, text: async () => '' },
   );
-const writeText = vi.fn(async (_text: string) => {});
+const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
 
 const mount = () => setup(<RssWindow />, shellData({ feeds }), '/kr/rss/');
 const row = (id: string) => document.querySelector(`[data-feed="${id}"]`) as HTMLElement;
