@@ -30,7 +30,9 @@ describe('legacyRedirects', () => {
     let matched = 0;
     for (const sample of samples) {
       // The 20 old rules that sent visitors to a page-number address now drop the page (FR-165).
-      const expected = sample.destination.replace(PAGE, '/');
+      // Where the old blog ended up after its one chain (/blog/unity-err took two steps), in one step here.
+      const stripped = sample.destination.replace(PAGE, '/');
+      const expected = resolveRedirect(rules, stripped) ?? stripped;
       for (const path of [sample.source, `${sample.source}/`]) {
         if (resolveRedirect(rules, path) === expected) matched++;
       }
