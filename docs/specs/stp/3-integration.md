@@ -1,13 +1,15 @@
 ## 3. 통합 테스트
 
-이 프로젝트에는 DB도, 서버가 받는 쓰기 API도 없다 (SRS 6.2). 그래서 템플릿의 "API와 DB를 같이 띄우는 통합 테스트"를 "빌드 파이프라인 테스트"로 읽는다. SDD 4절과 5절이 템플릿을 같은 방식으로 바꿔 읽었다. 여러 모듈이 이어져 만드는 결과물(콘텐츠 검사 → 생성 → `next build` → `next start`의 응답)을 본다. 배포 명령의 순서와 실패 처리도 여기서 가짜 명령으로 본다.
+이 프로젝트에는 DB도, 서버가 받는 쓰기 API도 없다 (SRS 6.2). 그래서 템플릿의 "API와 DB를 같이 띄우는 통합 테스트"를 "빌드 파이프라인 테스트"로 읽는다. SDD 4절과 5절이 템플릿을 같은 방식으로 바꿔 읽었다. 여러 모듈이 이어져 만드는 결과물(콘텐츠 검사 → 생성 → `next build` → `next start`의 응답)을 본다. 빌드 Job script의 순서와 실패 처리는 가짜 명령으로, 블로그 image는 Docker로 띄워서, seren-infra에 둔 블로그 manifest는 그 레포를 checkout해서 본다. (2026-11-30 변경. 이전에는 "배포 명령의 순서와 실패 처리도 여기서 가짜 명령으로 본다"였다)
 
 앱을 띄우는 방법은 다음과 같다.
 
 - 빌드 한 벌: `tests/build/`의 global setup이 `CONTENT_DIR=tests/fixtures/content`, 가짜 `NEXT_PUBLIC_CF_BEACON_TOKEN`, 임시 `OG_CACHE_DIR`로 `npm run build`를 한 번 돌리고 `next start`를 빈 포트에 띄운다. 테스트는 그 포트에 `fetch`를 `redirect: 'manual'`로 보낸다. 끝나면 프로세스를 내린다.
 - 광고 빌드: `npm run test:ads`가 가짜 `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_END`와 가짜 `NEXT_PUBLIC_GA_MEASUREMENT_ID`를 더해 한 번 더 빌드한다. GA4 테스트도 이 빌드를 쓴다 (1.2). 3.6의 "광고 빌드" 행과 4.2의 광고와 동의 행이 이 빌드에서 돈다.
 - 깨진 콘텐츠: fixture 폴더를 임시 폴더로 복사하고 깨진 파일 하나를 더한 뒤, 그 폴더를 `CONTENT_DIR`로 주고 `npm run check:content`나 `npm run generate`를 자식 프로세스로 돌린다. 종료 코드와 출력을 본다.
-- 배포 명령: 임시 폴더에 배포 루트(`repo/`, `releases/`, `current`, `env`, `nodes`)를 만들고, `PATH` 앞에 가짜 `git`, `npm`, `systemctl`, `nginx`, `curl`, `ssh`, `rsync`를 둔다. 가짜 명령은 부른 인자를 기록하고 테스트가 정한 종료 코드를 준다. 실제 프로세스, nginx, Cloudflare는 없다.
+- 빌드 Job script: 임시 폴더에 작업 폴더, fixture를 복사한 콘텐츠 폴더, 공유 카드 cache 폴더를 만들고 `PATH` 앞에 가짜 `npm`, `kubectl`, `crane`, `buildctl`을 둔다. 가짜 명령은 부른 인자를 기록하고 테스트가 정한 출력과 종료 코드를 준다. `git`은 진짜를 쓰고, 테스트가 임시 git 저장소를 만들어 커밋을 쌓는다. 실제 cluster, GHCR, BuildKit은 없다. (2026-11-30 변경. 이전에는 임시 배포 루트(`repo/`, `releases/`, `current`, `env`, `nodes`)와 가짜 `git`, `npm`, `systemctl`, `nginx`, `curl`, `ssh`, `rsync`였다)
+- container image: `test:build`가 남긴 기본 빌드 결과(`.next`, 빌드가 만든 `public/` 파일)에 `npm ci --omit=dev`를 더해 `Dockerfile`로 `docker buildx build --load`를 한 번 한다. 직전 image가 없는 첫 빌드다. push하지 않는다. 테스트 파일이 그 image를 container로 띄우고 끝나면 지운다. (2026-11-30 추가)
+- contract 대조: `SEREN_INFRA_DIR`가 가리키는 seren-infra checkout의 `projects/kibotos-blog/`를 읽는다. CI는 그 레포 `main`을 token 없이 checkout한다 (7.1). (2026-11-30 추가)
 
 ### 3.1 콘텐츠 검사
 
@@ -104,25 +106,26 @@
 | `FR-263, FR-265 no server HTML carries the gtag script` | FR-263, FR-265 | 기본 빌드와 광고 빌드의 서버 HTML에 gtag script 요소가 0개다. 동의가 브라우저에만 있어 서버는 넣지 않는다 (SDD 4.10.13) |
 | `FR-268 the policy mentions giscus, GitHub and the login session` | FR-268 | 방침 HTML에 giscus, GitHub, 로그인 세션을 말하는 문단이 있다 |
 
-### 3.7 배포 명령 (가짜 명령)
+### 3.7 빌드 Job script (가짜 명령)
 
-Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 전환, 요청 무중단, 노드는 8절이 본다.
+(2026-11-30 변경. 이전 제목은 "배포 명령 (가짜 명령)"이었고 `deploy/deploy.sh`의 빌드, 상태 확인, 전환, cache 비우기 순서와 노드 명령을 봤다. 표 밑에 지운 행을 적는다)
+
+Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 Job, rollout, 요청 무중단은 8절이 본다. 단계 번호는 SDD 4.9.2의 표다.
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
-| `FR-141 deploy runs build, health check, switch and cache purge in order` | FR-141 | 가짜 명령이 전부 성공하면 0으로 끝나고 `current`가 새 release를 가리키며, 기록된 순서가 SDD 4.9.2의 순서다 |
-| `NFR-6 deploy keeps the current release when the build fails` | NFR-6 | 가짜 `npm run build`가 실패하면 0이 아닌 코드로 끝나고 `current`와 활성 포트 파일이 그대로이며 새 release 폴더가 없다 |
-| `NFR-6 deploy stops the new process when its health check fails` | NFR-6 | 상태 확인이 실패하면 전환하지 않고 새 프로세스를 내린다 |
-| `FR-238 deploy switches no node when one node fails its health check` | FR-238 | 노드 둘 중 하나의 상태 확인을 실패시키면 0이 아닌 코드로 끝나고 두 노드의 `current`가 이전 release다 |
-| `NFR-37 deploy exits non-zero when nodes end on different releases` | NFR-37 | 끝 확인에서 release 이름이 다르면 0이 아닌 코드로 끝난다 |
-| `FR-239 node add lists the node only after its health check passes` | FR-239 | 성공하면 노드 목록에 이름이 있고 `deploy status`가 찍는 그 노드의 release 이름이 기본 노드와 같다. 상태 확인이 실패하면 목록이 그대로다 |
-| `FR-240 node remove stops cloudflared, then the processes, then unlists the node` | FR-240 | 목록에 그 노드가 없고, 기록된 순서가 `cloudflared` 멈춤(`systemctl disable --now`) → 프로세스 내림 → 목록에서 빼기다 (SDD 4.9.6) (2026-11-29 변경. 이전에는 이름이 `FR-240 node remove unlists the node, then stops cloudflared and the processes`였고 목록에서 빼기를 맨 앞에 적어 SDD의 순서와 달랐다) |
-| `FR-240 node remove --force refuses when the node is reachable` (2026-11-29 추가) | FR-240 | 가짜 `ssh`가 성공하면 0이 아닌 코드로 끝나고 목록이 그대로다 |
-| `FR-240 node remove --force unlists an unreachable node without touching it` (2026-11-29 추가) | FR-240 | 가짜 `ssh`가 실패하고 확인 입력에 노드 이름을 주면 목록에서 그 이름만 빠지고, 그 노드로 가는 `ssh`, `rsync` 호출이 확인 뒤에는 없다 |
-| `FR-239 node add refuses a node whose Node.js major differs` (2026-11-29 추가) | FR-239 | 가짜 `node --version`이 major가 다른 값을 주면 0이 아닌 코드로 끝나고 목록이 그대로다. minor만 다르면 경고를 찍고 붙인다 |
-| `NFR-27 deploy warns when the last backup is older than 24 hours` (2026-11-29 추가) | NFR-27 | `backup-last-success`의 시각이 25시간 전이거나 파일이 없으면 출력 끝에 경고 줄이 있고 종료 코드는 0이다. 1시간 전이면 경고가 없다 |
-| `NFR-27 backup skips rclone when the content folder is missing or shrank by half` (2026-11-29 추가) | NFR-27 | `deploy/backup.sh`가 콘텐츠 폴더가 없을 때와 글 파일 수가 직전 성공의 절반 아래일 때 가짜 `rclone`을 부르지 않고 0이 아닌 코드로 끝나며 `backup-last-success`가 그대로다. 정상이면 `rclone sync`에 `--backup-dir`과 `--max-delete 50`이 붙고 성공 뒤 파일이 갱신된다 |
-| `FR-241 status prints name, release and state per node` | FR-241, NFR-27 | 출력에 노드마다 이름, release 이름, 상태가 한 줄씩 있다. 끝에 `backup-last-success`의 시각이 있고, 파일이 없으면 기록이 없다는 줄이 있다 (2026-11-29 변경. 백업 시각을 더했다) |
+| `FR-141 build.sh creates a Job from the blog-build CronJob and exits with its result` (2026-11-30 변경. 이전에는 `FR-141 deploy runs build, health check, switch and cache purge in order`였다) | FR-141 | 가짜 `kubectl`의 기록에 `create job --from=cronjob/blog-build`가 한 번 있고, 그 Job의 log를 따라간다. 가짜 Job이 `Complete`면 0으로, `Failed`면 0이 아닌 코드로 끝난다. Job이 끝난 뒤 Argo CD Application의 상태를 묻는다 |
+| `FR-273 fetch takes the code sha from the last commit outside docs, spikes and markdown` (2026-11-30 추가) | FR-273 | 임시 저장소에 `src/` 커밋 하나와 그 뒤 `docs/`와 `README.md`만 바꾼 커밋 둘을 쌓으면 tag의 앞 7자가 `src/` 커밋의 sha다 (SDD 11.1) |
+| `FR-273 the same code and content give the same tag and skip the build` (2026-11-30 추가) | FR-273 | 같은 저장소와 같은 콘텐츠 폴더로 두 번 돌리면 tag가 같다. 가짜 `crane`이 그 tag가 GHCR에 있다고 답하면 "바뀐 것 없음"을 찍고 0으로 끝나며 가짜 `npm`과 `buildctl`이 불리지 않는다 |
+| `FR-274 the poll Job skips when the code sha matches latest-build` (2026-11-30 추가) | FR-274 | `BUILD_ONLY_IF_CODE_CHANGED=1`이고 가짜 `crane`이 준 `latest-build`의 `org.kibotos.code-sha` label이 `main`의 코드 sha7과 같으면 빌드하지 않고 0으로 끝난다. 다르면 4 ~ 6단계가 돈다. 그 값이 없는 `blog-build` Job은 콘텐츠만 바뀌어도 빌드한다 |
+| `FR-275 a build waits until an earlier build Job finishes` (2026-11-30 추가) | FR-275 | 가짜 `kubectl`이 먼저 만들어진 빌드 Job을 두 번 "도는 중"으로, 셋째에 "끝남"으로 주면 3단계가 10초 간격으로 세 번 묻고 그 뒤에 4단계가 시작된다. 기다리는 간격은 가짜 시계로 본다. 나중에 만들어진 Job은 기다리지 않는다 |
+| `FR-276 the image step gets the two previous images from latest-build and its prev label` (2026-11-30 추가) | FR-276 | 가짜 `crane`이 `latest-build`와 그 `org.kibotos.prev` label을 주면 두 image의 `.next/static`을 받는 호출이 그 둘이고, 가짜 `buildctl`에 넘긴 label `org.kibotos.prev`가 `latest-build`의 tag다. `latest-build`가 없으면 받는 호출이 없다 |
+| `NFR-6 a failed build pushes nothing` (2026-11-30 변경. 이전에는 `NFR-6 deploy keeps the current release when the build fails`였다) | NFR-6 | 가짜 `npm run build`가 실패하면 0이 아닌 코드로 끝나고, 가짜 `buildctl`이 한 번도 불리지 않는다. 콘텐츠 검사의 오류 줄이 출력에 있다 |
+| `NFR-6 a failed image build pushes neither the tag nor latest-build` (2026-11-30 변경. 이전에는 `NFR-6 deploy stops the new process when its health check fails`였다) | NFR-6 | 가짜 `buildctl`이 push 전에 실패하면 0이 아닌 코드로 끝나고 push 기록이 0건이다. tag push만 성공하고 `latest-build` push가 실패하면 경고 줄을 찍는다 (SDD 4.9.2의 6단계) |
+
+- (2026-11-30 삭제. 노드·release 구조가 없어졌다) `FR-238 deploy switches no node when one node fails its health check`, `NFR-37 deploy exits non-zero when nodes end on different releases`, `FR-239 node add lists the node only after its health check passes`, `FR-239 node add refuses a node whose Node.js major differs`, `FR-240 node remove stops cloudflared, then the processes, then unlists the node`, `FR-240 node remove --force refuses when the node is reachable`, `FR-240 node remove --force unlists an unreachable node without touching it`, `FR-241 status prints name, release and state per node`.
+- (2026-11-30 삭제. 백업 실행과 마지막 성공 시각은 seren-infra로 갔다) `NFR-27 deploy warns when the last backup is older than 24 hours`. NFR-27의 측정은 seren-infra monitoring의 metric이고 8절 17이 본다.
+- (2026-11-30 변경) `NFR-27 backup skips rclone when the content folder is missing or shrank by half`는 FR-284의 행으로 바꿔 3.10에 옮겼다. 검사 규칙은 블로그 몫이고 검사 script는 seren-infra에 있다.
 
 ### 3.8 레포 검사 스크립트
 
@@ -142,3 +145,36 @@ Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 �
 - `check:repo` (NFR-11): git에 든 파일 전체(문서와 테스트 포함)에서 다음 패턴을 찾는다. `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`(tailnet이 쓰는 대역)에 드는 IPv4 주소와 `.ts.net`으로 끝나는 이름이다. 문서에 예시로 적어야 하는 값은 `scripts/check-repo.allow`에 파일 경로와 값을 한 줄씩 적어 허용하고, 이 파일을 고치는 PR은 리뷰에서 줄마다 본다.
 - gitleaks (NFR-11): PR에서는 그 PR의 커밋 범위를, `main` push에서는 전체 이력을 본다. 전체 이력을 보려면 checkout이 `fetch-depth: 0`이어야 한다. 규칙과 허용 목록은 `.gitleaks.toml` 하나에 둔다.
 - 패턴으로 못 잡는 것: 알려진 접미사가 없는 내부 host 이름(기기 이름, 사설 DNS 이름)은 어떤 패턴에도 걸리지 않는다. 이것은 PR 리뷰에 기댄다. NFR-11의 "0건"은 위 패턴과 gitleaks 규칙에 대한 것이다.
+
+### 3.9 container image (2026-11-30 추가)
+
+Docker가 있는 Linux에서 돈다 (`npm run test:image`). image는 fixture 콘텐츠의 기본 빌드로 만든 것 하나다. container는 `--read-only`와 `/app/.next/cache` tmpfs로 띄워 cluster의 `readOnlyRootFilesystem`(SDD 4.9.8)과 맞춘다. 콘텐츠 폴더와 환경 변수 파일은 mount하지 않는다.
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-272 the image serves the fixture posts without a content mount` | FR-272, DR-16 | 콘텐츠 폴더 mount 없이 띄운 container에 fixture 글 주소, 홈, `/data/posts.json`을 `curl`하면 200이다. image의 파일 목록에 콘텐츠 폴더의 `.mdx` 원본이 0개다 (SDD 4.9.1) |
+| `FR-279 the container listens on one port only` | FR-279 | `/kr/`를 container port 3000(SDD 10.2)으로 받으면 200이고, container 안에서 listen 중인 TCP port 목록이 3000 하나다 |
+| `FR-280 the health URL answers 200 only once the server is ready` | FR-280 | container를 띄운 순간부터 1초 간격으로 health URL(`/kr/`)을 부르면 첫 200 전의 응답은 전부 연결 실패나 200이 아닌 코드이고, 첫 200 뒤 fixture 글 주소도 200이다. liveness 경로 `/healthz.txt`는 200이고 `Cache-Control: no-store`다 (SDD 4.9.3) |
+| `NFR-39 node in the image is major 24` | NFR-39 | container 안 `node --version`의 major가 24다 |
+| `NFR-42 no image layer holds a secret` | NFR-42 | `docker save`로 받은 image의 layer를 전부 풀어 놓은 폴더에 gitleaks를 돌려 0건이다. 레포의 `.gitleaks.toml` 규칙을 쓴다. 빌드에 넣은 가짜 beacon token은 공개 값의 자리라 허용 목록에 그 값 하나만 둔다 |
+| `NFR-42 the container runs as a non-root user` | NFR-42 | container 안 `id -u`가 0이 아니다. 루트 파일 시스템이 읽기 전용인 상태에서 위 행들이 통과한다 |
+| `NFR-44 the container writes no request line to stdout` | NFR-44 | 표지 경로(테스트가 만든 임의 문자열이 든 주소) 하나를 요청한 뒤 container log 전체에 그 문자열이 0건이다 |
+
+- 이 image는 직전 image가 없는 첫 빌드라 옛 chunk(FR-276)를 담지 않는다. 옛 chunk는 2.8과 3.7이 함수와 순서로, 8절 34가 실제 빌드 셋으로 본다.
+- CI의 image는 push하지 않는다. GHCR push, 실제 콘텐츠의 image, BuildKit rootless로 만든 image는 8절 31이 본다. CI는 Docker Buildx, cluster는 BuildKit rootless라 builder 설정은 다르고 `Dockerfile`은 같다 (SDD 12.1).
+
+### 3.10 contract 대조 (2026-11-30 추가)
+
+seren-infra 레포 `main`의 `projects/kibotos-blog/`를 읽는다 (`npm run check:contract`, `npm run test:contract`). 블로그 레포에 manifest 사본은 없다 (1.2). seren-infra에 그 폴더가 아직 없으면 이 절은 전부 실패한다 (7.2).
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-281 check:contract finds no env or Secret name outside the SDD 10 table` | FR-281 | 블로그 Deployment, 빌드 Job 틀(CronJob 둘), cache 비우기 Job, `values.yaml`에서 모은 env 이름, Secret 이름과 key 이름의 집합을 SDD 10.1 표와 대조해 빠진 것과 남는 것이 0개다. 다르면 0이 아닌 코드로 끝나고 이름을 찍는다 |
+| `FR-279, FR-280 the Deployment uses the contract port and health URL` | FR-279, FR-280 | Deployment의 container port가 3000 하나이고, readiness probe 경로가 `/kr/`, liveness probe 경로가 `/healthz.txt`다 (SDD 10.2) |
+| `FR-282 the build Job runs on the content node and mounts content read-only` | FR-282 | 빌드 Job 틀의 `nodeSelector`가 콘텐츠 노드 label(SDD 10.2)이고, 콘텐츠 volume의 `volumeMounts`와 PVC 참조가 둘 다 `readOnly: true`다. Job 안에서 쓰기가 실패하는지는 8절 31이 본다 |
+| `FR-283 the share card cache is a persistent volume claim` | FR-283 | 빌드 Job 틀의 `OG_CACHE_DIR`이 가리키는 mount가 PVC `blog-og-cache`이고 `emptyDir`가 아니다. 빌드 사이에 파일이 남는지는 8절 31이 본다 |
+| `FR-275 the build CronJobs forbid concurrent runs` | FR-275 | 두 CronJob이 `concurrencyPolicy: Forbid`이고 `blog-build`가 `suspend: true`다. CronJob 밖에서 만든 Job끼리의 순서는 3.7이 본다 |
+| `NFR-41, NFR-40 the Deployment keeps two replicas and a PodDisruptionBudget` | NFR-41, NFR-40 | replica 2, `RollingUpdate`의 `maxUnavailable: 0`, PDB `maxUnavailable: 1`, `preStop`이 있다 (SDD 4.9.8). 값만 보는 행이고 요청이 실패하지 않는지는 8절 37, 38이 본다 |
+| `NFR-42 the push token reaches only the image container` | NFR-42 | Secret `ghcr-push`를 mount하거나 env로 받는 container가 빌드 Job의 `image` 하나다. init container, 블로그 Deployment, cache 비우기 Job에는 없다 |
+| `NFR-44 the contract turns off access logs and L7 flows` | NFR-44 | `values.yaml`의 `route.accessLog`와 `route.l7Flow`가 둘 다 `false`다. 실제로 꺼졌는지는 8절 42가 본다 |
+| `FR-284 the backup check refuses a missing, unmarked or halved content folder` (2026-11-30 변경. 이전에는 3.7의 `NFR-27 backup skips rclone when the content folder is missing or shrank by half`였고 `deploy/backup.sh`를 봤다) | FR-284, NFR-27 | seren-infra 레포의 백업 검사 script(경로는 seren-infra SDD)를 fixture를 복사한 임시 폴더로 돌린다. 폴더가 없을 때, `category-tree.json`이 없을 때, 직전 성공 수를 fixture `.mdx` 수로 두고 `.mdx`를 절반 넘게 지웠을 때 0이 아닌 코드로 끝난다. 그대로인 폴더와 직전 성공 기록이 없는 첫 실행은 0이다. Drive 쪽 파일 수가 그대로인지는 8절 17이 본다 |

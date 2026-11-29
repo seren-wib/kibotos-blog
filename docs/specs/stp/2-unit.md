@@ -137,20 +137,35 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-225 ogFileName changes with the title and the category name` | FR-225 | 제목이나 카테고리 이름을 바꾸면 파일 이름이 바뀐다 |
 | `NFR-34 generateOgImages fails when a card is larger than 300 KB` | NFR-34 | 300 KB를 넘는 카드가 나오면 오류가 난다 |
 
-### 2.7 점검 화면 Worker (`workers/maintenance/`)
+### 2.7 점검 판정 설정 (`src/maintenance/`)
 
-`handle(request, fetchOrigin, fallback)`에 가짜 `fetchOrigin`을 넣는다 (2026-11-29 변경. 이전에는 `handle(request, fetchOrigin)`이었다). Worker runtime은 띄우지 않는다. 실제 Worker에서의 동작은 8절이 본다. (2026-11-29 추가) 대비 경로는 `handle`의 셋째 인자로 대비 hostname 목록과 key를 넣어 본다 (SDD 4.12.2).
+(2026-11-30 변경. 이전 제목은 "점검 화면 Worker (`workers/maintenance/`)"였고, `handle(request, fetchOrigin, fallback)`에 가짜 `fetchOrigin`을 넣어 점검 응답, 언어, 헤더, 외부 파일 없음, 화면이 아닌 주소, 통과, 회복, 대비 hostname 경로를 봤다. 점검 Worker는 seren-infra 공용 Worker가 됐고 블로그는 판정에 쓰는 설정만 낸다 (SDD 4.12). 아래 표 밑에 옮기거나 지운 행을 적는다)
+
+대상은 `rules`, `isPageRequest(rules, request)`, `scripts/build-maintenance.ts`가 쓰는 `dist/maintenance/config.json`이다. 요청은 표준 `Request`로 만든다. Worker runtime은 띄우지 않는다.
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
-| `FR-232 handle returns the 503 maintenance page when the origin is down` | FR-232 | `fetchOrigin`이 던지거나 502, 504, 520 ~ 527, 530을 주면 503이고 본문에 "서버 점검 중이에요", 다시 와 달라는 안내, "다시 시도"가 있다 |
-| `FR-233 maintenanceLocale follows the address` | FR-233 | `/en/...`의 화면에 한글이 없고 `/kr/...`에는 한국어 문구가 있다 |
-| `FR-234 maintenanceResponse sets Retry-After and no-store` | FR-234 | `Retry-After`가 있고 `Cache-Control`이 `no-store`다 |
-| `FR-235 renderMaintenancePage references no other file` | FR-235 | HTML 문자열에 script, 외부 CSS, 글꼴, 그림 파일을 부르는 요소가 0개다 |
-| `FR-236 maintenanceResponse returns a bare 503 for non-page requests` | FR-236 | `/data/...` 요청에 503이고 본문이 HTML이 아니다 |
-| `FR-237 handle passes 200, 3xx, 404 and 500 from the blog process through` | FR-237 | 받은 응답의 상태 코드와 본문이 그대로다. 프록시가 대신 낸 502는 점검 응답으로 바뀐다 |
-| `FR-248 handle returns the origin response again once the origin answers` | FR-248 | 가짜 `fetchOrigin`이 530을 주다가 200을 주기 시작하면 같은 주소의 응답이 200이고 본문이 그 화면이다 |
-| `NFR-38 handle fetches the fallback origin with the key when the primary is down` (2026-11-29 추가) | NFR-38 | 첫 `fetchOrigin`이 530을 주고 대비 hostname이 200을 주면 응답이 200이고 본문이 대비 쪽 것이다. 대비 요청의 host가 대비 hostname이고 `X-Kibotos-Fallback` 헤더가 key 값이며 경로와 query가 같다. 응답에 `X-Kibotos-Origin: fallback`이 있다 |
-| `NFR-38 handle does not call the fallback while the primary answers` (2026-11-29 추가) | NFR-38, FR-237 | 첫 응답이 200, 404, 500이면 대비 hostname을 부르지 않고, 응답에 `X-Kibotos-Origin` 헤더가 없다 |
-| `NFR-38 handle returns the maintenance page when every origin is down` (2026-11-29 추가) | NFR-38, FR-232 | 대비 hostname도 530을 주거나, `FALLBACK_ORIGINS`가 비었거나, 요청이 `GET`, `HEAD`가 아니면 503 점검 응답이다. 마지막 둘은 대비 hostname을 부르지 않는다 |
-| `NFR-38 restoreLocation rewrites only the fallback host` (2026-11-29 추가) | NFR-38 | `Location`의 host가 대비 hostname이면 `kibotos.dev`로 바뀌고, 상대 경로와 다른 host는 그대로다 |
+| `FR-285 the maintenance config lists exactly the locale prefixes /kr/ and /en/` (2026-11-30 추가) | FR-285 | `config.json`의 locale prefix 목록이 DR-1의 언어 둘(`/kr/`, `/en/`)과 같고 빠진 것과 남는 것이 0개다. 기본 언어가 `kr`이다 |
+| `FR-286 isPageRequest treats data, feeds, sitemap, _next, og, static and RSC requests as non-page` (2026-11-30 추가) | FR-286 | `/data/posts.json`, `/feed.xml`, `/en/feed.xml`, `/tags/git/feed.xml`, `/sitemap.xml`, `/_next/static/x.js`, `/og/x.png`, `/static/images/x.png`, `RSC: 1` 헤더가 붙은 글 주소가 전부 "페이지 아님"이다 |
+| `FR-286 isPageRequest treats home and post addresses as pages` (2026-11-30 추가) | FR-286 | `/kr/`, `/en/`, 글 주소, `Accept: */*`만 붙은 글 주소가 "페이지"다. `Accept`를 보지 않는다 (SDD 4.12.2) |
+| `FR-286 the maintenance config carries the same rules isPageRequest uses` (2026-11-30 추가) | FR-286 | `config.json`의 페이지가 아닌 경로 prefix와 헤더가 `rules`와 같다. 키 이름이 seren-infra 점검 Worker 설정 형식(SDD 4.12.1)의 키 이름과 같다 |
+
+- (2026-11-30, seren-infra STP로 이동) `FR-232 handle returns the 503 maintenance page when the origin is down`, `FR-233 maintenanceLocale follows the address`, `FR-234 maintenanceResponse sets Retry-After and no-store`, `FR-235 renderMaintenancePage references no other file`, `FR-236 maintenanceResponse returns a bare 503 for non-page requests`. 요구사항과 Worker 코드가 seren-infra로 갔다.
+- (2026-11-30, seren-infra STP로 이동) `FR-237 handle passes 200, 3xx, 404 and 500 from the blog process through`, `FR-248 handle returns the origin response again once the origin answers`. 이 함수는 seren-infra Worker에 있다. FR-237과 FR-248은 블로그 요구사항으로 남고, 블로그 주소에서 8절 9가 본다.
+- (2026-11-30 삭제. NFR-38이 지워졌다) `NFR-38 handle fetches the fallback origin with the key when the primary is down`, `NFR-38 handle does not call the fallback while the primary answers`, `NFR-38 handle returns the maintenance page when every origin is down`, `NFR-38 restoreLocation rewrites only the fallback host`.
+
+### 2.8 빌드 Job과 대조 script의 함수 (`deploy/`, `scripts/`)
+
+2026-11-30 추가. 빌드 Job의 단계 중 순수한 계산(SDD 4.9.2의 2, 6단계)과, 대조 script의 비교 함수를 본다. 명령을 부르는 순서는 3.7, 실제 image는 3.9, 실제 seren-infra manifest는 3.10이 본다.
+
+| 테스트 | SRS | 기대 |
+| --- | --- | --- |
+| `FR-273 contentHash is the same for the same files in any order` | FR-273 | fixture 콘텐츠 폴더를 두 번 복사해 파일을 만든 순서를 바꿔도 `content-hash.mjs`의 결과가 같다 |
+| `FR-273 contentHash changes when one file changes or moves` | FR-273 | 한 파일의 내용 한 글자를 바꾸면 결과가 다르다. 내용은 그대로 두고 경로만 바꿔도 다르다 |
+| `FR-273 imageTag is the code sha7 and the content hash7 joined by a dash` | FR-273 | tag가 `^[0-9a-f]{7}-[0-9a-f]{7}$`(SDD 10.2의 `image.tagPattern`)에 맞고, 앞 7자가 준 커밋 sha의 앞 7자다. `latest-build`는 그 정규식에 맞지 않는다 |
+| `FR-276 mergeStatic copies the files the two previous images built without overwriting` | FR-276 | 임시 폴더에 새 빌드의 `.next/static`과, 직전 image 둘의 `.next/static`·`static-own.txt`를 두고 `merge-static.mjs`를 돌리면, 두 `static-own.txt`에 적힌 파일이 전부 새 폴더에 있다. 이름이 같은 파일은 새 빌드의 내용 그대로다 |
+| `FR-276 mergeStatic stops at three builds of files` | FR-276 | 직전 image의 `.next/static`에 그 image가 복사해 온 더 옛 파일(`static-own.txt`에 없는 것)이 있으면 새 폴더에 들어가지 않는다. 직전 image가 없으면(첫 빌드) 새 빌드의 파일만 있다 |
+| `FR-277 purgeAndWarm purges the zone before requesting the sitemap addresses` | FR-277 | 가짜 `fetch`의 기록에서 Cloudflare API의 전체 비우기 요청이 첫째이고, 그 뒤 `WARM_ORIGIN`(없으면 `SITE_URL`)의 `sitemap.xml`에 있는 주소와 정적 데이터 파일이 한 번씩 요청된다 |
+| `FR-277 purgeAndWarm exits non-zero when the purge fails and only warns when warming fails` | FR-277 | 비우기 응답이 실패면 0이 아닌 코드이고 채우기 요청을 보내지 않는다. 채우기 요청 하나가 실패하면 경고 줄을 찍고 0이다 (SDD 4.9.9) |
+| `FR-281 compareContract reports missing and extra env and Secret names` | FR-281 | `tests/fixtures/contract/`의 manifest에서 env 하나를 빼면 "빠짐"에, 표에 없는 env를 하나 더하면 "남음"에 그 이름이 나오고, 둘 다 없으면 빈 결과다. Secret 이름과 key 이름도 같다 |
+| `FR-287 compareEdgeRules reports rules that differ from cloudflare.yaml` | FR-287 | fixture의 Cloudflare API 응답에서 Single Redirect의 상태 코드를 307에서 302로 바꾸면 그 규칙이 다른 것으로 나오고, 응답이 목록과 같으면 빈 결과다. 다른 hostname에 걸린 규칙은 보지 않는다 |
