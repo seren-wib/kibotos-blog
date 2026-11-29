@@ -2,7 +2,7 @@
 
 작성일 2026-11-29. kibotos.dev 새 블로그의 요구사항(SRS FR-1 ~ FR-271, NFR-1 ~ NFR-37. 그중 FR-227은 삭제됐다)을 어떤 테스트로 확인하는지 적는다. 단위, 통합, 화면, 종단 테스트의 계획과 CI, 가짜만으로 확인할 수 없는 것의 리허설, 인수 체크리스트를 다룬다. 차수를 나누지 않는다 (SPMP 8.1). 요구사항 전부를 같은 깊이로 적고, 코드가 들어가는 순서와 DNS 전환 조건만 SPMP 3의 구현 순서 표를 따른다. 아직 구현 코드가 없어서 이 문서의 테스트는 전부 계획이고, 통과한 수와 잰 값은 하나도 없다. 테스트 이름은 요구사항 ID로 시작한다. 이 문서가 확정되면 레포 문서(README, CONTRIBUTING)를 쓰고 구현으로 넘어간다.
 
-Google Docs: 만들기 전
+Google Docs: https://docs.google.com/document/d/1I7U5xtAFeGdcPRjb9XBt7a6Dtrs7OIq6B3KqWQfnKGU/edit
 
 | 파일 | 내용 | ID |
 | --- | --- | --- |
