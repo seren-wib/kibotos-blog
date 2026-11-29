@@ -1,6 +1,6 @@
 ## 1. 프로젝트 식별
 
-kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한국어 원본과 영어 번역본으로 싣는 개인 기술 블로그다. 이 프로젝트는 블로그를 오픈소스 블로그 스타터 없이 새로 만들고, 화면을 옛날 데스크톱 OS 풍의 창 UI(바탕화면, 창 관리자, 작업 표시줄, 시작 메뉴)와 양떼목장 낮·밤 바탕 장면으로 바꾸며, 호스팅을 Vercel에서 개인 인프라로 옮긴다. 블로그는 코드와 콘텐츠를 함께 넣은 container image로 빌드되고, 인프라 레포 `seren-wib/seren-infra`가 운영하는 Kubernetes cluster(GCP 서울 control plane, homelab worker 노드)에서 돈다. 옛 블로그는 archive.kibotos.dev로 남긴다. (2026-11-30 변경. 이전에는 "호스팅을 Vercel에서 개인 노트북 서버로 옮긴다"였다. 8.1)
+kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한국어 원본과 영어 번역본으로 싣는 개인 기술 블로그다. 이 프로젝트는 블로그를 오픈소스 블로그 스타터 없이 새로 만들고, 화면을 옛날 데스크톱 OS 풍의 창 UI(바탕화면, 창 관리자, 작업 표시줄, 시작 메뉴)와 양떼목장 낮·밤 바탕 장면으로 바꾸며, 호스팅을 Vercel에서 개인 인프라로 옮긴다. 블로그는 코드와 콘텐츠를 함께 넣은 container image로 빌드되고, 인프라 레포 `seren-wib/seren-infra`가 운영하는 Kubernetes cluster(집에 둔 homelab 노드들. control plane도 집에 둔다)에서 돈다 (같은 날 변경. 이전에는 "GCP 서울 control plane, homelab worker 노드"였다). 옛 블로그는 archive.kibotos.dev로 남긴다. (2026-11-30 변경. 이전에는 "호스팅을 Vercel에서 개인 노트북 서버로 옮긴다"였다. 8.1)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -23,6 +23,7 @@ kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한�
 | 2026-11-29 | 단계 문서 SPMP, SRS, SDD, STP, SIP가 노트북 서버 + Google Cloud 장애 대비 노드 구조로 머지됐다 (PR #22까지) |
 | 2026-11-29 | 개발자가 인프라를 블로그 레포에서 떼어 public 레포 `seren-wib/seren-infra`로 옮기고, upstream Kubernetes(kubeadm) cluster로 바꾸기로 했다. control plane은 GCP 서울 VM 1대, worker는 homelab 노드다. 블로그는 콘텐츠까지 넣은 container image로 빌드한다 (8.1) |
 | 2026-11-29 | 장애 대비 노드를 시험하던 GCP 프로젝트 `kibotos-blog`를 23:03 KST에 지웠다. 2026-12-29까지 복구할 수 있고, 체험 크레딧은 billing account에 남았다 |
+| 2026-11-30 | 개발자가 control plane을 GCP에서 집으로 옮기기로 했다. 별도 미니 PC가 생기기 전까지는 첫 homelab 노드가 control plane과 worker를 같이 맡는다. GCP 체험 크레딧은 만료(2027-02-28)까지 cloud worker 실험에만 쓴다 (8.1) |
 | 2026-11-30 | 단계 문서를 Kubernetes 구조로 다시 쓰기 시작했다. SPMP, SRS, SDD를 먼저 고치고 STP, SIP가 뒤따른다 |
 
 옛 블로그 규모 (2026-11-29, 옛 레포 `2af8e38` 기준 실측):
