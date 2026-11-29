@@ -1,0 +1,70 @@
+== 2026-11-29T08:03:01Z A: no worker, server up
+post-a kr (warm)             200 cache=HIT loc= worker= t=0.470550s md5=0e217e59
+post-b en (warm)             200 cache=HIT loc= worker= t=0.453600s md5=266fdf7f
+category kr (warm)           200 cache=HIT loc= worker= t=0.492752s md5=b38ae3e4
+old url                      308 cache=BYPASS loc=/kr/blog/dev/git/post-a/ worker= t=0.879387s md5=4695dbd5
+404 /kr/nope/                404 cache=BYPASS loc= worker= t=0.949655s md5=f8aca384
+/ ko-KR                      307 cache= loc=https://worker-spike.kibotos.dev/kr/ worker= t=0.467448s md5=c2f0b06c
+/ en-US                      307 cache=BYPASS loc=/en/ worker= t=0.836756s md5=3104250d
+uncached 1                   200 cache=MISS loc= worker= t=0.913503s md5=0e217e59
+uncached 2                   200 cache=MISS loc= worker= t=0.892614s md5=0e217e59
+uncached 3                   200 cache=MISS loc= worker= t=0.914167s md5=0e217e59
+uncached 4                   200 cache=MISS loc= worker= t=1.174548s md5=0e217e59
+uncached 5                   200 cache=MISS loc= worker= t=0.882167s md5=0e217e59
+throw (?spike-throw)         200 cache=MISS loc= worker= t=0.929600s md5=7991382f
+== 2026-11-29T08:06:16Z B: worker, server up
+post-a kr (warm)             200 cache=HIT loc= worker= t=0.496019s md5=0e217e59
+post-b en (warm)             200 cache=HIT loc= worker= t=0.487470s md5=266fdf7f
+category kr (warm)           200 cache=HIT loc= worker= t=0.494216s md5=b38ae3e4
+old url                      308 cache=BYPASS loc=/kr/blog/dev/git/post-a/ worker= t=0.903534s md5=4695dbd5
+404 /kr/nope/                404 cache=BYPASS loc= worker= t=0.919939s md5=f8aca384
+/ ko-KR                      307 cache= loc=https://worker-spike.kibotos.dev/kr/ worker= t=0.449973s md5=c2f0b06c
+/ en-US                      307 cache=BYPASS loc=/en/ worker= t=0.944783s md5=3104250d
+uncached 1                   200 cache=MISS loc= worker= t=0.887207s md5=0e217e59
+uncached 2                   200 cache=MISS loc= worker= t=0.886076s md5=0e217e59
+uncached 3                   200 cache=MISS loc= worker= t=0.881714s md5=0e217e59
+uncached 4                   200 cache=MISS loc= worker= t=0.869853s md5=0e217e59
+uncached 5                   200 cache=MISS loc= worker= t=0.907751s md5=0e217e59
+throw (?spike-throw)         200 cache=MISS loc= worker= t=0.889389s md5=7991382f
+== 2026-11-29T08:06:42Z C: worker, next stopped, cloudflared up
+post-a kr (warm)             200 cache=HIT loc= worker= t=0.496143s md5=0e217e59
+post-b en (warm)             200 cache=HIT loc= worker= t=0.434983s md5=266fdf7f
+category kr (warm)           200 cache=HIT loc= worker= t=0.461067s md5=b38ae3e4
+old url                      503 cache= loc= worker=502 t=0.625070s md5=bc339036
+404 /kr/nope/                503 cache= loc= worker=502 t=0.641457s md5=bc339036
+/ ko-KR                      307 cache= loc=https://worker-spike.kibotos.dev/kr/ worker= t=0.445911s md5=c2f0b06c
+/ en-US                      503 cache= loc= worker=502 t=0.724943s md5=bc339036
+uncached 1                   503 cache= loc= worker=502 t=0.910753s md5=bc339036
+uncached 2                   503 cache= loc= worker=502 t=0.892511s md5=bc339036
+uncached 3                   503 cache= loc= worker=502 t=0.908034s md5=bc339036
+uncached 4                   503 cache= loc= worker=502 t=0.606969s md5=bc339036
+uncached 5                   503 cache= loc= worker=502 t=0.882731s md5=bc339036
+throw (?spike-throw)         502 cache= loc= worker= t=0.898990s md5=355a1875
+== 2026-11-29T08:07:05Z D: worker, next and cloudflared stopped
+post-a kr (warm)             200 cache=HIT loc= worker= t=0.476867s md5=0e217e59
+post-b en (warm)             200 cache=HIT loc= worker= t=0.494002s md5=266fdf7f
+category kr (warm)           200 cache=HIT loc= worker= t=0.484852s md5=b38ae3e4
+old url                      503 cache= loc= worker=502 t=0.712249s md5=bc339036
+404 /kr/nope/                503 cache= loc= worker=502 t=0.627167s md5=bc339036
+/ ko-KR                      307 cache= loc=https://worker-spike.kibotos.dev/kr/ worker= t=0.447265s md5=c2f0b06c
+/ en-US                      503 cache= loc= worker=502 t=0.607823s md5=bc339036
+uncached 1                   503 cache= loc= worker=502 t=0.866685s md5=bc339036
+uncached 2                   503 cache= loc= worker=502 t=1.033427s md5=bc339036
+uncached 3                   503 cache= loc= worker=502 t=0.870913s md5=bc339036
+uncached 4                   503 cache= loc= worker=502 t=0.898412s md5=bc339036
+uncached 5                   503 cache= loc= worker=502 t=0.920444s md5=bc339036
+throw (?spike-throw)         502 cache= loc= worker= t=0.893268s md5=e3295a47
+== 2026-11-29T08:08:57Z D2: worker, next and cloudflared stopped (+2 min)
+post-a kr (warm)             200 cache=HIT loc= worker= t=0.500735s md5=0e217e59
+post-b en (warm)             200 cache=HIT loc= worker= t=0.472167s md5=266fdf7f
+category kr (warm)           200 cache=HIT loc= worker= t=0.472624s md5=b38ae3e4
+old url                      503 cache= loc= worker=530 t=0.451046s md5=bc339036
+404 /kr/nope/                503 cache= loc= worker=530 t=0.452134s md5=bc339036
+/ ko-KR                      307 cache= loc=https://worker-spike.kibotos.dev/kr/ worker= t=0.444606s md5=c2f0b06c
+/ en-US                      503 cache= loc= worker=530 t=0.501068s md5=bc339036
+uncached 1                   503 cache= loc= worker=530 t=0.485567s md5=bc339036
+uncached 2                   503 cache= loc= worker=530 t=0.442456s md5=bc339036
+uncached 3                   503 cache= loc= worker=530 t=0.473996s md5=bc339036
+uncached 4                   503 cache= loc= worker=530 t=0.463762s md5=bc339036
+uncached 5                   503 cache= loc= worker=530 t=0.462771s md5=bc339036
+throw (?spike-throw)         530 cache= loc= worker= t=0.463974s md5=c5c2344d
