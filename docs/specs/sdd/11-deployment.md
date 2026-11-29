@@ -27,8 +27,9 @@ preview 환경은 두지 않는다. 서버가 한 대이고, 새 빌드는 전�
 | `cloudflared` | 노트북 서버 | systemd. Cloudflare로 나가는 연결만 연다 |
 | 콘텐츠 폴더 | 노트북 서버 | 글쓴이가 파일을 넣는다. rclone이 Google Drive로 동기화한다 (NFR-27) |
 | edge 규칙 (cache, redirect, HTTPS) | Cloudflare | 대시보드에서 한 번 넣는다. 값은 `deploy/cloudflare.md` |
-| 점검 화면 Worker (2026-11-29 추가) | Cloudflare Workers | 운영자가 개발 기기에서 `npm run deploy:worker`. route는 `kibotos.dev/*` |
-| 추가 노드 (2026-11-29 추가) | Google Cloud VM. 평소에는 없다 | 운영자가 기본 노드에서 `deploy node add <이름>`. 배치는 노트북 서버와 같고 콘텐츠 폴더와 레포 clone이 없다 (4.9.6) |
+| 점검 화면 Worker (2026-11-29 추가) | Cloudflare Workers | 운영자가 개발 기기에서 `npm run deploy:worker`. route는 `kibotos.dev/*`. 기본 노드가 답하지 못하면 추가 노드의 대비 hostname으로 넘긴다 (4.12.2, 같은 날 추가) |
+| 추가 노드 (2026-11-29 추가) | Google Cloud VM. 평소에는 없다 | 운영자가 기본 노드에서 `deploy node add <이름>`. 배치는 노트북 서버와 같고 콘텐츠 폴더와 레포 clone이 없다 (4.9.6). 자기 Tunnel과 대비 hostname을 갖는다 (같은 날 추가) |
+| 콘텐츠 백업 (2026-11-29 추가) | 노트북 서버 | systemd timer가 하루 한 번 `deploy/backup.sh` (4.9.7) |
 
 ### 11.4 전환
 
@@ -41,4 +42,4 @@ kibotos.dev를 옛 블로그에서 이 서버로 옮기는 날의 순서다. 각
 
 (2026-11-29 추가) 점검 화면 Worker는 1단계에서 시험용 hostname의 route로 먼저 확인하고, 3단계에서 `kibotos.dev`를 Tunnel에 붙인 뒤 `kibotos.dev/*` route를 붙인다. 확인: 서버가 떠 있을 때 표본 주소의 응답이 Worker를 붙이기 전과 같다 (FR-237).
 
-되돌리기는 `kibotos.dev`의 DNS 레코드를 옛 값으로 돌리는 것이다.
+되돌리기는 `kibotos.dev`의 DNS 레코드를 옛 값으로 돌리는 것이다. (2026-11-29 추가) 그래서 되돌릴 수 있는 기간(전환 뒤 14일) 동안 옛 Vercel 프로젝트에서 `kibotos.dev` 도메인을 떼지 않는다. 떼면 DNS를 돌려도 Vercel이 그 host를 받지 않는다. 시험용 hostname은 전환이 끝나면 지운다(개발자 결정). STP 8.1에서 서버를 내리거나 깨진 빌드를 넣는 행을 다시 돌려야 하면 그때 다시 만든다. 지운 채로 두면 그 행을 운영 `kibotos.dev`에서 돌리게 되기 때문이다.
