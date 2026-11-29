@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.cache/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.claude/
+!spikes/maintenance-worker/probe.log
