@@ -96,13 +96,13 @@ describe('syncUrl', () => {
     _resetHistory();
     replace.mockReset();
     back.mockReset();
+    let state: unknown = null;
     vi.stubGlobal('history', {
       get state() {
-        return this._state;
+        return state;
       },
-      _state: null as unknown,
-      pushState(state: unknown) {
-        this._state = state;
+      pushState(next: unknown) {
+        state = next;
       },
       replaceState: replace,
       back,
