@@ -13,6 +13,7 @@
     "copy-images": "tsx --conditions=react-server scripts/copy-images.ts",
     "generate": "tsx --conditions=react-server scripts/generate.ts",
     "lint": "eslint .",
+    "check:assets": "tsx scripts/check-assets.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit --project components",
     "test:unit": "vitest run --project unit",
