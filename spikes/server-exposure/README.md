@@ -20,7 +20,7 @@ Read on 2026-11-29 from developers.cloudflare.com.
 
 ## Steps
 
-Each step changes something outside this repository. The test hostname is a public DNS name and appears below; tunnel IDs, account IDs, the server's host name and its addresses are never committed.
+Each step changes something outside this repository. The test hostname is written as `<spike-host>` (2026-11-30 change: it was written out before); tunnel IDs, account IDs, the server's host name and its addresses are never committed.
 
 | # | Step | Check |
 | --- | --- | --- |
@@ -38,10 +38,10 @@ The app to expose is `../window-routes` (`npm run build && npm run start`).
 | Target | Value |
 | --- | --- |
 | Server | `cloudflared` 2026.11.2 and Node.js 22.22.1 from apt; `../window-routes` built and started on loopback port 3210 |
-| Tunnel | One tunnel, published application `spike.kibotos.dev` → `http://localhost:3210`. The CNAME to `<tunnel id>.cfargotunnel.com` was created by Cloudflare |
-| Cache Rule | `(http.host eq "spike.kibotos.dev")`, eligible for cache, no Edge TTL setting (origin header decides) |
-| Single Redirect 1 | `(http.host eq "spike.kibotos.dev" and http.request.uri.path eq "/" and any(http.request.headers["accept-language"][*] contains "ko"))` → `https://spike.kibotos.dev/kr/`, 307 |
-| Single Redirect 2 | `(http.host eq "spike.kibotos.dev" and http.request.uri.path eq "/")` → `https://spike.kibotos.dev/en/`, 307, ordered after rule 1 |
+| Tunnel | One tunnel, published application `<spike-host>` → `http://localhost:3210`. The CNAME to `<tunnel id>.cfargotunnel.com` was created by Cloudflare |
+| Cache Rule | `(http.host eq "<spike-host>")`, eligible for cache, no Edge TTL setting (origin header decides) |
+| Single Redirect 1 | `(http.host eq "<spike-host>" and http.request.uri.path eq "/" and any(http.request.headers["accept-language"][*] contains "ko"))` → `https://<spike-host>/kr/`, 307 |
+| Single Redirect 2 | `(http.host eq "<spike-host>" and http.request.uri.path eq "/")` → `https://<spike-host>/en/`, 307, ordered after rule 1 |
 
 ## Result
 

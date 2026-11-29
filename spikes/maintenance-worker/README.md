@@ -6,15 +6,15 @@
 
 ## Setup
 
-The 3.2 hostname (`spike.kibotos.dev`) was still in its 24-hour cache probe with the server down, so this spike used a separate tunnel and hostname with the origin on a desktop machine (Windows 11, Node.js 24.19.0, `cloudflared` 2026.10.7). Account IDs, tunnel IDs and addresses are not committed.
+The 3.2 hostname (`<spike-host>`) was still in its 24-hour cache probe with the server down, so this spike used a separate tunnel and hostname with the origin on a desktop machine (Windows 11, Node.js 24.19.0, `cloudflared` 2026.10.7). Account IDs, tunnel IDs and addresses are not committed.
 
 | Target | Value |
 | --- | --- |
 | Origin | `../window-routes` built and started with `next start` on loopback port 3210 |
-| Tunnel | `kibotos-spike-2`, hostname `worker-spike.kibotos.dev` → `http://127.0.0.1:3210` (locally managed config) |
-| Cache Rule 2 | `(http.host eq "worker-spike.kibotos.dev")`, eligible for cache, origin header decides |
-| Single Redirect 3 | `(http.host eq "worker-spike.kibotos.dev" and http.request.uri.path eq "/" and any(http.request.headers["accept-language"][*] contains "ko"))` → `https://worker-spike.kibotos.dev/kr/`, 307. No edge rule for other languages, so `/` with `en-US` shows whether the Worker or the origin answers |
-| Worker | `kibotos-spike-maintenance` = `worker.js`, route `worker-spike.kibotos.dev/*`, request limit failure mode "Fail open" |
+| Tunnel | `kibotos-spike-2`, hostname `<worker-spike-host>` → `http://127.0.0.1:3210` (locally managed config) |
+| Cache Rule 2 | `(http.host eq "<worker-spike-host>")`, eligible for cache, origin header decides |
+| Single Redirect 3 | `(http.host eq "<worker-spike-host>" and http.request.uri.path eq "/" and any(http.request.headers["accept-language"][*] contains "ko"))` → `https://<worker-spike-host>/kr/`, 307. No edge rule for other languages, so `/` with `en-US` shows whether the Worker or the origin answers |
+| Worker | `kibotos-spike-maintenance` = `worker.js`, route `<worker-spike-host>/*`, request limit failure mode "Fail open" |
 
 `probe.sh` sends one request per case from outside and appends to `probe.log`: three warmed URLs, the old-URL 308, a 404, `/` with `ko-KR` and `en-US`, five uncached URLs (unique query) and one request that makes the Worker throw.
 

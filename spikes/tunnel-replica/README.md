@@ -10,7 +10,7 @@ Account IDs, tunnel IDs and addresses are not committed.
 
 | Target | Value |
 | --- | --- |
-| Tunnel | `kibotos-spike-2` (the one from `../maintenance-worker`), hostname `replica-spike.kibotos.dev` → `http://127.0.0.1:3211`, no Cache Rule, so every request reaches a replica |
+| Tunnel | `kibotos-spike-2` (the one from `../maintenance-worker`), hostname `<replica-spike-host>` → `http://127.0.0.1:3211`, no Cache Rule, so every request reaches a replica |
 | Replica 1 | desktop, Windows 11, `cloudflared` 2026.10.7, connected to Seoul edge locations |
 | Replica 2 | Google Cloud `e2-micro` in `us-central1-a` (x86_64, 2 vCPU, 952 MB), Ubuntu 26.04, `cloudflared` 2026.11.2 and Node.js 22.22.1 from apt, connected to Chicago edge locations. Same credentials file and a config with only the replica hostname |
 | Origin | `node-id.mjs` on each replica answers `node=<name>`; `?sleep=<ms>` holds the response |
