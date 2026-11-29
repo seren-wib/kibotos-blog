@@ -20,7 +20,7 @@ Hand-written SVG pixel art (`viewBox` 16×16, drawn at 32×32), made for this pr
 | --- | --- | --- | --- | --- |
 | `public/cursors/arrow.svg` | 32×32 | 1,743 | 0 0 | Default (FR-184) |
 | `public/cursors/hand.svg` | 32×32 | 1,071 | 11 0 | Links and buttons (FR-185) |
-| `public/cursors/hourglass.svg` | 32×32 | 1,394 | 8 8 | Waiting for content (FR-113) |
+| `public/cursors/hourglass.svg` | 32×32 | 1,394 | 16 16 | Waiting for content (FR-113) |
 
 The hotspot is not stored in the SVG file. The CSS `cursor` value sets it.
 

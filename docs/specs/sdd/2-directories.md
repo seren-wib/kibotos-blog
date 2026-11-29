@@ -58,7 +58,7 @@ kibotos-blog/
 | --- | --- | --- |
 | 바탕 장면 그림 2장 (낮, 밤, 160×90 PNG) | `public/scene/day.png`, `night.png` | kibotos-blog 소유자가 제공한 그림, MIT (DR-13) (2026-11-30 변경. 이전에는 "직접 그린 그림") |
 | 로고 PNG (투명 배경) | `public/logo.png` | favicon은 이 그림에서 뽑는다 (FR-169). 다크 화면에서는 CSS로 반전한다 |
-| 커서 3개 (화살표, 손가락, 모래시계) | `public/cursors/` | 직접 그린 SVG. hotspot은 손가락 11 0, 모래시계 8 8 (FR-184, FR-185, FR-113) |
+| 커서 3개 (화살표, 손가락, 모래시계) | `public/cursors/` | 직접 그린 SVG. hotspot은 손가락 11 0, 모래시계 16 16 (FR-184, FR-185, FR-113) |
 | Galmuri11 woff2 2개 (400, 700 ~ 900) | `public/fonts/` | npm `galmuri` 2.40.3, OFL |
 | DotGothic16 woff2 | `public/fonts/` | OFL. Google Fonts에서 받지 않는다 (12.1) |
 | "AI 생성" 칩의 로봇 그림 같은 작은 아이콘 | 컴포넌트 안 inline SVG | 직접 그린 것 |

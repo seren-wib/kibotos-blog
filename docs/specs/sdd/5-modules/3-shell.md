@@ -25,6 +25,8 @@
 
 ##### useTheme
 
+(2026-11-30 변경. `theme.ts`에서 `useTheme.ts`로 옮겼다. server인 `layout.tsx`가 `themeInitScript`를 쓰려고 `theme.ts`를 읽는데, 같은 파일에 hook이 있으면 빌드가 막힌다)
+
 - 시그니처: `useTheme(): { mode: ThemeMode; setMode: (mode: ThemeMode) => void }`
 - 반환·예외: 지금 모드와 바꾸는 함수. 바꾸면 localStorage와 `data-theme`을 같이 바꾼다.
 - 요구사항: FR-107, FR-108, FR-109

@@ -1,0 +1,17 @@
+/* Pixel cursors (SDD 4.2.7, FR-184, FR-185, FR-113). Hotspots are in the 32 px drawn size. */
+html {
+  cursor: url('/cursors/arrow.svg') 0 0, default;
+}
+a,
+button,
+[role='button'] {
+  cursor: url('/cursors/hand.svg') 11 0, pointer;
+}
+html[data-busy],
+html[data-busy] * {
+  cursor: url('/cursors/hourglass.svg') 16 16, progress;
+}
+input,
+textarea {
+  cursor: text;
+}

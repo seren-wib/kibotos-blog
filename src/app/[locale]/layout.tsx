@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react';
-import { LOCALES } from '@/content/types';
-import { WindowManager } from '@/windows/WindowManager';
+import { LOCALES, type Locale } from '@/content/types';
+import { Backdrop } from '@/scene/Backdrop';
+import { SceneProvider } from '@/scene/SceneProvider';
+import { Analytics } from '@/shell/Analytics';
+import { getShellData } from '@/shell/data';
+import { Desktop } from '@/shell/Desktop';
+import { ShellProvider } from '@/shell/ShellProvider';
+import { ShellWindows } from '@/shell/ShellWindows';
+import { Taskbar } from '@/shell/Taskbar';
+import { themeInitScript } from '@/shell/theme';
+import { TopBar } from '@/shell/TopBar';
 import '@/styles/globals.css';
 
 export const dynamicParams = false;
@@ -9,8 +18,8 @@ export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
 
-// Shell layout: the page and the `@window` slot go to the window manager (SDD 2.1, 5.5.1).
-// The shell parts, the client window views and the dictionaries come in with the shell (SPMP 3 order 2).
+// Shell layout (SDD 4.2.1): the backdrop, then the shell around the window manager. The page and
+// the `@window` slot go to the window manager (SDD 2.1, 5.5.1).
 export default async function LocaleLayout({
   children,
   window,
@@ -21,10 +30,26 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const data = await getShellData(locale as Locale);
   return (
-    <html lang={locale === 'kr' ? 'ko' : 'en'}>
+    // data-theme is set by the inline script before the first paint (FR-109).
+    <html lang={locale === 'kr' ? 'ko' : 'en'} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+      </head>
       <body>
-        <WindowManager windowSlot={window}>{children}</WindowManager>
+        <SceneProvider>
+          <Backdrop />
+          <ShellProvider data={data}>
+            <ShellWindows windowSlot={window}>
+              <TopBar />
+              <Desktop />
+              {children}
+              <Taskbar />
+            </ShellWindows>
+          </ShellProvider>
+        </SceneProvider>
+        <Analytics />
       </body>
     </html>
   );

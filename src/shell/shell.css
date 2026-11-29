@@ -1,0 +1,208 @@
+/* Shell layout (SDD 4.2, 7.1). Values come from the tokens only. */
+.top-bar,
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  background: var(--face);
+  color: var(--ink);
+}
+.top-bar {
+  top: 0;
+  height: var(--top-bar-height);
+  border-bottom: var(--border-width) solid var(--line);
+}
+.taskbar {
+  bottom: 0;
+  height: var(--taskbar-height);
+  border-top: var(--border-width) solid var(--line);
+}
+
+.top-bar-logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.top-bar-logo img {
+  image-rendering: pixelated;
+}
+/* The search box shrinks first, down to 60 px (FR-176). */
+.top-bar-search {
+  flex: 0 8 240px;
+  min-width: 60px;
+}
+.top-bar-search input {
+  width: 100%;
+  min-width: 0;
+}
+.top-bar-menus {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.dropdown {
+  position: relative;
+}
+.dropdown-list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  background: var(--well);
+  border: var(--border-width) solid var(--line);
+}
+.dropdown-item {
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.dropdown-item:hover,
+.dropdown-item:focus-visible {
+  background: var(--select);
+  color: var(--title-ink);
+}
+
+/* The desktop covers the whole area between the bars; windows are its siblings (SDD 4.2.1). */
+.desktop {
+  position: fixed;
+  inset: var(--top-bar-height) 0 var(--taskbar-height) 0;
+}
+.desktop-icons {
+  display: grid;
+  grid-template-columns: repeat(2, 96px);
+  gap: 8px;
+  padding: 16px;
+}
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--title-ink);
+  text-shadow: 1px 1px 0 var(--line);
+}
+.desktop-icon-picture {
+  width: 64px;
+  height: 64px;
+  border: var(--border-width) solid transparent;
+}
+.desktop-icon[aria-pressed='true'] .desktop-icon-picture {
+  border-color: var(--select);
+}
+.desktop-icon[aria-pressed='true'] .desktop-icon-name {
+  background: var(--select);
+}
+
+.taskbar-row {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 100%;
+}
+.taskbar-main {
+  display: contents;
+}
+/* Buttons shrink from 140 px to 44 px and cut their label (FR-176, FR-177). */
+.taskbar-button {
+  flex: 0 1 140px;
+  min-width: 44px;
+  overflow: hidden;
+  border: var(--border-width) solid var(--line);
+  background: var(--face);
+  color: inherit;
+  white-space: nowrap;
+}
+.taskbar-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.taskbar-button[aria-pressed='true'] {
+  background: var(--face-pressed);
+}
+.taskbar-menu {
+  flex: none;
+}
+.tray {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+  padding: 0 8px;
+}
+
+.start-menu {
+  position: fixed;
+  bottom: var(--taskbar-height);
+  left: 0;
+  min-width: 200px;
+  background: var(--well);
+  border: var(--border-width) solid var(--line);
+}
+.start-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.start-menu li {
+  position: relative;
+}
+.start-menu a,
+.start-menu button {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.start-menu a:hover,
+.start-menu button:hover {
+  background: var(--select);
+  color: var(--title-ink);
+}
+.start-menu li > ul {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  min-width: 160px;
+  background: var(--well);
+  border: var(--border-width) solid var(--line);
+}
+
+/* Phone width: the 6 main menu buttons hide; menu, window buttons and tray stay (FR-20). */
+@media (max-width: 640px) {
+  .taskbar-main > * {
+    display: none;
+  }
+  .desktop-icons {
+    justify-content: center;
+  }
+  .start-menu li > ul {
+    position: static;
+  }
+}

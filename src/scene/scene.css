@@ -1,0 +1,25 @@
+/* Backdrop layers (SDD 4.11.1). Both use cover at 50% 30% so they crop the same way. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.backdrop-picture,
+.backdrop-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.backdrop-picture {
+  background: url('/scene/day.png') 50% 30% / cover no-repeat;
+}
+[data-theme='dark'] .backdrop-picture {
+  background-image: url('/scene/night.png');
+}
+.backdrop-canvas {
+  object-fit: cover;
+  object-position: 50% 30%;
+}

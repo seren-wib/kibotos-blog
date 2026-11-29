@@ -19,6 +19,10 @@
   --window-button-width: 22px;
   --window-button-height: 20px;
 
+  /* Shell (SDD 4.2, 7.1). The window layer reads both heights. */
+  --top-bar-height: 32px;
+  --taskbar-height: 36px;
+
   /* Post window (SDD 7.6) */
   --post-column: 72ch;
   --post-toc-width: 220px;
