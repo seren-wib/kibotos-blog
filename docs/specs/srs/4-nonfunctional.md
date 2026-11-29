@@ -29,7 +29,7 @@
 | NFR-23 | 유지보수 | 테스트 이름은 확인하는 요구사항 ID로 시작한다. | ID 없는 테스트 0개 (스크립트 대조) |
 | NFR-24 | 유지보수 | `main`에 합치려면 CI의 lint, type check, 테스트가 통과해야 한다. | 브랜치 보호의 필수 check |
 | NFR-25 | 유지보수 | 테스트와 CI 빌드는 레포의 fixture 콘텐츠만으로 돈다. | 콘텐츠 폴더가 없는 환경에서 CI 통과 |
-| NFR-26 | 비용 | Google Cloud 노드가 없는 달에 나가는 외부 서비스 비용은 0원이다. 노드를 뺄 때 VM, 디스크, 고정 외부 주소를 지운 것까지를 "없다"고 친다. (2026-11-29 변경. 이전에는 달마다 0원이라고 적었다. 노드를 붙인 달의 한도는 SPMP 8.2 미결) | CDN(Workers 포함), GitHub, giscus 요금제가 무료 플랜이고, 노드를 붙이지 않은 달의 Google Cloud 청구액이 0원 |
+| NFR-26 | 비용 | Google Cloud 노드가 없는 달에 나가는 외부 서비스 비용은 0원이다. 노드를 뺄 때 VM, 디스크, 고정 외부 주소를 지운 것까지를 "없다"고 친다. (2026-11-29 변경. 이전에는 달마다 0원이라고 적었다. 노드를 붙인 달의 한도는 달마다 10달러다. SPMP 8.1) | CDN(Workers 포함), GitHub, giscus 요금제가 무료 플랜이고, 노드를 붙이지 않은 달의 Google Cloud 청구액이 0원 |
 | NFR-27 | 운영 | 콘텐츠 폴더는 하루 한 번 이상 Google Drive로 동기화된다. | 동기화 작업의 마지막 성공 시각이 24시간 이내 |
 | NFR-28 | 품질 | archive.kibotos.dev의 모든 화면은 noindex다. (2026-11-29 추가) | archive 주소 표본 10개의 응답에 `X-Robots-Tag: noindex` 헤더나 meta robots noindex가 있다 |
 | NFR-29 | 보안 | 응답은 `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options` 헤더를 갖는다. (2026-11-29 추가) | 글 주소 응답 헤더에 네 헤더가 있다 |
