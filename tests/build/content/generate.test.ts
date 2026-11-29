@@ -69,9 +69,4 @@ describe('generate', () => {
     const basics = urls().find((u) => u.loc === 'https://kibotos.dev/kr/blog/dev/git/git-basics/');
     expect(basics?.['xhtml:link']).toHaveLength(3);
   });
-
-  // Served-address rows wait for the build wiring and next start in tests/build (app route work).
-  it.todo('FR-126 feed.xml and en/feed.xml are served as RSS 2.0');
-  it.todo('FR-127 tag feeds exist for both locales');
-  it.todo('FR-166 the feed of an AI-only tag is 200 with no items');
 });

@@ -11,7 +11,15 @@ export default defineConfig({
         plugins: [react()],
         test: { name: 'components', environment: 'jsdom', include: ['tests/components/**/*.test.{ts,tsx}'] },
       },
-      { test: { name: 'build', environment: 'node', include: ['tests/build/**/*.test.ts'] } },
+      {
+        test: {
+          name: 'build',
+          environment: 'node',
+          include: ['tests/build/**/*.test.ts'],
+          globalSetup: ['tests/build/served/setup.ts'],
+          hookTimeout: 120_000,
+        },
+      },
       {
         test: {
           name: 'deploy',

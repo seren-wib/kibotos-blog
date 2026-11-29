@@ -1,0 +1,67 @@
+/* Post window (SDD 7.6). Colors and sizes come from tokens.css only. */
+
+/* Two columns: the table of contents column and the body area. The column stays centred
+   in the body area when the window is maximized (FR-186). */
+.post {
+  display: grid;
+  grid-template-columns: var(--post-toc-width) minmax(0, 1fr);
+  min-height: 100%;
+  background: var(--well);
+  color: var(--ink);
+}
+
+.post-main {
+  grid-column: 2;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--post-column);
+  margin-inline: auto;
+  padding: var(--post-gap);
+}
+
+.post-title {
+  margin: 0;
+  font-size: var(--post-title-size);
+}
+
+.post-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--post-gap-small);
+  margin: var(--post-gap-small) 0 0;
+}
+
+.post-body {
+  overflow-wrap: break-word;
+}
+
+.post-neighbors {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--post-gap);
+  margin-top: var(--post-gap);
+}
+
+.post-neighbor {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+}
+
+.post-neighbor-next {
+  text-align: end;
+}
+
+.post-neighbor-label {
+  font-size: var(--post-small-size);
+}
+
+@media (max-width: 640px) {
+  .post {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-main {
+    grid-column: 1;
+  }
+}

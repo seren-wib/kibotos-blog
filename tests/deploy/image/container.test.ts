@@ -27,8 +27,12 @@ describe('blog container', () => {
     expect(mdx).toBe('');
   });
 
-  // Needs content reading (SPMP 3 order 2) to build the fixture posts and /data/posts.json.
-  it.todo('FR-272 the image serves the fixture posts without a content mount');
+  it('FR-272 the image serves the fixture posts without a content mount', async () => {
+    expect(await status(`${base}/kr/blog/dev/git/git-basics/`)).toBe(200);
+    expect(await status(`${base}/en/blog/cs-fundamentals/data-structures/ch10-heap/`)).toBe(200);
+    expect(await status(`${base}/data/kr/posts.json`)).toBe(200);
+    expect(await status(`${base}/static/images/dev/git-graph.png`)).toBe(200);
+  });
 
   it('FR-279 the container listens on one port only', async () => {
     expect(await status(`${base}/kr/`)).toBe(200);
@@ -61,13 +65,14 @@ describe('blog container', () => {
 
 describe('blog container start', () => {
   let id: string | undefined;
+  let base: string | undefined;
 
   afterAll(() => removeContainer(id));
 
   it('FR-280 the health URL answers 200 only once the server is ready', async () => {
     const started = runBlog(image);
     id = started.id;
-    const base = `http://127.0.0.1:${started.port}`;
+    base = `http://127.0.0.1:${started.port}`;
     const seen: (number | 'no connection')[] = [];
     const end = Date.now() + 60_000;
     while (Date.now() < end) {
@@ -83,6 +88,8 @@ describe('blog container start', () => {
     expect(await status(`${base}/healthz.txt`)).toBe(200);
   });
 
-  // Needs content reading (SPMP 3 order 2).
-  it.todo('FR-280 after the first health 200 a fixture post answers 200');
+  it('FR-280 after the first health 200 a fixture post answers 200', async () => {
+    expect(base).toBeDefined();
+    expect(await status(`${base}/kr/blog/dev/git/git-basics/`)).toBe(200);
+  });
 });
