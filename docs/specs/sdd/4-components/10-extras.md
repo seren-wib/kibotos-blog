@@ -147,13 +147,13 @@
 - 처리:
   - 본문 끝: `PostView`가 본문 뒤, 이전·다음 글 앞에 `AdSlot position="end"`를 그린다 (FR-149).
   - 본문 안에는 광고를 넣지 않는다. 광고는 본문 끝 한 곳뿐이고 글 창이 아닌 화면에는 `AdSlot`을 그리는 곳이 없다 (FR-269. 2026-11-29 같은 날 변경. 이전에는 rehype 플러그인 `rehypeAdSlot`이 둘째 h2 앞에 광고 자리를 넣었다. 소유자가 광고를 글 끝 하나로 정해 뺐다)
-  - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 동의 상태는 그릴지 말지가 아니라 맞춤 광고를 요청할지를 가른다. `push`를 부르기 전에 상태가 `accepted`가 아니면 `adsbygoogle.requestNonPersonalizedAds = 1`을, `accepted`면 0을 넣는다 (FR-259. 2026-11-29 같은 날 변경. 이전에는 `accepted`가 아니면 `null`을 그렸다). 있으면 "광고" 표시와 정사각형 `ins.adsbygoogle`(게시자 ID, 단위 ID)을 그린다. 정사각형은 `ins`의 폭과 높이를 같은 값으로 주어 만든다. 고정 크기로 할지 본문 단 폭을 따라 바뀌게 할지는 SRS 7.2 미결이다. script는 `ads.ts`의 모듈 상태 하나(`idle`, `loading`, `loaded`, `failed`)로 다룬다. 처음 뜬 `AdSlot`이 `script` 요소를 붙여 `loading`으로 만들고, 뒤에 뜬 것은 그 상태를 같이 본다. `adsbygoogle.push({})`는 그 자리가 화면에 보일 때(`IntersectionObserver`, 폭이 0보다 클 때) 한 번만 부른다. 최소화된 창이나 가려진 창 안의 폭 0인 자리에서 부르면 AdSense가 오류를 낸다.
+  - `AdSlot`은 client component다. `NEXT_PUBLIC_ADSENSE_CLIENT`나 그 자리의 단위 ID가 없으면 `null`을 그린다 (FR-229). 동의 상태는 그릴지 말지가 아니라 맞춤 광고를 요청할지를 가른다. `push`를 부르기 전에 상태가 `accepted`가 아니면 `adsbygoogle.requestNonPersonalizedAds = 1`을, `accepted`면 0을 넣는다 (FR-259. 2026-11-29 같은 날 변경. 이전에는 `accepted`가 아니면 `null`을 그렸다). 있으면 "광고" 표시와 정사각형 `ins.adsbygoogle`(게시자 ID, 단위 ID)을 그린다. 정사각형은 폭을 따라 바뀐다: 상자의 폭은 본문 단 폭과 정해 둔 최대 폭 중 작은 쪽이고 CSS `aspect-ratio: 1`로 높이를 폭과 같게 한다. 고정 크기는 쓰지 않는다 (SRS 7.1. 2026-11-29 같은 날 변경. 이전에는 미결이었다). 최대 폭 값은 구현 때 정한다. script는 `ads.ts`의 모듈 상태 하나(`idle`, `loading`, `loaded`, `failed`)로 다룬다. 처음 뜬 `AdSlot`이 `script` 요소를 붙여 `loading`으로 만들고, 뒤에 뜬 것은 그 상태를 같이 본다. `adsbygoogle.push({})`는 그 자리가 화면에 보일 때(`IntersectionObserver`, 폭이 0보다 클 때) 한 번만 부른다. 최소화된 창이나 가려진 창 안의 폭 0인 자리에서 부르면 AdSense가 오류를 낸다.
 - 응답: 창 틀, 제목 막대, 버튼 모양 없이 본문 단 폭의 상자 하나다. 위에 "광고"(EN "Advertisement") 표시가 있다 (FR-228, DR-14).
 - 오류: script를 못 받으면(광고 차단 포함) 모듈 상태가 `failed`가 되고, 떠 있는 `AdSlot`과 그 뒤에 뜨는 `AdSlot`이 전부 자신을 접는다. `error` 이벤트는 한 번만 오므로 이벤트가 아니라 상태를 본다.
 - script는 `AdSlot`이 처음 뜰 때 붙으므로 글 창이 없는 화면에서는 AdSense로 나가는 요청이 없다 (FR-230). `layout.tsx`에 script를 두지 않는다.
 - 광고가 채워지지 않으면 AdSense가 `ins`에 `data-ad-status="unfilled"`를 붙인다. CSS가 그 `ins`와 그것을 담은 상자를 `display: none`으로 접는다(`.ad:has(ins[data-ad-status="unfilled"])`) (FR-231).
 - 자동 광고를 켜는 값(`enable_page_level_ads`, `data-overlays`, `data-ad-frequency-hint`)을 코드에 넣지 않는다 (FR-190). 계정 쪽 자동 광고 설정은 SIP가 확인한다.
-- 글 창이 둘이면 창마다 자기 광고 단위를 갖는다. script는 문서에 하나다.
+- 광고 단위는 글 하나의 본문 끝에 붙는 부품이다. 글 창이 둘이면 창마다 그 글의 광고 단위가 하나씩 있고, 화면 전체의 수를 따로 묶지 않는다 (SRS 7.1). script는 문서에 하나다.
 - 광고가 끌 수 있고 최소화되고 다른 창에 가려질 수 있는 창 안에 있다. AdSense 광고 배치 정책이 이것을 가려진 광고로 보는지는 확인하지 못했다 (12.2).
 - CSP에는 광고 설정 값이 있는 빌드에서만 AdSense 출처가 들어간다 (9.1).
 
@@ -221,15 +221,16 @@ sequenceDiagram
 
 #### 4.10.13 GA4 방문 분석 (FR-260, FR-263 ~ FR-267)
 
-2026-11-29 추가.
+2026-11-29 추가. 같은 날 다시 썼다. 이전에는 화면 조회를 창 관리자가 직접 보내고 주소에서 검색어를 뗐으며 자동 측정을 스크롤만 켰다. 소유자가 자동 측정을 전부 켜기로 해 GA4에 맡기는 쪽으로 바꿨다.
 
 - 경로: 모든 화면. 동의 상태가 `accepted`가 된 뒤.
-- 입력: `NEXT_PUBLIC_GA_MEASUREMENT_ID` (10절), 동의 상태, 창 관리자의 주소 변경.
-- 처리: `Ga4`(`src/shell/Ga4.tsx`)는 client component다. 측정 ID가 없거나 동의 상태가 `accepted`가 아니면 아무것도 하지 않는다 (FR-260, FR-265). 둘 다 맞으면 `https://www.googletagmanager.com/gtag/js?id=<측정 ID>` script를 한 번 붙이고 `gtag('config', <측정 ID>, { send_page_view: false })`로 자동 화면 조회를 끈다. 화면 조회는 직접 보낸다. 창 관리자가 주소를 바꿀 때(`syncUrl`) 방문 분석 beacon(4.8.8)과 같은 자리에서 `gtag('event', 'page_view', { page_location: ga4Location(location) })`을 한 번 부른다 (FR-264).
+- 입력: `NEXT_PUBLIC_GA_MEASUREMENT_ID` (10절), 동의 상태.
+- 처리: `Ga4`(`src/shell/Ga4.tsx`)는 client component다. 측정 ID가 없거나 동의 상태가 `accepted`가 아니면 아무것도 하지 않는다 (FR-260, FR-265). 둘 다 맞으면 `https://www.googletagmanager.com/gtag/js?id=<측정 ID>` script를 한 번 붙이고 `gtag('config', <측정 ID>)`를 한 번 부른다 (FR-263). 사이트가 `gtag`를 부르는 곳은 여기 하나다. `user_id`와 사용자 속성을 넘기지 않는다 (FR-266).
 - 응답: 화면에 보이는 것이 없다.
 - 오류: script를 못 받으면(차단 포함) 아무 일도 일어나지 않는다. 던지지 않는다.
-- `ga4Location(url)`은 주소에서 query와 hash를 뗀다. 검색 결과 창의 `?q=<검색어>`가 Google로 나가지 않는다 (FR-266). 용어 위치의 `#<slug>`도 뗀다.
-- GA4 속성 설정에서 자동 측정(enhanced measurement)은 스크롤만 켜고, 화면 조회의 "browser history 변화로 세기"도 끈다. 켜 두면 직접 보내는 것과 겹쳐 두 번 센다. 광고 맞춤 기능(Google signals)과 Google Ads 연결은 켜지 않는다 (FR-267). 이것은 코드가 아니라 계정 설정이라 SIP가 적용 절차를, STP 인수 체크리스트가 확인을 맡는다.
+- 화면 조회는 GA4의 자동 측정이 센다. 첫 화면은 `config`가, 그 뒤는 "browser history 변화로 세기"가 맡는다. 창 관리자가 `history.pushState`로 주소를 바꿀 때마다 한 번 세어진다 (FR-264). 주소를 바꾸지 않는 창(최신 글, 카테고리, 대화상자)은 세어지지 않는다. 방문 분석 beacon(4.8.8)과 같은 규칙이다.
+- 자동 측정은 전부 켠다: 화면 조회, 스크롤, 바깥 링크 클릭, 사이트 검색, 동영상, 파일 받기, 양식 (FR-267). 검색 결과 창의 주소가 `/<locale>/search/?q=<검색어>`라서 GA4가 `q`를 검색어로 읽는다. Google signals와 Google Ads 연결은 켜지 않는다 (SRS 7.2 소유자 확인 전). 이것은 코드가 아니라 계정 설정이라 SIP가 적용 절차를, STP 인수 체크리스트가 확인을 맡는다.
 - 동의 상태를 Google의 consent mode로 넘기지 않는다. 수락하지 않으면 script 자체가 없으므로 넘길 것이 없다.
 - 서버 HTML에는 GA4 script가 없다. 동의가 브라우저에만 있기 때문이다.
 - CSP에는 측정 ID가 있는 빌드에서만 GA4 출처가 들어간다 (9.1).
+- Cloudflare Web Analytics(4.8.8)는 그대로 같이 돈다. 동의와 무관하고 쿠키를 쓰지 않는다.
