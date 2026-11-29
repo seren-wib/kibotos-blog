@@ -35,7 +35,7 @@ DNS 전환은 구현이 전부 끝나기를 기다리지 않는다. STP 인수 �
 
 | 조건 | 필요한 단계 | 상태 |
 | --- | --- | --- |
-| Drive `projects-docs/kibotos-blog` 폴더와 Google Docs 생성 | 문서 동기화 | 폴더와 Docs 4개(SPMP, SRS, SDD, STP)를 만들었다 (2026-11-29. 이전에는 안 함). SIP와 SMP의 Docs는 그 문서를 쓸 때 만든다 |
+| Drive `projects-docs/kibotos-blog` 폴더와 Google Docs 생성 | 문서 동기화 | 폴더와 Docs 4개(SPMP, SRS, SDD, STP)를 만들었다 (2026-11-29. 이전에는 안 함). SIP의 Doc도 만들었다 (2026-11-29 변경. 이전에는 "SIP와 SMP의 Docs는 그 문서를 쓸 때 만든다"였다). SMP의 Doc은 그 문서를 쓸 때 만든다 |
 | CDN 계정과 kibotos.dev DNS 변경 권한 | 4 배포 | CDN은 Cloudflare로 정했다 (SDD 12.1. 이전에는 "SDD에서 고름"이었다). 계정에서 시험용 hostname의 Tunnel, 규칙, Worker를 돌려 봤다 (SDD 3.2 ~ 3.4). `kibotos.dev`의 DNS는 바꾸지 않았다 (2026-11-29 추가) |
 | archive.kibotos.dev 도메인 연결 (Vercel 도메인 설정) | 4 배포 | 안 함. prod 변경이라 값 확인 후 승인 |
 | Search Console 속성 확인, 사이트맵 제출 | 4 배포 | 속성은 있다(`sc-domain:kibotos.dev`, 색인 252개. 2026-11-29 확인. 이전에는 확인 전이었다). 사이트맵 제출은 전환 때 한다 |
