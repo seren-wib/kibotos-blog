@@ -2,6 +2,7 @@
 import { useCallback, type ReactNode } from 'react';
 import type { WindowState } from '../windows/types';
 import { WindowManager } from '../windows/WindowManager';
+import { views } from '../features/views';
 import { useDictionary } from './ShellProvider';
 import { windowTitle } from './Taskbar';
 
@@ -13,7 +14,7 @@ export function ShellWindows({ windowSlot, children }: { windowSlot?: ReactNode;
   const dict = useDictionary();
   const titleOf = useCallback((w: WindowState) => windowTitle(w, dict), [dict]);
   return (
-    <WindowManager windowSlot={windowSlot} labels={dict.window} titleOf={titleOf}>
+    <WindowManager windowSlot={windowSlot} views={views} labels={dict.window} titleOf={titleOf}>
       {children}
     </WindowManager>
   );

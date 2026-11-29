@@ -58,6 +58,35 @@ export type Dictionary = {
   };
   /** Post window head and the previous and next links (SDD 7.6). */
   post: { lastmod: string; prev: string; next: string; neighbors: string };
+  /** The "AI-generated" chip of the tables and the post window head (FR-173, FR-174, FR-187). */
+  ai: { label: string; title: string };
+  /** The post table the latest and post list windows share (SDD 7.3.1, DR-7). */
+  postTable: {
+    title: string;
+    category: string;
+    level: string;
+    date: string;
+    loading: string;
+    failed: string;
+    retry: string;
+    empty: string;
+  };
+  /** The post list window: tree and filter line (SDD 7.4). */
+  postsWindow: {
+    tree: string;
+    allPosts: string;
+    expand: string;
+    level: string;
+    levelAll: string;
+    levelStudy: string;
+    sort: string;
+    newest: string;
+    oldest: string;
+    chapter: string;
+    noMatch: string;
+  };
+  /** The categories and folder windows (SDD 7.5). */
+  folder: { up: string; path: string; items: string; empty: string };
   /** Counts (FR-188). Plural forms come from `Intl.PluralRules`. */
   count: { posts: (n: number) => string; terms: (n: number) => string };
 };
