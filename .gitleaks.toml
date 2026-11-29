@@ -1,0 +1,5 @@
+# Rules for gitleaks on the repository history (NFR-11) and on the unpacked image layers (NFR-42, STP 3.9).
+title = "kibotos-blog"
+
+[extend]
+useDefault = true
