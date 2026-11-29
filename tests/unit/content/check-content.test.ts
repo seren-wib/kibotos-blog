@@ -38,4 +38,24 @@ describe('collectErrors', () => {
       expect.objectContaining({ file: 'blog/en/dev/git/unknown-term.mdx', message: expect.stringContaining('/static/images/missing.png') }),
     );
   });
+
+  it('NFR-20 collectErrors reports site links that are neither built nor a legacy redirect source', async () => {
+    const links = [
+      '[a](/kr/blog/dev/git/git-rebase/)',
+      '[b](/kr/blog/dev/git/git-rebase#sec)',
+      '[c](/kr/blog/dev/)',
+      '[d](/en/glossary/#rebase)',
+      '[e](/kr/playground/python/)',
+      '[f](/kr/blog/category/git/)',
+      '<a href="/kr/about/">g</a>',
+      '[broken](/kr/blog/dev/git/no-such-post/)',
+      '<a href="/en/nowhere">broken</a>',
+    ].join('\n\n');
+    process.env.CONTENT_DIR = brokenCopy({ 'blog/kr/dev/git/links.mdx': post('Links', links) });
+    const errors = (await collectErrors()).filter((e) => e.file === 'blog/kr/dev/git/links.mdx');
+    expect(errors.map((e) => e.message)).toEqual([
+      'site link is not a built address or a legacy redirect: /kr/blog/dev/git/no-such-post/',
+      'site link is not a built address or a legacy redirect: /en/nowhere',
+    ]);
+  });
 });

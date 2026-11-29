@@ -1,0 +1,706 @@
+[
+  {
+    "source": "/blog/01unity",
+    "destination": "/kr/blog/dev/unity/unity-01-basics/"
+  },
+  {
+    "source": "/blog/unity-err",
+    "destination": "/kr/blog/dev/unity/unity-err/"
+  },
+  {
+    "source": "/blog/05-03%EB%94%A5%EB%9F%AC%EB%8B%9D",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-05-03-deep-learning/"
+  },
+  {
+    "source": "/blog/05-04CNN",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-05-04-cnn/"
+  },
+  {
+    "source": "/blog/06-01LLM",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-06-01-llm/"
+  },
+  {
+    "source": "/blog/07-01AI-agent",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-07-01-ai-agent/"
+  },
+  {
+    "source": "/blog/06sync",
+    "destination": "/kr/blog/cs-fundamentals/os/os-06-sync-1/"
+  },
+  {
+    "source": "/blog/07sync",
+    "destination": "/kr/blog/cs-fundamentals/os/os-07-sync-2/"
+  },
+  {
+    "source": "/blog/08sched",
+    "destination": "/kr/blog/cs-fundamentals/os/os-08-scheduling/"
+  },
+  {
+    "source": "/blog/09mem",
+    "destination": "/kr/blog/cs-fundamentals/os/os-09-memory/"
+  },
+  {
+    "source": "/blog/10virtual-mem1",
+    "destination": "/kr/blog/cs-fundamentals/os/os-10-virtual-memory-1/"
+  },
+  {
+    "source": "/blog/11virtual-mem2",
+    "destination": "/kr/blog/cs-fundamentals/os/os-11-virtual-memory-2/"
+  },
+  {
+    "source": "/blog/12virtual-mem3",
+    "destination": "/kr/blog/cs-fundamentals/os/os-12-virtual-memory-3/"
+  },
+  {
+    "source": "/blog/13IO",
+    "destination": "/kr/blog/cs-fundamentals/os/os-13-io/"
+  },
+  {
+    "source": "/blog/14storage",
+    "destination": "/kr/blog/cs-fundamentals/os/os-14-storage/"
+  },
+  {
+    "source": "/blog/15filesystem",
+    "destination": "/kr/blog/cs-fundamentals/os/os-15-file-system/"
+  },
+  {
+    "source": "/blog/network-overview",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch1-2-overview/"
+  },
+  {
+    "source": "/blog/ch3-data-transmission",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch3-data-transmission/"
+  },
+  {
+    "source": "/blog/ch4-transmission-media",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch4-transmission-media/"
+  },
+  {
+    "source": "/blog/ch4-appendix-antenna-propagation",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch4a-appendix-antenna-propagation/"
+  },
+  {
+    "source": "/blog/ch5-encoding",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch5-encoding/"
+  },
+  {
+    "source": "/blog/ch6%20error%20correction",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch6-error-correction/"
+  },
+  {
+    "source": "/blog/ch7-data-link",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch7-data-link/"
+  },
+  {
+    "source": "/blog/ch8-multiplexing",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch8-multiplexing/"
+  },
+  {
+    "source": "/blog/ch9-wan-1",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch9-wan-1/"
+  },
+  {
+    "source": "/blog/ai/05-03%EB%94%A5%EB%9F%AC%EB%8B%9D",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-05-03-deep-learning/"
+  },
+  {
+    "source": "/blog/ai/05-04CNN",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-05-04-cnn/"
+  },
+  {
+    "source": "/blog/ai/06-01LLM",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-06-01-llm/"
+  },
+  {
+    "source": "/blog/ai/07-01AI-agent",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-07-01-ai-agent/"
+  },
+  {
+    "source": "/blog/ai/07-02Agent",
+    "destination": "/kr/blog/cs-fundamentals/ai/ai-07-02-rag/"
+  },
+  {
+    "source": "/blog/cloud-computing/hw1-cloud-basics",
+    "destination": "/kr/blog/cs-fundamentals/cloud-computing/cloud-computing-hw1-cloud-basics/"
+  },
+  {
+    "source": "/blog/cloud-computing/hw2-kvm-vm-cluster",
+    "destination": "/kr/blog/cs-fundamentals/cloud-computing/cloud-computing-hw2-kvm-vm-cluster/"
+  },
+  {
+    "source": "/blog/cloud-computing/hw3-htcondor-cluster",
+    "destination": "/kr/blog/cs-fundamentals/cloud-computing/cloud-computing-hw3-htcondor-cluster/"
+  },
+  {
+    "source": "/blog/computer-systems/ch1-big-picture",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/computer-systems-ch1-big-picture/"
+  },
+  {
+    "source": "/blog/computer-systems/ch2-data-representation",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/computer-systems-ch2-data-representation/"
+  },
+  {
+    "source": "/blog/network/ch1-2-network-overview",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch1-2-overview/"
+  },
+  {
+    "source": "/blog/network/ch3-data-transmission",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch3-data-transmission/"
+  },
+  {
+    "source": "/blog/network/ch4-transmission-media",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch4-transmission-media/"
+  },
+  {
+    "source": "/blog/network/ch4a-appendix-antenna-propagation",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch4a-appendix-antenna-propagation/"
+  },
+  {
+    "source": "/blog/network/ch5-encoding",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch5-encoding/"
+  },
+  {
+    "source": "/blog/network/ch6-error-correction",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch6-error-correction/"
+  },
+  {
+    "source": "/blog/network/ch7-data-link",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch7-data-link/"
+  },
+  {
+    "source": "/blog/network/ch8-multiplexing",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch8-multiplexing/"
+  },
+  {
+    "source": "/blog/network/ch9-wan-1",
+    "destination": "/kr/blog/cs-fundamentals/network/network-ch9-wan-1/"
+  },
+  {
+    "source": "/blog/os/06sync",
+    "destination": "/kr/blog/cs-fundamentals/os/os-06-sync-1/"
+  },
+  {
+    "source": "/blog/os/07sync",
+    "destination": "/kr/blog/cs-fundamentals/os/os-07-sync-2/"
+  },
+  {
+    "source": "/blog/os/08sched",
+    "destination": "/kr/blog/cs-fundamentals/os/os-08-scheduling/"
+  },
+  {
+    "source": "/blog/os/09mem",
+    "destination": "/kr/blog/cs-fundamentals/os/os-09-memory/"
+  },
+  {
+    "source": "/blog/os/10virtual-mem1",
+    "destination": "/kr/blog/cs-fundamentals/os/os-10-virtual-memory-1/"
+  },
+  {
+    "source": "/blog/os/11virtual-mem2",
+    "destination": "/kr/blog/cs-fundamentals/os/os-11-virtual-memory-2/"
+  },
+  {
+    "source": "/blog/os/12virtual-mem3",
+    "destination": "/kr/blog/cs-fundamentals/os/os-12-virtual-memory-3/"
+  },
+  {
+    "source": "/blog/os/13IO",
+    "destination": "/kr/blog/cs-fundamentals/os/os-13-io/"
+  },
+  {
+    "source": "/blog/os/14storage",
+    "destination": "/kr/blog/cs-fundamentals/os/os-14-storage/"
+  },
+  {
+    "source": "/blog/os/15filesystem",
+    "destination": "/kr/blog/cs-fundamentals/os/os-15-file-system/"
+  },
+  {
+    "source": "/blog/software-engineering/ch1-overview",
+    "destination": "/kr/blog/cs-fundamentals/software-engineering/software-engineering-ch1-overview/"
+  },
+  {
+    "source": "/blog/software-engineering/ch2-process-models",
+    "destination": "/kr/blog/cs-fundamentals/software-engineering/software-engineering-ch2-process-models/"
+  },
+  {
+    "source": "/blog/sql/mysql-cheatsheet",
+    "destination": "/kr/blog/dev/sql/sql-mysql-cheatsheet/"
+  },
+  {
+    "source": "/blog/unity/01unity",
+    "destination": "/kr/blog/dev/unity/unity-01-basics/"
+  },
+  {
+    "source": "/kr/blog/database-systems/database-systems-ch2-db-systems-er-model",
+    "destination": "/kr/blog/cs-fundamentals/database-systems/database-systems-ch2-er-schema-table/"
+  },
+  {
+    "source": "/kr/blog/database-systems/database-systems-ch3-relational-data-model",
+    "destination": "/kr/blog/cs-fundamentals/database-systems/database-systems-ch2-er-schema-table/"
+  },
+  {
+    "source": "/blog/database-systems/database-systems-ch2-db-systems-er-model",
+    "destination": "/kr/blog/cs-fundamentals/database-systems/database-systems-ch2-er-schema-table/"
+  },
+  {
+    "source": "/blog/database-systems/database-systems-ch3-relational-data-model",
+    "destination": "/kr/blog/cs-fundamentals/database-systems/database-systems-ch2-er-schema-table/"
+  },
+  {
+    "source": "/kr/blog/dev/auth/auth-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/kr/blog/dev/cloudflare/cloudflare-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/kr/blog/dev/devops/devops-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/kr/blog/dev/payments/payments-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/kr/blog/dev/web/web-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/blog/dev/auth/auth-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/blog/dev/cloudflare/cloudflare-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/blog/dev/devops/devops-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/blog/dev/payments/payments-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/blog/dev/web/web-00-basics",
+    "destination": "/kr/glossary/"
+  },
+  {
+    "source": "/kr/blog/side-projects/coffee-shop/coffee-shop-01-requirements-design",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/kr/blog/side-projects/coffee-shop/coffee-shop-02-docs-sync",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-01-docs-sync/"
+  },
+  {
+    "source": "/kr/blog/side-projects/coffee-shop/coffee-shop-03-backend-foundation",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/kr/blog/side-projects/coffee-shop/coffee-shop-04-backend-features",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/kr/blog/side-projects/coffee-shop/coffee-shop-05-frontend",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/kr/blog/side-projects/coffee-shop/coffee-shop-06-deploy",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/kr/blog/side-projects/project-docs/project-docs-01-growing-docs",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-00-overview/"
+  },
+  {
+    "source": "/kr/blog/side-projects/project-docs/project-docs-02-decision-records",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-00-overview/"
+  },
+  {
+    "source": "/kr/blog/side-projects/project-docs/project-docs-03-standards",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-00-overview/"
+  },
+  {
+    "source": "/kr/blog/side-projects/stairno/stairno-01-shared-ui",
+    "destination": "/kr/blog/side-projects/stairno/stairno-00-roadmap/"
+  },
+  {
+    "source": "/kr/blog/side-projects/stairno/stairno-04a-payment-rehearsal",
+    "destination": "/kr/blog/side-projects/stairno/stairno-03-payments/"
+  },
+  {
+    "source": "/kr/blog/side-projects/devblog/devblog-02-sort-visualizer",
+    "destination": "/kr/blog/side-projects/devblog/devblog-01-playground/"
+  },
+  {
+    "source": "/kr/blog/side-projects/devblog/devblog-03-giscus-comments",
+    "destination": "/kr/blog/side-projects/devblog/devblog-01-playground/"
+  },
+  {
+    "source": "/kr/blog/dev/unity/unity-err",
+    "destination": "/kr/blog/dev/unity/unity-01-basics/"
+  },
+  {
+    "source": "/blog/side-projects/coffee-shop/coffee-shop-01-requirements-design",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/blog/side-projects/coffee-shop/coffee-shop-02-docs-sync",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-01-docs-sync/"
+  },
+  {
+    "source": "/blog/side-projects/coffee-shop/coffee-shop-03-backend-foundation",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/blog/side-projects/coffee-shop/coffee-shop-04-backend-features",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/blog/side-projects/coffee-shop/coffee-shop-05-frontend",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/blog/side-projects/coffee-shop/coffee-shop-06-deploy",
+    "destination": "/kr/blog/side-projects/coffee-shop/coffee-shop-00-overview/"
+  },
+  {
+    "source": "/blog/side-projects/project-docs/project-docs-01-growing-docs",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-00-overview/"
+  },
+  {
+    "source": "/blog/side-projects/project-docs/project-docs-02-decision-records",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-00-overview/"
+  },
+  {
+    "source": "/blog/side-projects/project-docs/project-docs-03-standards",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-00-overview/"
+  },
+  {
+    "source": "/blog/side-projects/stairno/stairno-01-shared-ui",
+    "destination": "/kr/blog/side-projects/stairno/stairno-00-roadmap/"
+  },
+  {
+    "source": "/blog/side-projects/stairno/stairno-04a-payment-rehearsal",
+    "destination": "/kr/blog/side-projects/stairno/stairno-03-payments/"
+  },
+  {
+    "source": "/blog/side-projects/devblog/devblog-02-sort-visualizer",
+    "destination": "/kr/blog/side-projects/devblog/devblog-01-playground/"
+  },
+  {
+    "source": "/blog/side-projects/devblog/devblog-03-giscus-comments",
+    "destination": "/kr/blog/side-projects/devblog/devblog-01-playground/"
+  },
+  {
+    "source": "/blog/dev/unity/unity-err",
+    "destination": "/kr/blog/dev/unity/unity-01-basics/"
+  },
+  {
+    "source": "/kr/blog/side-projects/devblog/devblog-04-agent-environment",
+    "destination": "/kr/blog/side-projects/devblog/devblog-02-agent-environment/"
+  },
+  {
+    "source": "/kr/blog/side-projects/project-docs/project-docs-04-docs-sync",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-01-docs-sync/"
+  },
+  {
+    "source": "/kr/blog/side-projects/stairno/stairno-02-account-plan",
+    "destination": "/kr/blog/side-projects/stairno/stairno-01-account-plan/"
+  },
+  {
+    "source": "/kr/blog/side-projects/stairno/stairno-03-login",
+    "destination": "/kr/blog/side-projects/stairno/stairno-02-login/"
+  },
+  {
+    "source": "/kr/blog/side-projects/stairno/stairno-04-payments",
+    "destination": "/kr/blog/side-projects/stairno/stairno-03-payments/"
+  },
+  {
+    "source": "/blog/side-projects/devblog/devblog-04-agent-environment",
+    "destination": "/kr/blog/side-projects/devblog/devblog-02-agent-environment/"
+  },
+  {
+    "source": "/blog/side-projects/project-docs/project-docs-04-docs-sync",
+    "destination": "/kr/blog/side-projects/project-docs/project-docs-01-docs-sync/"
+  },
+  {
+    "source": "/blog/side-projects/stairno/stairno-02-account-plan",
+    "destination": "/kr/blog/side-projects/stairno/stairno-01-account-plan/"
+  },
+  {
+    "source": "/blog/side-projects/stairno/stairno-03-login",
+    "destination": "/kr/blog/side-projects/stairno/stairno-02-login/"
+  },
+  {
+    "source": "/blog/side-projects/stairno/stairno-04-payments",
+    "destination": "/kr/blog/side-projects/stairno/stairno-03-payments/"
+  },
+  {
+    "source": "/latest",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/kr/latest",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/blog/category",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/kr/blog/category",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/kr/blog/information-retrieval/information-retrieval-ch7a-midterm-review",
+    "destination": "/kr/blog/cs-fundamentals/information-retrieval/"
+  },
+  {
+    "source": "/blog/information-retrieval/information-retrieval-ch7a-midterm-review",
+    "destination": "/kr/blog/cs-fundamentals/information-retrieval/"
+  },
+  {
+    "source": "/tags",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/tags/unity",
+    "destination": "/kr/blog/dev/unity/"
+  },
+  {
+    "source": "/tags/unity/page/2",
+    "destination": "/kr/blog/dev/unity/page/2/"
+  },
+  {
+    "source": "/tags/computer-systems",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/"
+  },
+  {
+    "source": "/tags/computer-systems/page/2",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/page/2/"
+  },
+  {
+    "source": "/tags/stairno",
+    "destination": "/kr/blog/side-projects/stairno/"
+  },
+  {
+    "source": "/tags/stairno/page/2",
+    "destination": "/kr/blog/side-projects/stairno/page/2/"
+  },
+  {
+    "source": "/tags/woowangthon",
+    "destination": "/kr/blog/hackathon/woowangthon/"
+  },
+  {
+    "source": "/tags/woowangthon/page/2",
+    "destination": "/kr/blog/hackathon/woowangthon/page/2/"
+  },
+  {
+    "source": "/tags/hackathon",
+    "destination": "/kr/blog/hackathon/"
+  },
+  {
+    "source": "/tags/side-projects",
+    "destination": "/kr/blog/side-projects/"
+  },
+  {
+    "source": "/tags/sample",
+    "destination": "/kr/blog/category/sample/"
+  },
+  {
+    "source": "/tags/sample/page/2",
+    "destination": "/kr/blog/category/sample/page/2/"
+  },
+  {
+    "source": "/blog",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/blog/page/1",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/blog/page/2",
+    "destination": "/kr/page/2/"
+  },
+  {
+    "source": "/page/1",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/kr/page/1",
+    "destination": "/kr/"
+  },
+  {
+    "source": "/kr/blog/category/unity",
+    "destination": "/kr/blog/dev/unity/"
+  },
+  {
+    "source": "/kr/blog/category/unity/page/2",
+    "destination": "/kr/blog/dev/unity/page/2/"
+  },
+  {
+    "source": "/kr/blog/unity/sample",
+    "destination": "/kr/blog/dev/unity/sample/"
+  },
+  {
+    "source": "/kr/blog/category/computer-systems",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/"
+  },
+  {
+    "source": "/kr/blog/category/computer-systems/page/2",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/page/2/"
+  },
+  {
+    "source": "/kr/blog/computer-systems/sample",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/sample/"
+  },
+  {
+    "source": "/kr/blog/category/stairno",
+    "destination": "/kr/blog/side-projects/stairno/"
+  },
+  {
+    "source": "/kr/blog/category/stairno/page/2",
+    "destination": "/kr/blog/side-projects/stairno/page/2/"
+  },
+  {
+    "source": "/kr/blog/stairno/sample",
+    "destination": "/kr/blog/side-projects/stairno/sample/"
+  },
+  {
+    "source": "/kr/blog/category/woowangthon",
+    "destination": "/kr/blog/hackathon/woowangthon/"
+  },
+  {
+    "source": "/kr/blog/category/woowangthon/page/2",
+    "destination": "/kr/blog/hackathon/woowangthon/page/2/"
+  },
+  {
+    "source": "/kr/blog/woowangthon/sample",
+    "destination": "/kr/blog/hackathon/woowangthon/sample/"
+  },
+  {
+    "source": "/kr/blog/category/hackathon",
+    "destination": "/kr/blog/hackathon/"
+  },
+  {
+    "source": "/kr/blog/category/hackathon/page/2",
+    "destination": "/kr/blog/hackathon/page/2/"
+  },
+  {
+    "source": "/kr/blog/hackathon/hackathon-grokbot-bus-transfer",
+    "destination": "/kr/blog/hackathon/grokbot/hackathon-grokbot-bus-transfer/"
+  },
+  {
+    "source": "/kr/blog/category/side-projects",
+    "destination": "/kr/blog/side-projects/"
+  },
+  {
+    "source": "/kr/blog/category/side-projects/page/2",
+    "destination": "/kr/blog/side-projects/page/2/"
+  },
+  {
+    "source": "/kr/blog/side-projects/side-projects-random-idea-generator",
+    "destination": "/kr/blog/side-projects/skills/skills-random-idea-generator/"
+  },
+  {
+    "source": "/kr/blog/side-projects/random-idea",
+    "destination": "/kr/blog/side-projects/skills/"
+  },
+  {
+    "source": "/kr/blog/side-projects/random-idea/page/2",
+    "destination": "/kr/blog/side-projects/skills/page/2/"
+  },
+  {
+    "source": "/kr/blog/side-projects/random-idea/random-idea-generator",
+    "destination": "/kr/blog/side-projects/skills/skills-random-idea-generator/"
+  },
+  {
+    "source": "/blog/category/unity",
+    "destination": "/kr/blog/dev/unity/"
+  },
+  {
+    "source": "/blog/category/unity/page/2",
+    "destination": "/kr/blog/dev/unity/page/2/"
+  },
+  {
+    "source": "/blog/unity/sample",
+    "destination": "/kr/blog/dev/unity/sample/"
+  },
+  {
+    "source": "/blog/category/computer-systems",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/"
+  },
+  {
+    "source": "/blog/category/computer-systems/page/2",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/page/2/"
+  },
+  {
+    "source": "/blog/computer-systems/sample",
+    "destination": "/kr/blog/cs-fundamentals/computer-systems/sample/"
+  },
+  {
+    "source": "/blog/category/stairno",
+    "destination": "/kr/blog/side-projects/stairno/"
+  },
+  {
+    "source": "/blog/category/stairno/page/2",
+    "destination": "/kr/blog/side-projects/stairno/page/2/"
+  },
+  {
+    "source": "/blog/stairno/sample",
+    "destination": "/kr/blog/side-projects/stairno/sample/"
+  },
+  {
+    "source": "/blog/category/woowangthon",
+    "destination": "/kr/blog/hackathon/woowangthon/"
+  },
+  {
+    "source": "/blog/category/woowangthon/page/2",
+    "destination": "/kr/blog/hackathon/woowangthon/page/2/"
+  },
+  {
+    "source": "/blog/woowangthon/sample",
+    "destination": "/kr/blog/hackathon/woowangthon/sample/"
+  },
+  {
+    "source": "/blog/category/hackathon",
+    "destination": "/kr/blog/hackathon/"
+  },
+  {
+    "source": "/blog/category/hackathon/page/2",
+    "destination": "/kr/blog/hackathon/page/2/"
+  },
+  {
+    "source": "/blog/hackathon/hackathon-grokbot-bus-transfer",
+    "destination": "/kr/blog/hackathon/grokbot/hackathon-grokbot-bus-transfer/"
+  },
+  {
+    "source": "/blog/category/side-projects",
+    "destination": "/kr/blog/side-projects/"
+  },
+  {
+    "source": "/blog/category/side-projects/page/2",
+    "destination": "/kr/blog/side-projects/page/2/"
+  },
+  {
+    "source": "/blog/side-projects/side-projects-random-idea-generator",
+    "destination": "/kr/blog/side-projects/skills/skills-random-idea-generator/"
+  },
+  {
+    "source": "/blog/side-projects/random-idea",
+    "destination": "/kr/blog/side-projects/skills/"
+  },
+  {
+    "source": "/blog/side-projects/random-idea/page/2",
+    "destination": "/kr/blog/side-projects/skills/page/2/"
+  },
+  {
+    "source": "/blog/side-projects/random-idea/random-idea-generator",
+    "destination": "/kr/blog/side-projects/skills/skills-random-idea-generator/"
+  }
+]
