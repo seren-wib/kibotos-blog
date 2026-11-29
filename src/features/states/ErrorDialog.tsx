@@ -1,7 +1,7 @@
 'use client';
-import { useSyncExternalStore } from 'react';
-import { useDictionary, useShellData } from '../../shell/ShellProvider';
-import { useWindows } from '../../windows/useWindows';
+import { useContext, useEffect, useSyncExternalStore } from 'react';
+import { getDictionary } from '../../i18n';
+import { WindowsContext } from '../../windows/context';
 import './states.css';
 
 const subscribe = () => () => {};
@@ -14,17 +14,22 @@ const requestedPath = () => {
 };
 
 /**
- * Body of the `error` window, the 404 dialog (SDD 4.1.6, 7.12.2): red ✕ icon, message, the
- * address that was asked for, "OK" and "Post list". OK is a plain link to the home of the
- * language, so the shell starts again with the home windows (FR-115). Post list closes this
- * dialog and opens the post list window (FR-116).
+ * The 404 dialog (SDD 4.1.6, 7.12.2): red ✕ icon, message, the address that was asked for, "OK"
+ * and "Post list". OK is a plain link to the home of the language, so the shell starts again with
+ * the home windows (FR-115). Inside the window manager it is the body of the `error` window and
+ * Post list closes it and opens the post list window; on the global 404 page, which has no window
+ * manager, Post list is a link to the post list address (FR-116).
  */
 export function ErrorDialog() {
-  const { locale } = useShellData();
-  const t = useDictionary().states;
-  const { dispatch, open } = useWindows();
-  // The server does not render the address; the browser reads it after hydration (FR-114).
+  const windows = useContext(WindowsContext);
+  // The server does not know the address; the browser reads it after hydration (FR-114).
   const path = useSyncExternalStore(subscribe, requestedPath, () => '');
+  const locale = windows?.locale ?? (path.startsWith('/en/') ? 'en' : 'kr');
+  const t = getDictionary(locale).states;
+
+  useEffect(() => {
+    if (!windows) document.documentElement.lang = locale === 'kr' ? 'ko' : 'en';
+  }, [windows, locale]);
 
   return (
     <div className="error-dialog" role="alertdialog" aria-labelledby="error-dialog-message">
@@ -43,16 +48,22 @@ export function ErrorDialog() {
         <a className="state-button" href={`/${locale}/`}>
           {t.ok}
         </a>
-        <button
-          type="button"
-          className="state-button"
-          onClick={() => {
-            dispatch({ type: 'close', id: 'error' });
-            open('posts');
-          }}
-        >
-          {t.posts}
-        </button>
+        {windows ? (
+          <button
+            type="button"
+            className="state-button"
+            onClick={() => {
+              windows.dispatch({ type: 'close', id: 'error' });
+              windows.open('posts');
+            }}
+          >
+            {t.posts}
+          </button>
+        ) : (
+          <a className="state-button" href={`/${locale}/posts/`}>
+            {t.posts}
+          </a>
+        )}
       </div>
     </div>
   );

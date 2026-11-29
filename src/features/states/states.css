@@ -153,13 +153,3 @@
   height: auto;
   min-height: 220px;
 }
-
-/* One dialog per language; the page script picks English for /en/ addresses. */
-.error-page > [data-locale-block='en'],
-html[data-locale='en'] .error-page > [data-locale-block='kr'] {
-  display: none;
-}
-
-html[data-locale='en'] .error-page > [data-locale-block='en'] {
-  display: flex;
-}
