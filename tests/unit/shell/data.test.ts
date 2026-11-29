@@ -35,11 +35,15 @@ describe('getShellData', () => {
     expect((await getShellData('kr')).glossaryCounts).toEqual((await getGlossary()).counts);
   });
 
-  it('FR-92 feeds list the locale feed first, then one per tag', async () => {
+  it('FR-92 feeds list the full feeds of both languages first, then one per tag of the locale', async () => {
     const kr = await getShellData('kr');
-    expect(kr.feeds[0]).toEqual({ id: 'all', label: 'all', url: '/feed.xml', locale: 'kr' });
+    expect(kr.feeds.slice(0, 2)).toEqual([
+      { id: 'all:kr', label: 'all', url: '/feed.xml', locale: 'kr' },
+      { id: 'all:en', label: 'all', url: '/en/feed.xml', locale: 'en' },
+    ]);
     const en = await getShellData('en');
-    expect(en.feeds[0].url).toBe('/en/feed.xml');
-    for (const f of kr.feeds.slice(1)) expect(f.url).toBe(`/tags/${f.tag}/feed.xml`);
+    expect(en.feeds.slice(0, 2).map((f) => f.url)).toEqual(['/en/feed.xml', '/feed.xml']);
+    for (const f of kr.feeds.slice(2)) expect(f.url).toBe(`/tags/${f.tag}/feed.xml`);
+    for (const f of en.feeds.slice(2)) expect(f.url).toBe(`/en/tags/${f.tag}/feed.xml`);
   });
 });

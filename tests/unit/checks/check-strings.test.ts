@@ -39,6 +39,11 @@ describe('check:strings', () => {
     expect(sourceFiles()).not.toContain('src/redirects/legacy.ts');
   });
 
+  it('NFR-32 check:strings leaves out the profile content and no other file under src/data/', () => {
+    expect(isScreenSource('src/data/profile.ts')).toBe(false);
+    expect(isScreenSource('src/data/site.ts')).toBe(true);
+  });
+
   // The table is left out because no screen draws it. A source under src/ that imports it would change that.
   it('NFR-32 no source under src/ imports the old address table', () => {
     const LEGACY = /['"](?:[^'"]*redirects\/legacy|\.\/legacy)['"]/;
