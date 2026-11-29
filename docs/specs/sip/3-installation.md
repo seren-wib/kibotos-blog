@@ -39,11 +39,12 @@
 
 콘텐츠 폴더 하나만 보낸다 (SDD 1.1, NFR-27). 방식은 SDD 4.9.7이다: systemd timer가 하루 한 번 `rclone sync`를 `--backup-dir`, `--max-delete 50`과 함께 돌리고, 콘텐츠 폴더 검사를 통과해야 돌며, 성공 시각을 배포 명령과 `deploy status`가 찍는다.
 
-Drive에 보내려면 서버의 rclone이 개발자의 Google 계정으로 Drive API를 부를 권한(OAuth token)이 있어야 한다. 블로그에 로그인 기능이 생기는 것이 아니다. rclone 기본 client와 범위 `drive.file`을 쓴다 (SDD 12.1, Claude Opus 5.5 제안, 협의 전). 직접 만든 OAuth client를 Testing 상태로 두면 token이 7일 뒤 끊겨 백업이 조용히 멈추므로 쓰지 않는다.
+Drive에 보내려면 서버의 rclone이 개발자의 Google 계정으로 Drive API를 부를 권한(OAuth token)이 있어야 한다. 블로그에 로그인 기능이 생기는 것이 아니다. rclone이 Google에 자기를 밝힐 OAuth client는 개발자가 백업 전용 Google Cloud 프로젝트에 직접 등록하고, 범위는 `drive.file`이다 (SDD 12.1, 개발자 결정). 동의 화면을 Testing으로 두면 token이 7일 뒤 끊겨 백업이 조용히 멈추므로 Production으로 게시한다. (2026-11-29 변경. 이전에는 rclone 기본 client를 썼다)
 
 | 순서 | 하는 일 | 누가 | 상태 |
 | --- | --- | --- | --- |
-| 1 | rclone을 Google 계정에 연결한다. 서버에는 브라우저가 없으므로 개발 기기에서 `rclone authorize "drive"`로 Google 로그인을 한 번 하고, 받은 token을 서버의 `rclone config`에 붙인다. client ID는 비워 두고(rclone 기본 client) 범위는 `drive.file`로 고른다 | 개발자 (서버 구축 작업) | 안 함 |
+| 1 | 백업 전용 Google Cloud 프로젝트를 만든다(결제 계정 없음). OAuth 동의 화면을 사용자 유형 External로 만들고 범위 `drive.file`을 넣은 뒤 Production으로 게시한다. 게시할 때 앱 검증을 요구하지 않는지 화면에서 확인한다. 사용자 인증 정보에서 OAuth client ID(데스크톱 앱)를 발급받는다 | 개발자 | 안 함 |
+| 1a | rclone을 Google 계정에 연결한다. 서버에는 브라우저가 없으므로 개발 기기에서 `rclone authorize "drive" <client ID> <client secret>`로 Google 로그인을 한 번 하고, 받은 token을 서버의 `rclone config`에 붙인다. 그 remote에 같은 client ID와 secret을 넣고 범위는 `drive.file`로 고른다 (2026-11-29 변경. 이전에는 client ID를 비워 rclone 기본 client를 썼다) | 개발자 (서버 구축 작업) | 안 함 |
 | 2 | `BACKUP_REMOTE`를 환경 변수 파일에 넣고 `kibotos-backup.timer`를 enable한다 | 운영자 | 안 함 |
 | 3 | 백업 서비스를 한 번 손으로 돌리고, `deploy status`에 마지막 백업 시각이 찍히는지 본다 | 운영자 | 안 함 |
 | 4 | Drive의 `current/`를 빈 폴더로 한 번 되살려 파일 수가 콘텐츠 폴더와 같고 `check:content`가 통과하는지 본다 | 운영자 | 안 함 |

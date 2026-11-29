@@ -188,4 +188,4 @@ sequenceDiagram
 - 오류: 1, 2단계가 실패하면 `backup-last-success`가 갱신되지 않는다. 그 파일의 시각을 배포 명령(4.9.2의 응답)과 `deploy status`(4.9.6)가 찍고, 24시간이 지났으면 경고한다. 따로 알림을 보내지 않는다. 그래서 운영자가 배포하지 않는 동안에는 멈춘 백업을 아무도 못 본다. 알림은 SMP에서 다시 본다.
 - `--backup-dir`: 지워지거나 바뀐 파일은 Drive의 `changed/<날짜>/`로 옮겨진다. `current/`는 지금 콘텐츠 폴더와 같은 모양이라 되살릴 때 그대로 받으면 된다. `changed/`를 언제 지울지는 SMP가 정한다.
 - 일부러 50개 넘게 지울 때(글 폴더 정리 등)는 운영자가 그날만 `--max-delete`를 풀어 손으로 한 번 돌린다.
-- Google Drive 인증: rclone이 Google 계정으로 한 번 로그인해 받은 OAuth token을 서버의 rclone 설정 파일에 둔다. 블로그에 로그인 기능이 생기는 것이 아니고, 서버의 rclone이 Drive API를 부를 권한이다. client는 rclone 기본 client를 쓰고 권한 범위는 `drive.file`(rclone이 만든 파일만 보고 바꾼다)이다. 서버에는 브라우저가 없으므로 개발 기기에서 `rclone authorize "drive"`로 받은 token을 서버의 설정에 붙인다 (12.1, SIP 3.4).
+- Google Drive 인증: rclone이 Google 계정으로 한 번 로그인해 받은 OAuth token을 서버의 rclone 설정 파일에 둔다. 블로그에 로그인 기능이 생기는 것이 아니고, 서버의 rclone이 Drive API를 부를 권한이다. client는 개발자가 백업 전용 Google Cloud 프로젝트에 직접 등록한 OAuth client(데스크톱 앱, 동의 화면 Production)이고 권한 범위는 `drive.file`(그 client가 만든 파일만 보고 바꾼다)이다 (2026-11-29 변경. 이전에는 rclone 기본 client였다). 서버에는 브라우저가 없으므로 개발 기기에서 `rclone authorize "drive"`로 받은 token을 서버의 설정에 붙인다 (12.1, SIP 3.4).

@@ -12,7 +12,7 @@
 | `CLOUDFLARE_ZONE_ID` | 설정. cache를 비울 zone | 서버의 환경 변수 파일 | 서버 |
 | `CLOUDFLARE_API_TOKEN` | 시크릿. 그 zone의 cache 비우기 권한만 가진 token | 서버의 환경 변수 파일 (권한 600, 레포 밖) | 서버 |
 | Tunnel 자격 증명 | 시크릿. `cloudflared`가 Tunnel에 붙을 때 쓴다 | 서버의 `cloudflared` 설정 폴더 | 서버 |
-| rclone 설정 | 시크릿. Google Drive 접근 token(OAuth refresh token. rclone 기본 client, 범위 `drive.file`. 4.9.7) | 서버의 rclone 설정 파일. 서버 구축 작업이 관리한다 (2026-11-29 변경. token의 종류와 범위를 더했다) | 서버 |
+| rclone 설정 | 시크릿. Google Drive 접근 token(OAuth refresh token과 직접 등록한 OAuth client의 ID, secret. 범위 `drive.file`. 4.9.7) | 서버의 rclone 설정 파일. 서버 구축 작업이 관리한다 (2026-11-29 변경. token의 종류와 범위를 더했다. 같은 날 client를 rclone 기본 client에서 직접 등록한 것으로 바꿨다) | 서버 |
 | Tunnel 자격 증명, 추가 노드 (2026-11-29 추가) | 시크릿. 추가 노드의 Tunnel에 붙을 때 쓴다. 노드마다 Tunnel이 따로라 자격 증명도 노드마다 다르다 (4.9.6) | 그 노드의 `cloudflared` 설정 폴더 | 서버 |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` (2026-11-29 추가) | 공개 값. AdSense 게시자 ID. 없으면 광고 단위와 광고 script를 넣지 않고 CSP에 AdSense 출처도 넣지 않는다 (FR-229) | 서버의 환경 변수 파일. 사이트 승인 전에는 비워 둔다. 테스트는 가짜 값을 준 빌드와 뺀 빌드를 둘 다 돌린다 | 로컬, CI(가짜 값), 서버 |
 | `NEXT_PUBLIC_ADSENSE_SLOT_END` (2026-11-29 추가. 같은 날 변경. 이전에는 본문 안 단위의 `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE`도 있었다) | 공개 값. 본문 끝 광고 단위 ID. 없으면 광고를 그리지 않는다 | 서버의 환경 변수 파일. 테스트는 가짜 값 | 로컬, CI(가짜 값), 서버 |
