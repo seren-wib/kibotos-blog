@@ -54,7 +54,7 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-31 windowsReducer opens every window maximized at phone width` | FR-31 | `phone`이 참이면 연 창이 최대화다 |
 | `FR-34 windowsReducer popstate closes the window that owned the address` | FR-34 | 직전에 주소를 바꾸며 연 창이 없다 |
 | `FR-33 pathOfWindow returns the route address of post and folder windows` | FR-33 | 글 창의 주소가 글 주소다 |
-| `FR-151, FR-203 pathOfWindow returns the client window addresses` | FR-151, FR-203 | 용어사전, 공지사항 등 client 창의 주소가 SDD 4.1.1 표와 같다 |
+| `FR-151, FR-203 pathOfWindow returns the client window addresses` | FR-151, FR-203 | 글 목록, 용어사전, 프로필, 플레이그라운드, RSS 구독, 검색 결과, 공지사항, 개인정보처리방침 창의 주소가 SDD 4.1.1 표와 같다 |
 | `FR-152 windowFromPath maps a client window address back to its window` | FR-152 | 용어사전 주소가 용어사전 창으로 풀린다 |
 
 ### 2.3 셸, 언어, 바탕 장면 (`src/shell/`, `src/i18n/`, `src/scene/`)
@@ -124,6 +124,7 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-213 sortIcons orders by name and back to the default order` | FR-213 | `name`이면 사전 순서, `default`면 FR-2의 순서다 |
 | `FR-218 iconPath returns the window address, or home for the latest posts icon` | FR-218 | 용어사전은 `/<locale>/glossary/`, 최신 글은 홈 주소다 |
 | `FR-227 inArticleAdIndex points before the second h2 only with three or more` | FR-227 | h2가 3개면 둘째 h2 자리, 2개면 없음이다 |
+| `DR-17 missingCollectedTools lists CSP origins that have no line in the collected list` | FR-251 | 목록에 줄이 없는 외부 출처를 주면 그 출처가 나오고, 전부 있으면 빈 배열이다 |
 | `FR-229 adConfig returns nothing without publisher and slot ids` | FR-229 | 값이 없으면 광고 자리가 0개다 |
 | `FR-247 wrapTitle wraps to three lines and ends with an ellipsis` | FR-247 | 80자 제목에서 줄이 3개이고 마지막 줄이 `…`로 끝난다 |
 | `FR-224 generateOgImages draws each card with the category name and title of its locale` | FR-224 | fixture의 KR 글과 EN 번역본에 대해 카드 생성 함수가 받는 카테고리 이름과 제목이 각각 그 언어의 값이다 |

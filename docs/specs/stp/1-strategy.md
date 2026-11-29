@@ -43,7 +43,7 @@ tests/
   e2e/           # 종단. *.spec.ts
   fixtures/content/   # 테스트용 콘텐츠 폴더 (NFR-25)
   fixtures/legacy/    # 옛 블로그에서 옮긴 대조용 파일: ads.txt 사본, redirect 표본 주소 표
-scripts/         # 빌드 단계 스크립트(SDD 2.1)와 레포 검사 스크립트: check-test-names, check-trace, check-strings, check-assets, check-repo
+scripts/         # 빌드 단계 스크립트(SDD 2.1)와 레포 검사 스크립트: check-test-names, check-trace, check-strings, check-assets, check-collected, check-repo
 tools/
   rehearsal/     # 8절의 리허설 도구
 ```
@@ -96,6 +96,7 @@ tools/
 | `npm run check:trace` | SRS의 FR, NFR, DR마다 테스트나 이 문서의 리허설 행이 있는지 대조한다. DR은 1.5의 표에 적힌 것도 센다 |
 | `npm run check:strings` | 사전 파일 밖 컴포넌트 소스의 한글 문자열을 TypeScript AST로 찾는다 (NFR-32, 3.8) |
 | `npm run check:assets` | `docs/assets.md`와 `public/`의 그림, 글꼴, 커서 파일을 대조한다. 빌드가 만든 것은 뺀다 (NFR-22, 3.8) |
+| `npm run check:collected` | CSP의 외부 출처마다 수집하는 데이터 목록(`src/data/privacy/collected.ts`)에 그 도구의 줄이 있는지 본다 (DR-17, 3.8) |
 | `npm run check:repo` | 레포 전체에서 사설 IP 대역과 tailnet 주소 패턴을 찾는다 (NFR-11, 3.8). 시크릿 검사는 gitleaks가 맡는다 |
 
 ### 1.4 fixture 콘텐츠
@@ -119,16 +120,16 @@ SRS 검증이 fixture에 기대하는 것을 모은 것이다. 구현 PR이 필�
 
 ### 1.5 요구사항 대조
 
-2026-11-29에 SRS의 FR-1 ~ FR-248과 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 361개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
+2026-11-29에 SRS의 FR-1 ~ FR-254와 NFR-1 ~ NFR-37을 이 문서의 테스트 표와 리허설 표(2 ~ 5절, 8절의 표 행)에서 스크립트로 찾았다. ID가 행에 글자 그대로 나오는지만 본 것이고, 범위 표기(`FR-1 ~ FR-20`) 안에 든 것은 세지 않았다. 2 ~ 4절의 테스트 행은 371개이고 이름이 요구사항 ID로 시작하지 않는 행은 0개다.
 
 | 종류 | SRS에 있는 수 | 표 행에 나오는 수 | 빠진 것 |
 | --- | --- | --- | --- |
-| FR | 248 | 248 | 없음 |
+| FR | 254 | 254 | 없음 |
 | NFR | 37 | 37 | 없음 |
 
 구현이 시작되면 같은 대조를 테스트 코드까지 넓힌 `npm run check:trace`가 CI에서 돈다 (7절).
 
-도메인 요구사항(DR-1 ~ DR-16)은 SRS에 검증 열이 없고 FR과 NFR이 그 규칙을 나눠 갖는다. 어느 행이 어느 DR을 보는지는 다음과 같다. `check:trace`는 이 표와 테스트 이름에서 DR을 찾는다.
+도메인 요구사항(DR-1 ~ DR-17)은 SRS에 검증 열이 없고 FR과 NFR이 그 규칙을 나눠 갖는다. 어느 행이 어느 DR을 보는지는 다음과 같다. `check:trace`는 이 표와 테스트 이름에서 DR을 찾는다.
 
 | DR | 확인하는 행 | 자동으로 못 보는 것 |
 | --- | --- | --- |
@@ -148,3 +149,4 @@ SRS 검증이 fixture에 기대하는 것을 모은 것이다. 구현 PR이 필�
 | DR-14 | FR-228 ("광고" 표시), FR-190 (자동 광고 끔) | 광고가 창이나 메뉴 모양으로 보이지 않는지는 8절 22에서 눈으로 본다 |
 | DR-15 | 2.1과 3.2의 FR-206 행 | |
 | DR-16 | FR-238, NFR-37 (모든 노드가 같은 release) | 노드가 상태를 갖지 않는 것은 설계(SDD 4.9.6)로 지키고 8절 26이 본다 |
+| DR-17 | 2.6과 3.8의 DR-17 행 (`check:collected`), FR-251 (방침의 표가 목록에서 나온다) | CSP에 출처가 드러나지 않는 수집(같은 출처의 저장소를 쓰는 코드, 업체가 서버에서 받는 것)은 검사가 못 본다. 도구를 더하는 PR의 리뷰가 본다. 목록의 내용이 업체 약관과 맞는지도 사람이 확인한다 (SRS 7.2) |

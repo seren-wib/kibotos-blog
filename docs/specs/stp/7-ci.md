@@ -13,7 +13,7 @@ CI는 GitHub Actions다. fixture 콘텐츠로 빌드하고 테스트만 한다. 
 
 `next build`는 PR 한 번에 세 번만 한다. `build` 작업이 기본 빌드(가짜 beacon token, 광고 설정 값 없음)를 한 번 하고 결과물(`.next`와 빌드가 `public/` 아래에 만든 파일)을 artifact로 올린다. `e2e`의 엔진 셋은 그 artifact를 받아 `next start`만 띄운다. 따로 빌드하는 것은 `ads`의 광고 빌드와 `lighthouse`의 측정 빌드 둘뿐이다. 엔진마다 빌드하면 일곱 번이 된다. 빌드 한 번과 작업마다 걸리는 시간은 아직 안 쟀다. `static`, `unit`, `build`, `ads`, `lighthouse`는 같이 돌고 `e2e`는 `build`를 기다린다.
 
-1. `static`: `npm run lint`, `npm run typecheck`, `npm run check:test-names` (NFR-23), `npm run check:trace`, `npm run check:strings` (NFR-32), `npm run check:assets` (NFR-22), `npm run check:repo` (NFR-11의 내부 주소 패턴), gitleaks (NFR-11의 시크릿). gitleaks는 PR에서 그 PR의 커밋 범위를, `main` push에서 전체 이력을 본다. 이 작업의 checkout은 `fetch-depth: 0`이다. 검사 방법과 패턴으로 못 잡는 것은 3.8에 있다.
+1. `static`: `npm run lint`, `npm run typecheck`, `npm run check:test-names` (NFR-23), `npm run check:trace`, `npm run check:strings` (NFR-32), `npm run check:assets` (NFR-22), `npm run check:collected` (DR-17), `npm run check:repo` (NFR-11의 내부 주소 패턴), gitleaks (NFR-11의 시크릿). gitleaks는 PR에서 그 PR의 커밋 범위를, `main` push에서 전체 이력을 본다. 이 작업의 checkout은 `fetch-depth: 0`이다. 검사 방법과 패턴으로 못 잡는 것은 3.8에 있다.
 2. `unit`: `npm test`. 단위 테스트와 화면(컴포넌트) 테스트다.
 3. `build`: `npm run test:build`. fixture로 기본 빌드를 하고 `next start`를 띄워 3.1 ~ 3.5와 5.1의 UC-9, UC-13을 돈다. 이어서 `npm run test:deploy`로 3.7을 돈다. 빌드 결과물을 artifact로 올린다. 이 작업은 콘텐츠 폴더가 없는 환경에서 도는 것 자체가 NFR-25의 측정이다.
 4. `e2e`: 엔진 셋(chromium, firefox, webkit)의 matrix다. `build`의 artifact를 받아 `next start`를 띄우고 `npm run test:screen`과 `npm run test:e2e`를 돈다. 다시 빌드하지 않는다. axe 검사(NFR-14, NFR-16)와 CSP 위반 이벤트 검사(NFR-10)가 여기 들어 있다. 실패하면 Playwright의 trace와 화면 캡처를 artifact로 올린다.

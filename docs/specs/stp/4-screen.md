@@ -24,7 +24,7 @@
 | `FR-14 Tray shows the device date` | FR-14 | 가짜 시계를 2026-12-31로 두면 `2026-12-31`이 보인다 |
 | `FR-15 Tray shows the device time and updates each minute` | FR-15 | 가짜 시계 09:05에 `09:05`가 보이고 1분 뒤 `09:06`으로 바뀐다 |
 | `FR-16 the menu button opens the start menu` | FR-16 | 클릭 뒤 시작 메뉴가 보인다 |
-| `FR-150 StartMenu holds the main menu items and RSS` | FR-150 | 항목이 홈, 글 목록, 카테고리, 용어사전, 플레이그라운드, 프로필, RSS 구독, 공지사항이다 |
+| `FR-150 StartMenu holds the main menu items and RSS` | FR-150 | 항목이 홈, 글 목록, 카테고리, 용어사전, 플레이그라운드, 프로필, RSS 구독, 공지사항, 개인정보처리방침이다 |
 | `FR-17 StartMenu cascades categories from the category tree` | FR-17 | 상위 4개가 보이고, 하나에 올리면 그 하위 목록이 카테고리 트리와 같다 |
 | `FR-18 choosing a start menu item opens the window and closes the menu` | FR-18 | `dev/git`을 고르면 그 폴더 창이 열리고 메뉴가 사라진다 |
 | `FR-19 clicking outside closes the start menu` | FR-19 | 메뉴가 보이지 않는다 |
@@ -143,6 +143,8 @@
 | `FR-35 a post address opens with one maximized post window` | FR-35 | 글 주소 첫 화면에 글 창 하나가 최대화로 보인다 |
 | `FR-151 opening the glossary window changes the address with no document request` | FR-151 | 주소가 바뀌고 그동안 문서 요청이 0건이다 |
 | `FR-152 the glossary window address opens the glossary window in a new tab` | FR-152 | 새 탭에서 용어사전 창이 보인다 |
+| `FR-151, FR-253 the start menu's privacy item opens the policy window without a document request` | FR-151, FR-253 | 시작 메뉴에서 "개인정보처리방침"을 고르면 방침 창이 열리고 주소가 `/<locale>/privacy/`로 바뀌며, 그동안 문서 요청이 0건이다 |
+| `FR-249 the privacy address opens with the policy window` | FR-249 | `/kr/privacy/`로 직접 들어오면 방침 창이 보이고, JavaScript를 끈 브라우저에서도 방침의 마지막 항목이 보인다 |
 | `FR-203 the notices window has an address like the other client windows` | FR-203 | 열 때 문서 요청이 0건이고 주소가 바뀌며, 그 주소를 새 탭에서 열면 200이고 공지사항 창이 보인다 |
 | `FR-101 /about/ opens with the profile window` | FR-101 | 프로필 창이 보인다 |
 | `FR-158 /playground/ opens with the playground window` | FR-158 | 플레이그라운드 창이 보인다 |
