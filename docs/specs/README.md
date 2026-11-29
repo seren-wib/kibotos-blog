@@ -12,4 +12,4 @@ Drive 폴더: 내 드라이브/projects-docs/kibotos-blog
 
 스파이크 코드: `spikes/window-routes/`, `spikes/server-exposure/` (SDD 3절). `spikes/maintenance-worker/`, `spikes/tunnel-replica/`는 돌리기 전이라 아직 없다.
 
-역할 이름: 결정하고 확인하는 사람은 "소유자"다 (2026-11-29 변경. 이전에는 "의뢰인"이었다. SPMP 8.1).
+역할 이름: 결정하고 확인하는 사람은 "소유자"다 (2026-11-29 변경. 이전에는 "의뢰인"이었다. SPMP 8.1). 결정 기록의 표기는 "(소유자 결정)", "(협의 결정)", "(제안, 협의 전)" 셋이다 (2026-11-29, SPMP 8.1).
