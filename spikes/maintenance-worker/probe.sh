@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Usage: bash probe.sh "<label>"   (SDD 3.3; appends to probe.log next to this file)
+# Usage: SPIKE_HOST=<worker-spike-host> bash probe.sh "<label>"   (SDD 3.3; appends to probe.log next to this file)
 # One line per case: status, cf-cache-status, Location, x-spike-origin-status, total time, body md5.
-H=https://worker-spike.kibotos.dev
+H="https://${SPIKE_HOST:?set SPIKE_HOST to the test hostname}"
 LOG="$(dirname "$0")/probe.log"
 row() { # name, curl args...
   local name=$1; shift
