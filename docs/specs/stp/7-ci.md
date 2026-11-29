@@ -17,7 +17,7 @@ CI는 GitHub Actions다. fixture 콘텐츠로 빌드하고 테스트만 한다. 
 2. `unit`: `npm test`. 단위 테스트와 화면(컴포넌트) 테스트다.
 3. `build`: `npm run test:build`. fixture로 기본 빌드를 하고 `next start`를 띄워 3.1 ~ 3.5와 5.1의 UC-9, UC-13을 돈다. 이어서 `npm run test:deploy`로 3.7을 돈다. 빌드 결과물을 artifact로 올린다. 이 작업은 콘텐츠 폴더가 없는 환경에서 도는 것 자체가 NFR-25의 측정이다.
 4. `e2e`: 엔진 셋(chromium, firefox, webkit)의 matrix다. `build`의 artifact를 받아 `next start`를 띄우고 `npm run test:screen`과 `npm run test:e2e`를 돈다. 다시 빌드하지 않는다. axe 검사(NFR-14, NFR-16)와 CSP 위반 이벤트 검사(NFR-10)가 여기 들어 있다. 실패하면 Playwright의 trace와 화면 캡처를 artifact로 올린다.
-5. `ads`: `npm run test:ads`. 가짜 광고 설정 값과 가짜 GA4 측정 ID를 준 빌드에서 3.6, 4.2의 광고·개인정보 동의·GA4 행, 5.1의 UC-15를 chromium으로 돈다. 광고가 그려져야 하는 행은 동의를 수락한 상태로 시작한다 (1.2).
+5. `ads`: `npm run test:ads`. 가짜 광고 설정 값과 가짜 GA4 측정 ID를 준 빌드에서 3.6, 4.2의 광고·개인정보 동의·GA4 행, 5.1의 UC-15를 chromium으로 돈다.
 6. `lighthouse`: `npm run test:lighthouse`. `NEXT_PUBLIC_CF_BEACON_TOKEN`, 광고 설정 값, GA4 측정 ID를 주지 않은 측정 빌드를 따로 한다. Lighthouse CLI는 Playwright처럼 요청을 가로채지 못해서, 가짜 token이 든 기본 빌드를 재면 실제 Cloudflare의 beacon script를 받아 온다. token이 없으면 beacon script가 HTML에 들어가지 않으므로 (SDD 4.8.8) 외부 요청이 없다. `--blocked-url-patterns`로 막는 방법은 쓰지 않는다. 막을 출처 목록을 CSP와 따로 관리해야 하기 때문이다. 이 빌드의 fixture 글 주소 3개의 모바일 Performance 점수 중앙값을 찍고 보고서를 artifact로 올린다 (NFR-1). 실제 사이트에는 beacon이 있으므로 그 무게가 든 점수는 8절 12가 실제 주소로 잰다. 통과 기준으로 쓰지 않는다. GitHub의 공용 runner는 실행마다 성능이 달라 같은 코드의 점수가 흔들리기 때문이다. 80점 판정은 8절에서 실제 주소로 한다.
 
 공통 규칙.
