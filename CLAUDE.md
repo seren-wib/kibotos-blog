@@ -4,10 +4,10 @@ kibotos.dev blog, rebuilt without a starter and self-hosted on a home server. St
 
 | Document | Folder | Google Docs |
 | --- | --- | --- |
-| Project plan (SPMP) | `docs/specs/spmp/` | not created yet |
-| Requirements (SRS) | `docs/specs/srs/` | not created yet |
-| Design (SDD) | `docs/specs/sdd/` | not created yet |
-| Test plan (STP) | `docs/specs/stp/` | not created yet |
+| Project plan (SPMP) | `docs/specs/spmp/` | [Docs](https://docs.google.com/document/d/1m9eR4DhTkcXC1gjzsPs-suaxfHR0Sb60t4S62uwZ-is/edit) |
+| Requirements (SRS) | `docs/specs/srs/` | [Docs](https://docs.google.com/document/d/1D5EEoFr6ZUjY8jRJk0_8EtbeXLbSW8P_okpRbuqF598/edit) |
+| Design (SDD) | `docs/specs/sdd/` | [Docs](https://docs.google.com/document/d/1CYnQbXI76uFgWS78zEQe4WORBfv0TXeOI2Ect4DWRdk/edit) |
+| Test plan (STP) | `docs/specs/stp/` | [Docs](https://docs.google.com/document/d/1I7U5xtAFeGdcPRjb9XBt7a6Dtrs7OIq6B3KqWQfnKGU/edit) |
 
 Drive folder: `projects-docs/kibotos-blog`.
 
