@@ -67,9 +67,11 @@ test('FR-115 OK goes to the home of the language', async ({ page }) => {
 
 test('FR-116 Post list opens the post list window', async ({ page }) => {
   await page.goto('/kr/does-not-exist/');
-  await dialog(page).getByRole('link', { name: '글 목록' }).click();
-  await expect(page).toHaveURL(/\/kr\/posts\/$/);
+  await expect(page.getByRole('toolbar', { name: '작업 표시줄' })).toBeVisible();
+  await dialog(page).getByRole('button', { name: '글 목록' }).click();
   await expect(win(page, 'posts')).toBeVisible();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/kr\/posts\/$/);
 });
 
 test('FR-112, FR-113 a route window shows the loading pane and the hourglass cursor while its body is on the way', async ({ page }) => {
