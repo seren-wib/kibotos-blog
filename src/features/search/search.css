@@ -1,0 +1,114 @@
+/* Search result window (SDD 7.8). Colors and sizes come from tokens.css only. */
+
+.search-window {
+  min-height: 100%;
+  padding-bottom: var(--list-gap);
+  background: var(--well);
+  color: var(--ink);
+}
+.search-window ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.search-heading {
+  margin: 0;
+  padding: var(--list-gap);
+  font-size: inherit;
+  font-weight: bold;
+}
+.search-note,
+.search-actions {
+  margin: 0;
+  padding: 4px var(--list-gap);
+  color: var(--ink-sub);
+}
+.search-actions {
+  display: flex;
+  gap: var(--list-gap);
+}
+.search-suggestion {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  text-decoration: underline;
+  font: inherit;
+}
+
+.search-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  padding: 0 var(--list-gap);
+  border-bottom: var(--border-width) solid var(--line);
+  background: var(--well);
+}
+.search-tabs [role='tab'] {
+  height: var(--list-row);
+  padding: 0 12px;
+  border: var(--border-width) solid var(--line);
+  border-bottom: 0;
+  background: var(--face);
+  color: var(--ink);
+  font: inherit;
+}
+.search-tabs [role='tab'][aria-selected='true'] {
+  background: var(--well);
+  font-weight: bold;
+}
+
+.search-hit {
+  display: grid;
+  gap: 2px;
+  padding: 6px var(--list-gap);
+  border-bottom: 1px solid var(--face);
+}
+.search-hit-title {
+  color: var(--ink);
+  font-weight: bold;
+  text-decoration: none;
+}
+.search-hit-title:hover,
+.search-hit-title:focus-visible {
+  color: var(--link);
+  text-decoration: underline;
+}
+.search-hit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--list-gap);
+  color: var(--ink-sub);
+  font-size: var(--post-small-size);
+}
+.search-hit-path {
+  overflow-wrap: anywhere;
+}
+.search-hit-excerpt {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.search-hit-excerpt mark {
+  background: var(--level-2);
+  color: var(--chip-ink);
+}
+.search-term button {
+  display: block;
+  width: 100%;
+  min-height: var(--list-row);
+  padding: 2px var(--list-gap);
+  border: 0;
+  border-bottom: 1px solid var(--face);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
+.search-term button:hover {
+  background: var(--face);
+}
+.search-sentinel {
+  height: 1px;
+}

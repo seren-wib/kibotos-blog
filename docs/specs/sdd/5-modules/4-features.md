@@ -93,6 +93,8 @@
 | `GlossaryWindow` | 글자 섹션, 펼치기와 접기, 찾기 칸, 용어 위치로 스크롤 | FR-74 ~ FR-80 |
 | `TermEntry` | 용어 항목 하나 | FR-78 |
 
+- (2026-11-30 추가) 표에 없는 내부 모듈: `glossaryStore`의 `LETTERS`(server 전용인 콘텐츠 모듈 대신 브라우저가 쓰는 글자 목록)와 `_knownLetter`(이미 받은 글자 파일에서 slug의 글자를 찾는다. 4.4.4의 팝업 경로가 `names.json` 없이 여는 방법), `useWindowAddress`(창 path에 query나 hash가 없으면 마운트 뒤 브라우저 주소를 한 번 읽는 hook. 검색 창도 쓴다). `loadLetter`는 받은 항목에 그 글자를 `letter`로 붙여 `GlossaryTerm`으로 돌려준다 (Claude Opus 5.5 결정, 개발자 위임)
+
 #### 5.4.6 `search/`
 
 ##### searchPosts
@@ -115,6 +117,8 @@
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `SearchWindow` | 글 탭과 용어 탭, 건수, 이어 그리기, 0건 화면 | FR-82, FR-84 ~ FR-91 |
+
+- (2026-11-30 추가) 표에 없는 내부 모듈: `search.ts`의 `loadIndex(locale)`(`/data/<locale>/search.json`을 처음 검색할 때 한 번 받는다. 못 받으면 던지고 다음 호출이 다시 받는다), `types.ts`(`SearchIndex`, `PostHit`). 요약에만 일치한 글은 발췌를 요약에서 뗀다 (Claude Opus 5.5 결정, 개발자 위임)
 
 #### 5.4.7 `rss/`, `profile/`
 
