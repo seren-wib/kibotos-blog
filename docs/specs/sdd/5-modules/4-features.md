@@ -43,6 +43,8 @@
 | `FolderToolbar` | "위로" 버튼과 경로 | FR-51, FR-154 |
 | `FolderItems` | 항목 선택, 더블클릭과 탭, 제목 자르기 | FR-52 ~ FR-56, FR-155, FR-156 |
 
+- (2026-11-30 추가) 표에 없는 내부 모듈: `posts/usePosts`(창이 `loadPosts`를 부르고 로딩·실패 상태를 갖는 hook), `folder/useFolderMove`(`navigateFolder`와 `router.push`), `folder/route.ts`(폴더 페이지 공용 `parentStaticParams`, `categoryStaticParams`, `folderOf`, `folderMetadata`. 글 창의 `post/route.ts`와 같은 모양) (Claude Opus 5.5 결정, 개발자 위임)
+
 #### 5.4.4 `post/`
 
 | 컴포넌트 | 책임 | 요구사항 |
