@@ -70,3 +70,86 @@
   box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
   background: var(--face-pressed);
 }
+
+/* 404 dialog (SDD 7.12.2): red ✕ icon, message and address, OK and Post list. */
+.error-dialog {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.error-dialog-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.error-icon {
+  position: relative;
+  flex: none;
+  width: var(--error-icon);
+  height: var(--error-icon);
+  border: var(--border-width) solid var(--line);
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.error-icon::before,
+.error-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60%;
+  height: 4px;
+  background: var(--danger-ink);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.error-icon::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.error-dialog-text p {
+  margin: 0;
+}
+
+.error-dialog-text .error-dialog-message {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.error-dialog-path {
+  color: var(--ink-sub);
+  overflow-wrap: anywhere;
+}
+
+.error-dialog-path code {
+  color: var(--ink);
+}
+
+.error-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* global-not-found: no shell, one dialog on the plain sky colour (SDD 4.1.6). */
+.error-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--sky);
+}
+
+.error-page > .window {
+  position: relative;
+  width: min(460px, calc(100vw - 32px));
+  height: auto;
+  min-height: 220px;
+}

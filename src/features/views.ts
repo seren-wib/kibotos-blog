@@ -6,6 +6,7 @@ import { GlossaryWindow } from './glossary/GlossaryWindow';
 import { LatestWindow } from './latest/LatestWindow';
 import { PostsWindow } from './posts/PostsWindow';
 import { SearchWindow } from './search/SearchWindow';
+import { ErrorDialog } from './states/ErrorDialog';
 
 /** Body component of each client window kind, for the window manager (SDD 5.2, 5.4). */
 export const views: Partial<Record<WindowKind, WindowView>> = {
@@ -14,4 +15,5 @@ export const views: Partial<Record<WindowKind, WindowView>> = {
   posts: PostsWindow,
   glossary: GlossaryWindow,
   search: SearchWindow,
+  error: ErrorDialog,
 };

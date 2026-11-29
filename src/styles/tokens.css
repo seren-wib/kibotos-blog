@@ -68,6 +68,12 @@
   --folder-icon: 48px;
   --file-icon: 16px;
   --file-column: 220px;
+
+  /* State screens (SDD 7.12). --sky is the top of the day picture, also the global 404 background. */
+  --danger: #d9342b;
+  --danger-ink: #ffffff;
+  --error-icon: 32px;
+  --sky: #7eb6c2;
 }
 
 [data-theme='dark'] {
@@ -96,4 +102,7 @@
   --code-bg: #0a0e16;
   --code-tab: #1e2430;
   --code-inline: #1e2430;
+
+  /* State screens */
+  --sky: #102241;
 }
