@@ -23,6 +23,7 @@ kibotos.dev는 컴퓨터공학 학습 글과 개발·프로젝트 기록을 한�
 | 2026-11-29 | 단계 문서 SPMP, SRS, SDD, STP, SIP가 노트북 서버 + Google Cloud 장애 대비 노드 구조로 머지됐다 (PR #22까지) |
 | 2026-11-29 | 개발자가 인프라를 블로그 레포에서 떼어 public 레포 `seren-wib/seren-infra`로 옮기고, upstream Kubernetes(kubeadm) cluster로 바꾸기로 했다. control plane은 GCP 서울 VM 1대, worker는 homelab 노드다. 블로그는 콘텐츠까지 넣은 container image로 빌드한다 (8.1) |
 | 2026-11-29 | 장애 대비 노드를 시험하던 GCP 프로젝트 `kibotos-blog`를 23:03 KST에 지웠다. 2026-12-29까지 복구할 수 있고, 체험 크레딧은 billing account에 남았다 |
+| 2026-11-30 | (2026-11-30 삭제. 개발자가 정하지 않은 결정이 잘못 들어갔다) 개발자가 control plane을 GCP에서 집으로 옮기기로 했다는 줄. 개발자는 그런 결정을 하지 않았다 |
 | 2026-11-30 | 단계 문서를 Kubernetes 구조로 다시 쓰기 시작했다. SPMP, SRS, SDD를 먼저 고치고 STP, SIP가 뒤따른다 |
 
 옛 블로그 규모 (2026-11-29, 옛 레포 `2af8e38` 기준 실측):
