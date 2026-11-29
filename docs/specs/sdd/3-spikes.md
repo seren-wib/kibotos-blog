@@ -109,7 +109,7 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 네 개 �
   2. Worker를 거쳐도 Cache Rule과 edge cache가 그대로 돈다. Worker 안에서 Cache API를 직접 쓸 필요가 없다. 12.1의 Worker 테스트 결정(Vitest Node 환경)을 다시 볼 신호가 오지 않았다.
   3. 언어 redirect는 Worker 앞에서 돈다. 서버가 꺼져도 `/`의 307은 edge 규칙이 낸다.
 - 남은 선택: 없다. 하루 요청 수는 전환 뒤에 잰다 (12.2).
-- 지금 구조에서 (2026-11-30 추가): 이 스파이크의 처리 규칙을 seren-infra 공용 점검 Worker가 그대로 옮겼다. 블로그는 점검 HTML과 경로 규칙만 낸다 (4.12). C의 502는 `cloudflared`가 origin에 닿지 못한 값이라 cluster 안에서 Gateway가 backend 없을 때 내는 값은 아니다. 그 값은 seren-infra가 잰다.
+- 지금 구조에서 (2026-11-30 추가): 이 스파이크의 처리 규칙을 seren-infra 공용 점검 Worker가 그대로 옮겼다. 블로그는 점검 판정 설정(locale prefix 목록과 페이지 경로 규칙)만 낸다 (4.12). (2026-11-30 같은 날 변경. 이전에는 "점검 HTML과 경로 규칙만 낸다"였다. 점검 HTML은 seren-infra가 갖는다. SRS 7.1) C의 502는 `cloudflared`가 origin에 닿지 못한 값이라 cluster 안에서 Gateway가 backend 없을 때 내는 값은 아니다. 그 값은 seren-infra가 잰다.
 
 ### 3.4 노드 둘 (`spikes/tunnel-replica/`)
 

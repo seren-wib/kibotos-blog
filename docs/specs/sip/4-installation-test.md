@@ -14,7 +14,7 @@
 - ☐ 블로그 image package가 public이고 로그인하지 않은 `docker pull`이 된다 (3.5의 2).
 - ☐ 콘텐츠 백업이 한 번 성공했고 빈 폴더로 되살릴 수 있다 (3.4).
 - ☐ 시험용 hostname의 응답에 `X-Robots-Tag: noindex`가 있다 (3.3의 3).
-- ☐ 블로그 hostname의 edge 규칙이 `deploy/cloudflare.yaml`과 같다(`scripts/check-edge.ts`, FR-287). zone 설정이 필수 값 넷과 같다 (3.3의 5, NFR-43).
+- ☐ 블로그 hostname의 edge 규칙이 `deploy/cloudflare.yaml`과 같다(`scripts/check-edge.ts`, FR-287). zone 설정이 필수 값 넷과 같고(NFR-43), 응답 본문을 고치는 기능 셋이 꺼져 있다 (3.3의 5, NFR-45. 2026-11-30 추가).
 - ☐ image 안 `node --version`의 major가 24다 (NFR-39). 창 route 스파이크(SDD 3.1)의 HTTP 검사를 그 image에서 다시 돌린 결과를 5절에 적었다 (5.1의 1, SDD 12.2). (2026-11-30 변경. 이전에는 "Linux와 Node.js 24에서 위 확인을 돌린 결과")
 
 ### 4.2 릴리스마다

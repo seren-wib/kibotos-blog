@@ -114,7 +114,7 @@ Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 Job, rollout, �
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
-| `FR-141 build.sh creates a Job from the blog-build CronJob and exits with its result` (2026-11-30 변경. 이전에는 `FR-141 deploy runs build, health check, switch and cache purge in order`였다) | FR-141 | 가짜 `kubectl`의 기록에 `create job --from=cronjob/blog-build`가 한 번 있고, 그 Job의 log를 따라간다. 가짜 Job이 `Complete`면 0으로, `Failed`면 0이 아닌 코드로 끝난다. Job이 끝난 뒤 Argo CD Application의 상태를 묻는다 |
+| `FR-141 build.sh creates a Job from the blog-build CronJob and exits with its result` (2026-11-30 변경. 이전에는 `FR-141 deploy runs build, health check, switch and cache purge in order`였다) | FR-141 | 가짜 `kubectl`의 기록에 `create job --from=cronjob/blog-build`가 한 번 있고, 그 Job의 log를 따라간다. 가짜 Job이 `Complete`면 0으로, `Failed`면 0이 아닌 코드로 끝난다. Job이 끝난 뒤 Argo CD Application의 상태를 묻는다. 가짜 Application이 가짜 시계로 15분 동안 `Healthy`가 되지 않으면 그 상태를 찍고 0이 아닌 코드로 끝난다(SDD 4.9.2의 대기 한도. 2026-11-30 추가) |
 | `FR-273 fetch takes the code sha from the last commit outside docs, spikes and markdown` (2026-11-30 추가) | FR-273 | 임시 저장소에 `src/` 커밋 하나와 그 뒤 `docs/`와 `README.md`만 바꾼 커밋 둘을 쌓으면 tag의 앞 7자가 `src/` 커밋의 sha다 (SDD 11.1) |
 | `FR-273 the same code and content give the same tag and skip the build` (2026-11-30 추가) | FR-273 | 같은 저장소와 같은 콘텐츠 폴더로 두 번 돌리면 tag가 같다. 가짜 `crane`이 그 tag가 GHCR에 있다고 답하면 "바뀐 것 없음"을 찍고 0으로 끝나며 가짜 `npm`과 `buildctl`이 불리지 않는다 |
 | `FR-274 the poll Job skips when the code sha matches latest-build` (2026-11-30 추가) | FR-274 | `BUILD_ONLY_IF_CODE_CHANGED=1`이고 가짜 `crane`이 준 `latest-build`의 `org.kibotos.code-sha` label이 `main`의 코드 sha7과 같으면 빌드하지 않고 0으로 끝난다. 다르면 4 ~ 6단계가 돈다. 그 값이 없는 `blog-build` Job은 콘텐츠만 바뀌어도 빌드한다 |
