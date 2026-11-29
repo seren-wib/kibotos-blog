@@ -5,7 +5,7 @@
 | 책임 | 콘텐츠 폴더에서 글, 용어사전, 카테고리 트리를 읽고 검사한다. mdx를 컴파일한다. 빌드 전에 정적 데이터 파일, 피드, 사이트맵을 만든다 |
 | 제공 인터페이스 | 빌드 때만 쓰는 함수(`getPosts`, `getPost`, `compilePost`, `getGlossary`, `getTree`)와 명령 `npm run check:content`, `npm run generate`. FR-135 ~ FR-140, FR-170, FR-171. 사용사례: UC-9 |
 | 의존 | 없음 (다른 부품이 이 부품에 의존한다) |
-| 구현 모듈 | `src/content/posts.ts`, `frontmatter.ts`, `mdx.ts`, `glossary.ts`, `tree.ts`, `remark-glossary-links.ts`, `scripts/check-content.ts`, `scripts/generate.ts`, `scripts/link-images.ts` |
+| 구현 모듈 | `src/content/posts.ts`, `frontmatter.ts`, `mdx.ts`, `glossary.ts`, `tree.ts`, `remark-glossary-links.ts`, `scripts/check-content.ts`, `scripts/generate.ts`, `scripts/copy-images.ts` (2026-11-30 변경. 이전에는 `link-images.ts`) |
 
 #### 4.7.1 구성
 
@@ -16,12 +16,14 @@ contentlayer 같은 콘텐츠 계층을 두지 않는다. Node.js의 `fs`로 파
 ```
 npm run build
   1. check:content   # 4.7.6. 실패하면 0이 아닌 코드로 끝난다
-  2. link-images     # public/static/images -> <CONTENT_DIR>/images (symlink, Windows는 junction)
+  2. copy-images     # <CONTENT_DIR>/images -> public/static/images (실제 파일 복사)
   3. generate        # public/data/**, public/feed.xml, public/en/feed.xml, public/tags/**, public/en/tags/**, public/sitemap.xml, public/og/**
   4. next build      # 페이지 prerender. 같은 src/content 함수를 쓴다
 ```
 
-`CONTENT_DIR`이 없으면 1단계에서 실패한다. 테스트와 CI는 `CONTENT_DIR=tests/fixtures/content`를 명시해서 돈다 (NFR-25). 기본값을 fixture로 두지 않는 이유는 서버에서 환경 변수가 빠졌을 때 fixture로 빌드된 사이트가 나가는 일을 막기 위해서다.
+`CONTENT_DIR`이 없으면 1단계에서 실패한다. 테스트와 CI는 `CONTENT_DIR=tests/fixtures/content`를 명시해서 돈다 (NFR-25). 기본값을 fixture로 두지 않는 이유는 빌드 Job에서 환경 변수가 빠졌을 때 fixture로 빌드된 사이트가 나가는 일을 막기 위해서다. (2026-11-30 변경. 이전에는 "서버에서")
+
+(2026-11-30 변경) 2단계는 콘텐츠 폴더의 `images/`를 `public/static/images`로 복사한다. 이전에는 symlink(Windows는 junction)로 이었다. 빌드 결과를 container image에 넣으므로 symlink면 image 안에서 콘텐츠 폴더가 없어 끊긴다. 로컬과 CI도 같은 복사를 해서 빌드 방식이 하나다. 복사는 파일 크기와 수정 시각이 같으면 건너뛴다 (12.1).
 
 mdx 플러그인은 옛 블로그의 목록을 옮긴다. 옛 글이 같은 모양으로 나와야 하기 때문이다.
 
@@ -76,7 +78,7 @@ mdx 플러그인은 옛 블로그의 목록을 옮긴다. 옛 글이 같은 모�
 
 #### 4.7.6 콘텐츠 검사 (FR-170, FR-171, FR-139)
 
-- 경로: `npm run check:content`. 빌드의 첫 단계이고 배포 명령의 첫 단계다.
+- 경로: `npm run check:content`. 빌드의 첫 단계이고, 그래서 빌드 Job(4.9.2의 4단계)에서도 가장 먼저 돈다. (2026-11-30 변경. 이전에는 "배포 명령의 첫 단계다")
 - 입력: 콘텐츠 폴더 전체.
 - 처리: 아래를 전부 모은 뒤 한 번에 출력한다. 첫 오류에서 멈추지 않는다. 글쓴이가 한 번에 다 고칠 수 있게 하기 위해서다.
 

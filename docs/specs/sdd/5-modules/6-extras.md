@@ -1,6 +1,6 @@
-### 5.6 부가 화면, 점검 화면, 노드
+### 5.6 부가 화면, 점검 화면, 빌드 (2026-11-30 변경. 이전에는 "부가 화면, 점검 화면, 노드")
 
-2026-11-29 추가. 4.10, 4.11.6, 4.12, 4.9.6의 함수와 컴포넌트다. 폴더가 여럿이라 소절마다 폴더를 적는다.
+2026-11-29 추가. 4.10, 4.11.6, 4.12, 4.9의 함수와 컴포넌트다 (2026-11-30 변경. 이전에는 4.9.6). 폴더가 여럿이라 소절마다 폴더를 적는다.
 
 #### 5.6.1 타입
 
@@ -11,7 +11,7 @@
 | `MenuItem` | `{ id, label, bold?: boolean, children?: MenuItem[], run?: () => void }` | FR-145, FR-146 |
 | `IconOrder` | `'default' \| 'name'` | FR-213 |
 | `AdPosition` | (2026-11-29 같은 날 뺌. 광고 자리가 본문 끝 하나라 타입이 필요 없다) | FR-149 |
-| `NodeStatus` | `{ name, release, state: 'active' \| 'failed' \| 'unreachable' }` | FR-241 |
+| `NodeStatus` | (삭제, 2026-11-30, 노드 상태 명령이 없어졌다. Pod 상태는 Argo CD와 kubectl로 본다) | FR-241 (삭제) |
 
 #### 5.6.2 `src/content/notices.ts`
 
@@ -145,66 +145,41 @@
 - 반환·예외: 밤 장면이고 viewport 좌표 `point`가 달 원판 안이면 참. 낮 장면이면 언제나 거짓.
 - 요구사항: FR-189, FR-222
 
-#### 5.6.8 `workers/maintenance/`
+#### 5.6.8 `src/maintenance/` (2026-11-30 변경. 이전에는 `workers/maintenance/`였고 `handle`, `fallbackRequest`, `restoreLocation`, `isOriginDown`, `maintenanceResponse`, `maintenanceLocale`, `renderMaintenancePage`가 있었다. 요청 처리와 점검 화면은 seren-infra 공용 점검 Worker로 갔고, 대비 hostname 함수 둘은 장애 대비 노드와 함께 없어졌다. 4.12)
 
-##### handle
-
-- 시그니처: `handle(request: Request, fetchOrigin: (request: Request) => Promise<Response>, fallback: { origins: string[], key: string }): Promise<Response>` (`handle.ts`) (2026-11-29 변경. 셋째 인자 `fallback`을 더했다)
-- 반환·예외: 원래 응답, 대비 hostname의 응답(`X-Kibotos-Origin: fallback`), 또는 점검 응답. `fetchOrigin`이 던져도 점검 응답을 돌려준다. `fallbackRequest`가 `null`을 돌려주면(요청이 `GET`, `HEAD`가 아니면) 대비 hostname을 부르지 않고 점검 응답이다. 원래 응답에는 `X-Kibotos-Origin`을 붙이지 않는다.
-- 요구사항: FR-232, FR-237, FR-248, NFR-38
-
-##### fallbackRequest
-
-(2026-11-29 추가)
-
-- 시그니처: `fallbackRequest(request: Request, origin: string, key: string): Request | null`
-- 반환·예외: host만 `origin`으로 바꾸고 `X-Kibotos-Fallback: <key>`를 붙인 요청. method가 `GET`, `HEAD`가 아니면 `null`.
-- 요구사항: NFR-38
-
-##### restoreLocation
-
-(2026-11-29 추가)
-
-- 시그니처: `restoreLocation(response: Response, origin: string): Response`
-- 반환·예외: `Location`의 host가 `origin`이면 `kibotos.dev`로 바꾼 응답. 나머지는 그대로.
-- 요구사항: NFR-38
-
-##### isOriginDown
-
-- 시그니처: `isOriginDown(status: number): boolean`
-- 반환·예외: 502, 504, 520 ~ 527, 530이면 참.
-- 요구사항: FR-232, FR-237
+| 타입 | 책임 | 요구사항 |
+| --- | --- | --- |
+| `MaintenanceRules` | `{ localePrefixes: string[], defaultLocale: Locale, nonPagePrefixes: string[], nonPageHeaders: string[] }`. seren-infra 점검 Worker 설정의 블로그 몫 (`rules.ts`의 `rules`). 키 이름은 그 Worker 설정을 따른다 | FR-285, FR-286 |
 
 ##### isPageRequest
 
-- 시그니처: `isPageRequest(request: Request): boolean`
-- 반환·예외: 경로의 마지막 조각에 점이 없고, `/_next/`, `/data/`, `/og/`, `/static/` 아래가 아니며, `RSC` 헤더가 없으면 참.
-- 요구사항: FR-232, FR-236
+- 시그니처: `isPageRequest(rules: MaintenanceRules, request: Request): boolean` (`rules.ts`)
+- 반환·예외: 경로의 마지막 조각에 점이 없고, `rules.nonPagePrefixes` 아래가 아니며, `rules.nonPageHeaders`의 헤더가 없으면 참. 블로그 레포에서 규칙을 표본 주소로 검증하는 데 쓴다.
+- 요구사항: FR-286
 
-##### maintenanceResponse
+(2026-11-30 뺌: `maintenanceLocale`, `renderMaintenancePage`. 점검 화면의 언어 선택과 HTML은 seren-infra가 갖는다. 4.12.3)
 
-- 시그니처: `maintenanceResponse(request: Request): Response`
-- 반환·예외: 상태 503, `Retry-After`, `Cache-Control: no-store`. 화면 요청이면 HTML, 아니면 빈 본문.
-- 요구사항: FR-232, FR-234, FR-236
+##### buildMaintenance
 
-##### maintenanceLocale, renderMaintenancePage
+- 시그니처: `buildMaintenance(outDir: string): Promise<void>` (`scripts/build-maintenance.ts`)
+- 반환·예외: `outDir`에 `config.json`(`rules`)을 쓴다. 쓰기 실패는 던진다.
+- 요구사항: FR-285, FR-286
 
-- 시그니처: `maintenanceLocale(pathname: string): Locale`, `renderMaintenancePage(locale: Locale): string` (`page.ts`)
-- 반환·예외: 주소의 언어, 그 언어의 점검 화면 HTML 문자열 하나. HTML은 다른 파일을 가리키지 않는다.
-- 요구사항: FR-233, FR-235
+#### 5.6.9 `deploy/` (2026-11-30 변경. 이전 제목은 "`deploy/` (노드)"였고 `deploy`, `deploy node add`, `deploy node remove`, `deploy node remove --force`, `deploy status`, `deploy/backup.sh`가 있었다. 노드 명령은 FR-238 ~ FR-241과 함께 삭제했고, 백업 script는 seren-infra로 옮겼다)
 
-#### 5.6.9 `deploy/` (노드)
-
-shell script라 함수 대신 명령으로 적는다.
+shell script와 빌드 Job 안에서 도는 script라 함수 대신 명령으로 적는다.
 
 | 명령 | 책임 | 요구사항 |
 | --- | --- | --- |
-| `deploy` | 4.9.2의 순서. 노드 목록이 있으면 4.9.6의 순서로 모든 노드에 올린 뒤 전환 | FR-141, FR-238, NFR-37 |
-| `deploy node add <이름>` | 노드에 지금 release를 올리고, Node.js major를 보고, 상태 확인 뒤 그 노드의 `cloudflared`를 `enable --now` 한다. 붙은 노드는 기본 노드가 답하지 못할 때 Worker가 넘긴 요청을 받는다 (2026-11-29 변경. 이전에는 "다른 노드의 `cloudflared`가 끊기면 요청을 이어 받는다") | FR-239, NFR-36, NFR-38 |
-| `deploy node remove <이름>` | 그 노드의 `cloudflared`를 `disable --now` 하고 프로세스를 내린 뒤 목록에서 뺀다 (2026-11-29 변경. 순서와 disable을 적었다) | FR-240, NFR-36 |
-| `deploy node remove --force <이름>` (2026-11-29 추가) | SSH가 닿지 않는 노드를 이름 확인 뒤 목록에서만 뺀다. 닿으면 거절한다 | FR-240 |
-| `deploy status` | 노드마다 이름, release, 상태를 한 줄씩 찍고 마지막 백업 시각을 찍는다 (2026-11-29 변경. 백업 시각을 더했다) | FR-241, NFR-27 |
-| `deploy/backup.sh` (2026-11-29 추가) | 콘텐츠 폴더를 검사하고 `rclone sync`를 돌린 뒤 성공 시각을 쓴다 (4.9.7) | NFR-27 |
+| `deploy/build.sh` | 운영자 명령. `blog-build` CronJob 틀로 빌드 Job을 만들고 log를 따라간 뒤, 블로그 Application이 새 tag로 `Healthy`가 될 때까지 기다린다 (4.9.2) | FR-141 |
+| `deploy/build/fetch.sh` | 빌드 Job 1 ~ 3단계: clone, tag 만들기, 앞 Job 기다리기, 같은 tag면 건너뛰기 | FR-273, FR-274, FR-275 |
+| `deploy/build/content-hash.mjs` | 콘텐츠 폴더의 hash7. 같은 내용이면 같은 값 | FR-273 |
+| `deploy/build/build.sh` | 빌드 Job 4 ~ 5단계: `npm ci`, `npm run build`, `static-own.txt`, `npm prune`, 직전 image 둘 정하기 | FR-272, FR-276, NFR-6 |
+| `deploy/build/merge-static.mjs` | 직전 image의 `static-own.txt`에 적힌 파일을 덮어쓰지 않고 복사 | FR-276 |
+| `deploy/build/image.sh` | 빌드 Job 6단계: BuildKit으로 image를 만들고 tag와 `latest-build`로 push | FR-272 |
+| `deploy/purge-and-warm.mjs` | cache 비우기 Job: zone cache 전부 비우기, 사이트맵 주소와 데이터 파일 받기 (4.9.9) | FR-277 |
+| `scripts/check-contract.ts` | seren-infra `projects/kibotos-blog/`의 env, Secret 이름과 10절 표 대조 (4.9.11) | FR-281 |
+| `scripts/check-edge.ts` | Cloudflare API로 받은 블로그 hostname의 규칙과 zone 값을 `deploy/cloudflare.yaml`과 대조 (4.9.3) | FR-287, NFR-43 |
 
 #### 5.6.10 `src/data/privacy/`, `src/features/privacy/` (2026-11-29 추가)
 

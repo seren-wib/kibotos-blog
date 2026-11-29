@@ -1,6 +1,6 @@
 ## 3. 스파이크
 
-SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 네 개 모두 돌렸다. 3.2의 24시간 측정과 3.4의 하루 청구액은 재지 않았다. (2026-11-29 변경. 처음에는 "두 가지다"라고 적었고, 3.3과 3.4를 더한 뒤에는 "3.3과 3.4는 질문만 있다"라고 적었다) 코드는 `spikes/<이름>/`에 있고, 각 README 첫머리에 질문과 답이 있다. 의존 패키지 버전을 올리면 다시 돌린다.
+SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 네 개 모두 돌렸다. (2026-11-30 추가) 2026-11-30에 배포 구조를 seren-infra Kubernetes cluster로 바꾸며 노트북 서버와 장애 대비 노드가 없어졌다. 아래 결과는 그때의 환경에서 잰 기록이고, 지금 설계에 이어지는 사실은 각 절의 "지금 구조에서" 줄에 적는다. 3.2의 24시간 측정과 3.4의 하루 청구액은 재지 않았다. (2026-11-29 변경. 처음에는 "두 가지다"라고 적었고, 3.3과 3.4를 더한 뒤에는 "3.3과 3.4는 질문만 있다"라고 적었다) 코드는 `spikes/<이름>/`에 있고, 각 README 첫머리에 질문과 답이 있다. 의존 패키지 버전을 올리면 다시 돌린다.
 
 ### 3.1 창 route (`spikes/window-routes/`)
 
@@ -42,10 +42,11 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 네 개 �
   10. (2026-11-29 추가) `.next/static`에 다른 빌드의 파일을 넣어 두면 `next start`가 그 파일도 `immutable` header로 준다. 옛 chunk를 남기는 데 nginx 규칙이 필요 없다 (4.9.2).
   11. (2026-11-29 추가) 카테고리 route도 글 route와 같은 방식으로 가로채진다. 폴더 창 안에서 연 글은 또 하나의 창이 된다. 상위 카테고리 route는 같은 방식이라 따로 확인하지 않았다.
 - 남은 선택: 없다. 실제 글 수(209편)에서의 빌드 시간과 창 열기 시간(NFR-2)은 구현 뒤에 잰다.
+- 지금 구조에서 (2026-11-30 추가): 실행이 `next start` 그대로라 결과가 그대로 이어진다. 반영 9(symlink를 따라감)는 로컬 개발에만 쓰이고, image 안에서는 이미지가 복사한 실제 파일이다 (4.7.1). 반영 10(다른 빌드의 `.next/static`도 준다)은 image의 옛 chunk 방식(4.9.8)의 근거다. 3.1은 Node.js 24 Linux에서 돌린 적이 없다. 첫 image로 다시 돌린다 (12.2).
 
 ### 3.2 서버 노출 (`spikes/server-exposure/`)
 
-- 질문: Cloudflare Tunnel로 공유기 포트를 열지 않고 HTTPS가 붙는가 (NFR-8, NFR-9). 서버가 꺼졌을 때 edge cache가 200을 주는가 (NFR-5). `/`에서 `Accept-Language`로 307을 edge에서 보낼 수 있는가 (FR-129, FR-172). 전부 무료 플랜에서 되는가 (NFR-26).
+- 질문: Cloudflare Tunnel로 공유기 포트를 열지 않고 HTTPS가 붙는가 (NFR-8, NFR-9. NFR-9는 2026-11-30 seren-infra로 옮겼다). 서버가 꺼졌을 때 edge cache가 200을 주는가 (NFR-5). `/`에서 `Accept-Language`로 307을 edge에서 보낼 수 있는가 (FR-129, FR-172). 전부 무료 플랜에서 되는가 (NFR-26).
 - 결론: **된다. 무료 플랜에서 시험용 hostname이 Tunnel로 HTTPS 200을 주고, 서버의 앱과 `cloudflared`를 둘 다 내린 상태에서 cache된 주소는 200(HIT), `/`는 언어에 맞는 307을 준다. cache에 없는 주소는 530이 나간다. 계정 단계 검사 8개 중 7개가 통과했다. 서버를 내린 뒤 6시간까지는 버텼고, 24시간은 재지 않아 미확인이다.** (2026-11-29 변경. 측정이 끝나기 전에는 "24시간을 버티는지는 측정 중이다"라고 적었다. 처음에는 계정 단계를 돌리기 전이라 전부 확인 전이라고 적었다. 돌린 뒤 이 결론에 "4개 중 3개"라고 잘못 적었고, 같은 날 아래 표와 README의 칸 나눔에 맞춰 8개로 바로잡았다)
 - 방법: 2026-11-29에 Cloudflare 공식 문서(developers.cloudflare.com)를 읽었다. 로컬에서 되는 확인은 3.1에서 했다(서버 쪽 307, `Cache-Control`, `_rsc`). 같은 날 개발자 승인을 받아 계정 단계를 돌렸다: 노트북 서버(Ubuntu Server 26.04)에 `cloudflared` 2026.11.2와 Node.js 22.22.1을 깔고 `spikes/window-routes`를 loopback 3210 포트에 띄웠다. Cloudflare 무료 플랜 계정에서 Tunnel 하나, 시험용 subdomain 하나(apex는 건드리지 않았다), 그 hostname만 거는 Cache Rule 1개와 Single Redirect 2개를 넣었다. 밖에서의 확인은 다른 기기에서 `curl`로 했고 요청은 전부 같은 edge 위치 한 곳으로 갔다. 넣은 값과 검사 번호는 `spikes/server-exposure/README.md`에 있고, 아래 "계정" 행이 그 검사 1 ~ 8과 하나씩 맞는다.
 - 결과:
@@ -82,6 +83,7 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 네 개 �
   7. edge 규칙의 `contains "ko"`는 헤더 값에 `ko`가 들어 있는지를 본다. 서버 `proxy.ts`의 규칙(언어 코드가 `ko`이거나 `ko-`로 시작)보다 느슨하다. 다른 언어 코드에 `ko`가 들어 있는 경우는 드물어 그대로 쓴다.
   8. (2026-11-29 추가) 계정의 Browser Cache TTL은 "Respect Existing Headers"로 둔다. 기본값이면 edge가 `max-age`를 붙여 브라우저가 옛 HTML과 데이터 파일을 4시간 쓴다.
 - 남은 선택: 24시간 측정은 다음 작업을 늦추지 않으려고 미확인으로 두었다 (2026-11-29, 개발자 결정). 재면 NFR-5의 목표를 지키는지 적는다. 못 버티면 목표를 낮추거나 Always Online을 켠다 (12.2). edge의 307이 됐으므로 Workers 안은 쓰지 않는다. 시험용 hostname, 규칙, Tunnel은 측정이 끝나면 지운다.
+- 지금 구조에서 (2026-11-30 추가): 계정 1(Tunnel로 HTTPS, 포트)은 seren-infra 방문자 경로의 근거로 옮겼다. 그 레포 SDD가 이 절을 가리킨다. 계정 2 ~ 8(cache, `/`의 307, `rsc` 헤더, Browser Cache TTL)은 블로그 edge 규칙(4.9.3)의 근거로 남는다. "서버를 내림"은 지금 구조에서 블로그 Pod가 전부 없거나 Tunnel이 끊긴 경우다.
 
 ### 3.3 점검 화면 Worker (`spikes/maintenance-worker/`)
 
@@ -107,10 +109,11 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 네 개 �
   2. Worker를 거쳐도 Cache Rule과 edge cache가 그대로 돈다. Worker 안에서 Cache API를 직접 쓸 필요가 없다. 12.1의 Worker 테스트 결정(Vitest Node 환경)을 다시 볼 신호가 오지 않았다.
   3. 언어 redirect는 Worker 앞에서 돈다. 서버가 꺼져도 `/`의 307은 edge 규칙이 낸다.
 - 남은 선택: 없다. 하루 요청 수는 전환 뒤에 잰다 (12.2).
+- 지금 구조에서 (2026-11-30 추가): 이 스파이크의 처리 규칙을 seren-infra 공용 점검 Worker가 그대로 옮겼다. 블로그는 점검 HTML과 경로 규칙만 낸다 (4.12). C의 502는 `cloudflared`가 origin에 닿지 못한 값이라 cluster 안에서 Gateway가 backend 없을 때 내는 값은 아니다. 그 값은 seren-infra가 잰다.
 
 ### 3.4 노드 둘 (`spikes/tunnel-replica/`)
 
-2026-11-29 추가.
+2026-11-29 추가. (2026-11-30 변경. 이 스파이크가 본 구조(장애 대비 노드, 한 Tunnel에 `cloudflared` 여럿, release를 `rsync`로 보내기)는 버렸다. 기록으로만 남기고 다시 돌리지 않는다. 아래 "남은 선택"의 "새 구조로 다시 돌린다"도 없어졌다. 이어지는 사실 둘은 seren-infra로 옮겼다: 같은 Tunnel의 connector 여럿에 요청이 나뉘지 않는다(반영 1)는 seren-infra `cloudflared` replica 결정의 근거이고, `cloudflared`가 SIGTERM에 진행 중 요청을 끝낸다(반영 2)는 그 rolling update의 근거다. 반영 3(`next start` release가 다른 OS와 Node.js에서 뜬다)은 image가 빌드 환경과 실행 환경을 같게 만들어 쓸모가 줄었다)
 
 - 질문: Tunnel 하나에 `cloudflared`를 두 곳(노트북 서버, Google Cloud VM)에서 붙였을 때 (1) 요청이 두 곳으로 어떻게 나뉘고, (2) 한쪽 `cloudflared`를 멈추는 동안 실패하는 요청이 없으며, (3) 노트북에서 빌드한 release를 VM에 보내 그대로 띄울 수 있는가 (FR-238 ~ FR-240, NFR-36, NFR-38).
 - 결론: **요청은 나뉘지 않는다. 1,000건이 전부 한 노드로 갔다. 그 노드의 `cloudflared`를 멈추는 동안 1초 간격 요청 70건이 하나도 실패하지 않고 신호 3초 뒤부터 다른 노드가 답했다. 다른 기기에서 빌드한 release가 VM에서 `npm ci --omit=dev` 뒤 그대로 떴다. 추가 노드는 자원을 나누지 못하고 장애 때 넘겨받는 노드가 된다.** (2026-11-29 변경. 돌리기 전에는 질문과 확인할 것만 적었다)
