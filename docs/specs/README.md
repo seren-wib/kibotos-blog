@@ -12,3 +12,5 @@ Drive 폴더: 내 드라이브/projects-docs/kibotos-blog
 | 테스트 계획서 (STP) | [stp/](stp/README.md) | 만들기 전 | |
 
 스파이크 코드: `spikes/window-routes/`, `spikes/server-exposure/` (SDD 3절). `spikes/maintenance-worker/`, `spikes/tunnel-replica/`는 돌리기 전이라 아직 없다.
+
+역할 이름: 결정하고 확인하는 사람은 "소유자"다 (2026-11-29 변경. 이전에는 "의뢰인"이었다. SPMP 8.1).

@@ -45,7 +45,7 @@
 - ☐ archive noindex (NFR-28). 리허설: 20. `archive.kibotos.dev`를 붙이는 날에 한다. `kibotos.dev` 응답에는 noindex가 없어야 한다.
 - ☐ 옛 블로그 사이트맵 주소 279개, `kibotos.dev`에서 (NFR-21). 리허설: 21 (10을 다시 돈다).
 - ☐ `kibotos.dev`의 HTTPS, `/`의 edge redirect, 점검 화면 route (NFR-8, FR-172, FR-232, FR-237). 리허설: 21 (4, 6, 9를 다시 돈다).
-- ☐ Search Console에 사이트맵 다시 내기 (SDD 11.4의 4단계). 의뢰인 몫이다. 요구사항 ID가 없는 설치 단계라 SIP가 세부를 맡는다.
+- ☐ Search Console에 사이트맵 다시 내기 (SDD 11.4의 4단계). 소유자 몫이다. 요구사항 ID가 없는 설치 단계라 SIP가 세부를 맡는다.
 
 ### 9.3 전환 뒤 (구현 순서 4)
 

@@ -32,5 +32,5 @@ CI는 GitHub Actions다. fixture 콘텐츠로 빌드하고 테스트만 한다. 
 
 - `main`의 브랜치 보호에 필수 check로 거는 것: `static`, `unit`, `build`, `e2e`(엔진 셋 전부), `ads`. lint, type check, 테스트가 이 다섯에 들어 있다 (NFR-24).
 - `lighthouse`는 필수가 아니다.
-- 브랜치 보호는 레포 설정이라 의뢰인 계정으로 건다. 아직 걸지 않았다. 워크플로 파일이 `main`에 들어가 check 이름이 생긴 뒤에 건다. 걸린 뒤 NFR-24의 확인은 `gh api repos/<owner>/<repo>/branches/main/protection`의 필수 check 목록이 위 다섯과 같은지다 (8절).
+- 브랜치 보호는 레포 설정이라 소유자 계정으로 건다. 아직 걸지 않았다. 워크플로 파일이 `main`에 들어가 check 이름이 생긴 뒤에 건다. 걸린 뒤 NFR-24의 확인은 `gh api repos/<owner>/<repo>/branches/main/protection`의 필수 check 목록이 위 다섯과 같은지다 (8절).
 - `main`에 직접 push하지 않는다. 문서 PR도 같은 검사를 거친다.
