@@ -1,6 +1,6 @@
 ## 3. 스파이크
 
-SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 3.1과 3.2는 돌렸고, 3.3과 3.4는 2026-11-29에 더한 것이라 질문만 있다. (2026-11-29 변경. 이전에는 "두 가지다"라고 적었다) 코드는 `spikes/<이름>/`에 있고, 각 README 첫머리에 질문과 답이 있다. 의존 패키지 버전을 올리면 다시 돌린다.
+SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 네 개 모두 돌렸다. 3.2의 24시간 측정과 3.4의 하루 청구액은 재지 않았다. (2026-11-29 변경. 처음에는 "두 가지다"라고 적었고, 3.3과 3.4를 더한 뒤에는 "3.3과 3.4는 질문만 있다"라고 적었다) 코드는 `spikes/<이름>/`에 있고, 각 README 첫머리에 질문과 답이 있다. 의존 패키지 버전을 올리면 다시 돌린다.
 
 ### 3.1 창 route (`spikes/window-routes/`)
 
@@ -46,7 +46,7 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 3.1과 3.2
 ### 3.2 서버 노출 (`spikes/server-exposure/`)
 
 - 질문: Cloudflare Tunnel로 공유기 포트를 열지 않고 HTTPS가 붙는가 (NFR-8, NFR-9). 서버가 꺼졌을 때 edge cache가 200을 주는가 (NFR-5). `/`에서 `Accept-Language`로 307을 edge에서 보낼 수 있는가 (FR-129, FR-172). 전부 무료 플랜에서 되는가 (NFR-26).
-- 결론: **된다. 무료 플랜에서 시험용 hostname이 Tunnel로 HTTPS 200을 주고, 서버의 앱과 `cloudflared`를 둘 다 내린 상태에서 cache된 주소는 200(HIT), `/`는 언어에 맞는 307을 준다. cache에 없는 주소는 530이 나간다. 계정 단계 검사 8개 중 7개가 통과했고, 서버를 내린 뒤 24시간을 버티는지는 측정 중이다.** (2026-11-29 변경. 처음에는 계정 단계를 돌리기 전이라 전부 확인 전이라고 적었다. 돌린 뒤 이 결론에 "4개 중 3개"라고 잘못 적었고, 같은 날 아래 표와 README의 칸 나눔에 맞춰 8개로 바로잡았다)
+- 결론: **된다. 무료 플랜에서 시험용 hostname이 Tunnel로 HTTPS 200을 주고, 서버의 앱과 `cloudflared`를 둘 다 내린 상태에서 cache된 주소는 200(HIT), `/`는 언어에 맞는 307을 준다. cache에 없는 주소는 530이 나간다. 계정 단계 검사 8개 중 7개가 통과했다. 서버를 내린 뒤 6시간까지는 버텼고, 24시간은 재지 않아 미확인이다.** (2026-11-29 변경. 측정이 끝나기 전에는 "24시간을 버티는지는 측정 중이다"라고 적었다. 처음에는 계정 단계를 돌리기 전이라 전부 확인 전이라고 적었다. 돌린 뒤 이 결론에 "4개 중 3개"라고 잘못 적었고, 같은 날 아래 표와 README의 칸 나눔에 맞춰 8개로 바로잡았다)
 - 방법: 2026-11-29에 Cloudflare 공식 문서(developers.cloudflare.com)를 읽었다. 로컬에서 되는 확인은 3.1에서 했다(서버 쪽 307, `Cache-Control`, `_rsc`). 같은 날 개발자 승인을 받아 계정 단계를 돌렸다: 노트북 서버(Ubuntu Server 26.04)에 `cloudflared` 2026.11.2와 Node.js 22.22.1을 깔고 `spikes/window-routes`를 loopback 3210 포트에 띄웠다. Cloudflare 무료 플랜 계정에서 Tunnel 하나, 시험용 subdomain 하나(apex는 건드리지 않았다), 그 hostname만 거는 Cache Rule 1개와 Single Redirect 2개를 넣었다. 밖에서의 확인은 다른 기기에서 `curl`로 했고 요청은 전부 같은 edge 위치 한 곳으로 갔다. 넣은 값과 검사 번호는 `spikes/server-exposure/README.md`에 있고, 아래 "계정" 행이 그 검사 1 ~ 8과 하나씩 맞는다.
 - 결과:
 
@@ -67,10 +67,10 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 3.1과 3.2
 | 계정 5: edge의 307 | `any(http.request.headers["accept-language"][*] contains "ko")` 조건의 Single Redirect가 무료 플랜에서 검증을 통과해 배포됐다. 서버가 켜져 있을 때, 앱만 내렸을 때, 둘 다 내렸을 때 모두 `/`가 `ko-KR`이면 `/kr/`, `en-US`이거나 헤더가 없으면 `/en/`으로 307이다 (9 / 9) | 통과 |
 | 계정 6: 307이 cache되지 않는지 | cache에 없는 주소에 `_rsc` 없는 RSC 요청을 먼저 보내면 307이고 `cf-cache-status: BYPASS`다. 바로 뒤 일반 요청은 200 HTML(MISS)이다. `/`의 307은 edge 규칙이 답해 cache를 거치지 않는다 | 통과 |
 | 계정 7: cache된 HTML과 `rsc` 헤더 | HTML이 cache된 글 주소에 `rsc: 1` 헤더만 붙여 요청하면 같은 HTML이 200(HIT)으로 나간다(측정 단계 1 ~ 4의 `probe.log`) | 통과 (기록용. 설계 반영은 아래 5) |
-| 계정 8: 24시간 뒤 cache | 둘 다 내린 채로 1시간, 6시간, 24시간 뒤에 같은 주소를 다시 받는다 | 측정 중 |
+| 계정 8: 24시간 뒤 cache | 둘 다 내린 채로 1시간, 6시간, 24시간 뒤에 같은 주소를 다시 받는다. 1시간 뒤(2026-11-28T20:01Z)와 6시간 뒤(2026-11-29T01:01Z)에 미리 받아 둔 주소가 200(HIT)이었다. 6시간 측정의 `Age`는 22063초였다. 24시간 뒤 측정은 2026-11-29T19:01Z 이후에 서버 노출 스파이크의 `probe.sh`를 "7 down for 24 hours" 이름으로 한 번 돌리면 된다 | 미확인 (1시간, 6시간 통과. 24시간은 안 쟀다) |
 | 관찰: 브라우저 cache 시간 | 서버가 `s-maxage=31536000`만 보냈는데 edge 응답은 `max-age=14400, s-maxage=31536000`이었다(2026-11-29, 측정 대상 밖 주소 `/en/`). 계정의 Browser Cache TTL이 기본값(4시간)이라 붙인 것이다 | 기록 (4.9.3에 반영) |
 
-  통과 수: 문서 확인 7개, 로컬 1 / 1 통과, 계정 7 / 8 통과, 1개 측정 중.
+  통과 수: 문서 확인 7개, 로컬 1 / 1 통과, 계정 7 / 8 통과, 1개 미확인(6시간까지 통과).
 
 - 설계에 반영한 사실:
   1. 서버가 꺼졌을 때 버티는 것은 edge의 fresh cache뿐이다. stale 응답에 기대지 않는다. 그래서 HTML의 edge TTL을 길게 두고(서버가 보내는 `s-maxage=31536000`을 따른다) 배포 때 cache를 전부 비운다.
@@ -81,44 +81,51 @@ SPMP 위험 표가 설계 전에 확인하라고 적은 것들이다. 3.1과 3.2
   6. cache에 없는 주소는 서버가 꺼지면 Cloudflare의 오류 화면(502나 530)이 나간다. Always Online 없이도 cache된 주소는 Tunnel이 끊긴 상태에서 HIT로 나갔다.
   7. edge 규칙의 `contains "ko"`는 헤더 값에 `ko`가 들어 있는지를 본다. 서버 `proxy.ts`의 규칙(언어 코드가 `ko`이거나 `ko-`로 시작)보다 느슨하다. 다른 언어 코드에 `ko`가 들어 있는 경우는 드물어 그대로 쓴다.
   8. (2026-11-29 추가) 계정의 Browser Cache TTL은 "Respect Existing Headers"로 둔다. 기본값이면 edge가 `max-age`를 붙여 브라우저가 옛 HTML과 데이터 파일을 4시간 쓴다.
-- 남은 선택: 24시간 측정이 끝나면 NFR-5의 목표를 지키는지 적는다. 못 버티면 목표를 낮추거나 Always Online을 켠다 (12.2). edge의 307이 됐으므로 Workers 안은 쓰지 않는다. 시험용 hostname, 규칙, Tunnel은 측정이 끝나면 지운다.
+- 남은 선택: 24시간 측정은 다음 작업을 늦추지 않으려고 미확인으로 두었다 (2026-11-29, 개발자 결정). 재면 NFR-5의 목표를 지키는지 적는다. 못 버티면 목표를 낮추거나 Always Online을 켠다 (12.2). edge의 307이 됐으므로 Workers 안은 쓰지 않는다. 시험용 hostname, 규칙, Tunnel은 측정이 끝나면 지운다.
 
-### 3.3 점검 화면 Worker (`spikes/maintenance-worker/`, 돌리기 전)
+### 3.3 점검 화면 Worker (`spikes/maintenance-worker/`)
 
 2026-11-29 추가.
 
 - 질문: Cloudflare Workers 무료 플랜에서 Worker 하나가 (1) 서버가 떠 있을 때 응답을 바꾸지 않고, (2) edge cache에 있는 주소는 서버가 꺼져 있어도 200을 그대로 주고, (3) cache에 없는 주소는 503 점검 화면을 5초 안에 주는가 (FR-232, FR-237, NFR-5, NFR-33).
-- 결론: **아직 없다. 돌리기 전이다.**
-- 방법 (계획): 3.2에서 쓴 시험용 hostname에 Worker route를 붙인다. apex(`kibotos.dev`)는 건드리지 않는다. 서버 프로세스를 내린 상태와 `cloudflared`를 내린 상태를 따로 본다.
-- 확인할 것:
+- 결론: **된다. 서버가 떠 있을 때 13개 경우 모두 Worker가 없을 때와 상태 코드, `cf-cache-status`, 본문 해시가 같았다. 앱만 내렸을 때와 앱과 `cloudflared`를 둘 다 내렸을 때 cache된 주소는 200(HIT)이고, cache에 없는 주소 5개는 0.44 ~ 1.03초에 503 점검 화면이었다. 무료 플랜에는 사용자 정의 오류 화면이 없어 Worker가 유일한 길이다.** (2026-11-29 변경. 돌리기 전에는 질문과 확인할 것만 적었다)
+- 방법: 3.2의 시험용 hostname은 24시간 측정 중이라 서버가 꺼져 있었다. 그래서 같은 zone에 Tunnel을 하나 더 만들고 다른 시험용 subdomain을 붙였다. origin은 개발자의 데스크톱(Windows 11, Node.js 24.19.0, `cloudflared` 2026.10.7)에서 띄운 `spikes/window-routes`의 `next start`다. 그 hostname에만 거는 Cache Rule 1개와 한국어 `/` Single Redirect 1개를 넣었다. 영어 규칙은 일부러 넣지 않아서 `/` + `en-US`는 Worker와 origin이 답한다. Worker는 4.12.2의 규칙(502, 504, 520 ~ 527, 530만 503으로 바꾼다)을 그대로 짠 `worker.js`이고, route의 하루 한도 처리는 Fail open이다. 상태 넷(A: Worker 없음, B: Worker와 서버, C: 앱만 내림, D: 앱과 `cloudflared`를 내림. D2는 D의 2분 뒤)에서 같은 `probe.sh`를 데스크톱의 `curl`로 돌렸다. 2026-11-29 실행. nginx는 끼우지 않았으므로 C의 502는 `cloudflared`가 낸 것이다.
+- 결과:
 
-| 단계 | 확인 |
-| --- | --- |
-| 1 | Worker 안의 `fetch(request)`가 zone의 Cache Rule을 타는지. `cf-cache-status`가 Worker를 붙이기 전과 같은지 |
-| 2 | Next.js 프로세스만 내렸을 때(nginx 502)와 `cloudflared`를 내렸을 때(530) Worker가 받는 상태 코드 |
-| 3 | 2의 두 경우에 점검 응답이 오기까지 걸린 시간 |
-| 4 | Single Redirect(`/`의 언어 redirect)가 Worker보다 먼저 도는지 |
-| 5 | Worker가 던졌을 때 `ctx.passThroughOnException()`으로 원래 응답이 나가는지. route의 Fail open은 하루 한도를 넘었을 때의 설정이라 따로 본다 |
-| 6 | 하루 요청 수. 무료 한도는 하루 10만 건이다 (문서 값, 확인 전) |
-| 7 | Cloudflare의 사용자 정의 오류 화면 기능을 무료 플랜에서 쓸 수 있는지, 5xx뿐 아니라 Tunnel이 끊겼을 때의 1xxx 오류(1033)도 덮는지. 된다면 Worker 없이 같은 일을 할 수 있다 |
+| 단계 | 확인 | 결과 |
+| --- | --- | --- |
+| 1 | Worker를 붙이기 전(A)과 뒤(B)에 cache된 주소 3개 HIT, cache에 없는 주소 5개 MISS, 옛 주소 308, 없는 주소 404, `/`의 307 두 가지가 상태 코드, `cf-cache-status`, 본문 md5까지 같다. Worker 안의 `fetch(request)`가 zone의 Cache Rule을 탄다 | 13 / 13 통과 |
+| 2 | Worker가 받는 상태 코드 | C는 502. D는 `cloudflared`를 내린 직후 502, 2분 뒤(D2) 530(Tunnel 오류 화면). 둘 다 바꿀 목록에 있다 |
+| 3 | cache에 없는 주소 5개의 점검 응답 시간 (NFR-33, 5초 이하) | C 0.61 ~ 0.91초, D 0.87 ~ 1.03초, D2 0.44 ~ 0.49초. 한국에서 잰 왕복 시간 포함. 통과 |
+| 4 | Single Redirect가 Worker보다 먼저 도는지 | C, D, D2에서 `/` + `ko-KR`은 edge의 307, edge 규칙이 없는 `/` + `en-US`는 503 점검 화면. 통과 |
+| 5 | Worker가 던졌을 때 `ctx.passThroughOnException()` | 던지는 요청이 A, B에서 200(MISS), C, D에서 origin의 502, D2에서 530을 그대로 받았다. 통과 |
+| 6 | 하루 요청 한도 | route 설정 화면에 무료 플랜은 Worker 요청이 하루 10만 건이고 넘으면 그 route의 요청이 실패한다고 적혀 있다. "Fail open (proceed)"를 고를 수 있다. 실제 하루 요청 수는 안 쟀다 |
+| 7 | 사용자 정의 오류 화면 | zone의 Error Pages 화면이 Custom Errors는 Pro, Business, Enterprise에 들어 있다고 적는다. 무료 플랜에서는 못 쓴다 |
 
-- 설계에 반영한 사실: 없다. 4.12는 이 스파이크 전의 설계다.
-- 남은 선택: 1이 안 되면 Worker 안에서 Cache API를 직접 쓰거나, 7의 기능으로 바꾼다.
+- 설계에 반영한 사실:
+  1. Worker가 받는 상태 코드는 Tunnel이 끊긴 직후와 몇 분 뒤가 다르다(502 다음 530). 4.12.2가 둘 다 바꾸므로 설계는 그대로다.
+  2. Worker를 거쳐도 Cache Rule과 edge cache가 그대로 돈다. Worker 안에서 Cache API를 직접 쓸 필요가 없다. 12.1의 Worker 테스트 결정(Vitest Node 환경)을 다시 볼 신호가 오지 않았다.
+  3. 언어 redirect는 Worker 앞에서 돈다. 서버가 꺼져도 `/`의 307은 edge 규칙이 낸다.
+- 남은 선택: 없다. 하루 요청 수는 전환 뒤에 잰다 (12.2).
 
-### 3.4 노드 둘 (`spikes/tunnel-replica/`, 돌리기 전)
+### 3.4 노드 둘 (`spikes/tunnel-replica/`)
 
 2026-11-29 추가.
 
 - 질문: Tunnel 하나에 `cloudflared`를 두 곳(노트북 서버, Google Cloud VM)에서 붙였을 때 (1) 요청이 두 곳으로 어떻게 나뉘고, (2) 한쪽 `cloudflared`를 멈추는 동안 실패하는 요청이 없으며, (3) 노트북에서 빌드한 release를 VM에 보내 그대로 띄울 수 있는가 (FR-238 ~ FR-240, NFR-36).
-- 결론: **아직 없다. 돌리기 전이다.** 서버 구축 작업이 VM을 만든 뒤에 돌린다.
-- 확인할 것:
+- 결론: **요청은 나뉘지 않는다. 1,000건이 전부 한 노드로 갔다. 그 노드의 `cloudflared`를 멈추는 동안 1초 간격 요청 70건이 하나도 실패하지 않고 2초 안에 다른 노드로 넘어갔다. 다른 기기에서 빌드한 release가 VM에서 `npm ci --omit=dev` 뒤 그대로 떴다. 추가 노드는 자원을 나누지 못하고 장애 때 넘겨받는 노드가 된다.** (2026-11-29 변경. 돌리기 전에는 질문과 확인할 것만 적었다)
+- 방법: 노트북 서버는 3.2의 24시간 측정 때문에 쓰지 않았다. 노드 하나는 개발자의 데스크톱(서울 edge에 붙음), 하나는 이 작업으로 만든 Google Cloud VM(`e2-micro`, `us-central1-a`, x86_64, vCPU 2, 메모리 952 MB, Ubuntu 26.04, `cloudflared` 2026.11.2, Node.js 22.22.1, 시카고 edge에 붙음)이다. 3.3의 Tunnel에 다른 시험용 subdomain을 붙이고 cache 규칙은 넣지 않았다. 두 노드가 자기 이름을 답하는 작은 서버(`node-id.mjs`)를 띄웠고 요청은 데스크톱의 `curl`로 보냈다. 2026-11-29 실행. 노드를 붙이고 빼는 배포 명령은 아직 없어 `cloudflared`를 손으로 띄우고 내렸다.
+- 결과:
 
-| 단계 | 확인 |
-| --- | --- |
-| 1 | 두 노드가 붙은 상태에서 요청 1,000건이 노드마다 몇 건씩 갔는지 |
-| 2 | 한 노드의 `cloudflared`를 멈추는 동안 1초 간격 요청의 5xx 건수. `cloudflared`가 진행 중이던 요청을 끝내고 나서 끝나는지 |
-| 3 | 노트북에서 만든 `.next`와 `public`을 VM에 `rsync`하고 `npm ci --omit=dev` 뒤 `next start`가 뜨는지. 두 기기의 CPU 구조와 Node.js 버전 |
-| 4 | VM을 띄워 둔 하루의 Google Cloud 청구액. 한 달로 치면 10달러 한도(SPMP 8.1) 안인지 |
+| 단계 | 확인 | 결과 |
+| --- | --- | --- |
+| 1 | 두 노드가 붙은 상태에서 요청 1,000건(동시 10개, 58초) | VM 1,000, 데스크톱 0. 다시 보낸 200건도 VM 200. 요청이 서울 edge로 들어왔고 데스크톱이 서울 edge에 붙어 있었는데도 한 노드로만 갔다 |
+| 2 | 요청을 받던 노드(VM)의 `cloudflared`에 SIGTERM을 보내는 동안 1초 간격 요청 | 70 / 70이 200, 5xx 0건. 신호 1초 뒤까지 VM이, 3초 뒤부터 데스크톱이 답했다. 신호 1초 전에 보낸 8초짜리 요청은 VM에서 200으로 8.5초에 끝났고, `cloudflared`는 신호 7초 뒤 "no more connections active"를 찍고 끝났다. 통과 |
+| 3 | release를 VM에 보내 띄우기 | `.next`(cache 제외), `public`(이미지 연결은 실제 파일로), `package.json`, `package-lock.json`, `next.config.mjs`, fixture 콘텐츠를 묶은 2.5 MB를 6초에 보냈다. `npm ci --omit=dev` 21초(패키지 142개), `next start` 준비 1.5초. `/kr/`과 글 2편 200, 없는 주소 404, 옛 주소 308, `/` + `ko-KR` 307. 빌드는 Windows의 Node.js 24.19.0, 실행은 Linux의 22.22.1이다. `next start`가 떠 있을 때 VM 메모리 사용 527 / 952 MB. 통과 |
+| 4 | VM을 띄워 둔 하루의 Google Cloud 청구액 | 미확인. 무료 체험 크레딧으로 돈다(2027-02-27까지). 2026-11-30 이후 청구 보고서를 본다 |
 
-- 설계에 반영한 사실: 없다. 4.9.6은 이 스파이크 전의 설계다.
-- 남은 선택: 1에서 요청이 한 노드로 몰리면 이 구조로는 자원 부족을 덜 수 없다. 그때는 유료 load balancer를 쓰거나 노드를 집 서버로만 늘리는 쪽을 다시 정한다.
+- 설계에 반영한 사실:
+  1. Cloudflare는 한 Tunnel의 `cloudflared` 여럿에 요청을 나누지 않고 한 곳으로 보낸다. 노트북 서버의 자원이 모자랄 때 노드를 붙여 부하를 더는 4.9.6의 전제는 맞지 않는다. 붙인 노드는 다른 노드가 끊겼을 때 요청을 넘겨받는다.
+  2. `cloudflared`는 SIGTERM을 받으면 진행 중인 요청을 끝낸 뒤 끝난다. 노드를 빼는 명령이 `cloudflared`를 SIGTERM으로 내리면 NFR-36을 지킨다.
+  3. `next start` 방식의 release는 빌드한 기기와 다른 OS와 Node.js 버전에서도 `npm ci --omit=dev`만으로 뜬다. 12.1의 `output: 'standalone'` 결정을 다시 볼 신호가 오지 않았다.
+- 남은 선택: 추가 노드의 쓸모(부하 분산이 아니라 장애 대비)를 이대로 둘지, 유료 load balancer나 노드 수를 다시 정할지는 개발자가 정한다 (12.2). 그동안 VM은 무료 체험 기간(2027-02-27까지) 동안 띄워 둔다 (2026-11-29, 개발자 결정).

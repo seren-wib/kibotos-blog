@@ -62,7 +62,7 @@ cloudflared ──> nginx (loopback) ──> kibotos-blog@blue  (loopback, 포�
 | Single Redirect 2 | path가 `/`이면(1에 안 걸린 나머지) `/en/`으로 307 | FR-129, FR-172 |
 | Web Analytics | 사이트 등록. 자동 주입은 끔 | FR-175 |
 | Browser Cache TTL | Respect Existing Headers. 기본값이면 edge가 `max-age`가 없는 응답에 `max-age=14400`을 붙인다(3.2에서 잰 값). 그러면 브라우저가 옛 HTML과 데이터 파일을 4시간 쓴다 (2026-11-29 추가) | NFR-5, 8절 |
-| Worker route (2026-11-29 추가. 3.3 스파이크 전) | `kibotos.dev/*` → 점검 화면 Worker. 하루 한도를 넘었을 때의 처리는 Fail open (4.12) | FR-232 ~ FR-237, FR-248 |
+| Worker route (2026-11-29 추가. 3.3에서 확인) | `kibotos.dev/*` → 점검 화면 Worker. 하루 한도를 넘었을 때의 처리는 Fail open (4.12) | FR-232 ~ FR-237, FR-248 |
 
 서버가 붙이는 `Cache-Control`은 다음과 같다. edge가 이 값을 따른다.
 
@@ -121,7 +121,7 @@ sequenceDiagram
 
 #### 4.9.6 노드 (FR-238 ~ FR-241, NFR-36, NFR-37, DR-16)
 
-2026-11-29 추가. 스파이크로 확인하기 전이다 (3.4). 노트북 서버의 하드웨어 자원(CPU, 메모리, 디스크)이 모자랄 때 Google Cloud VM을 노드로 더 붙이는 구조다 (SPMP 8.1). VM을 만들고 접속을 여는 일은 서버 구축 작업이 맡는다.
+2026-11-29 추가. 3.4에서 요청이 한 노드로만 가는 것을 확인했다. 아래의 "자원이 모자랄 때 노드를 더 붙여 부하를 던다"는 목적은 이 구조로 이룰 수 없고, 붙인 노드는 장애 때 요청을 넘겨받는다. 목적을 다시 정하는 일은 12.2 "추가 노드의 쓸모"에 있다. (2026-11-29 변경. 이전에는 "스파이크로 확인하기 전이다 (3.4)"라고 적었다) 노트북 서버의 하드웨어 자원(CPU, 메모리, 디스크)이 모자랄 때 Google Cloud VM을 노드로 더 붙이는 구조다 (SPMP 8.1). VM을 만들고 접속을 여는 일은 서버 구축 작업이 맡는다.
 
 - 평소 노드는 노트북 서버 하나다. 이것을 기본 노드라 부른다. 빌드와 배포 명령은 언제나 기본 노드에서 돈다.
 - 추가 노드는 기본 노드와 같은 배치를 갖는다: `releases/`, `current`, 환경 변수 파일, systemd unit, nginx, `cloudflared`. 레포 clone은 없다. 콘텐츠 폴더는 `images/`만 있고, 기본 노드의 `<CONTENT_DIR>/images`와 같은 경로에 둔다. release의 `public/static/images` symlink가 그 절대 경로를 가리키기 때문이다.
