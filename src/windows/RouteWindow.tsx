@@ -24,7 +24,7 @@ export function RouteWindow({
   entry?: boolean;
   children: ReactNode;
 }) {
-  const { state, dispatch, setBody } = useWindowsContext();
+  const { state, dispatch, setBody, bodies } = useWindowsContext();
   const id = windowFromPath(path)?.id ?? path;
   const w = state.windows.find((x) => x.id === id);
   const exists = w !== undefined;
@@ -40,10 +40,12 @@ export function RouteWindow({
   }, [exists, id, title, meta?.hasTranslation, dispatch]);
 
   if (!entry || !w?.entry) return null;
+  // A folder window entered directly that moved (FR-54) shows the body its intercepted route handed over.
+  const moved = w.path !== path;
   return (
     <WindowLayer>
-      <WindowFrame window={w} title={title}>
-        {children}
+      <WindowFrame window={w} title={moved ? undefined : title}>
+        {moved ? (bodies[id] ?? children) : children}
       </WindowFrame>
     </WindowLayer>
   );

@@ -1,0 +1,202 @@
+/* Post tables, chips and the post list window (SDD 7.3, 7.4). Colors and sizes come from tokens.css only. */
+
+.ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--list-gap);
+  padding: 0 6px;
+  border: var(--border-width) solid var(--line);
+  background: var(--ai);
+  color: var(--title-ink);
+  font-size: var(--post-small-size);
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Place for the robot picture (SDD 7.3.1); the picture itself is not drawn yet. */
+.ai-chip-robot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+
+.level-chip {
+  display: inline-block;
+  min-width: 3em;
+  padding: 0 6px;
+  border: var(--border-width) solid var(--line);
+  background: var(--well);
+  color: var(--ink);
+  text-align: center;
+  font-size: var(--post-small-size);
+}
+.level-chip[data-level='1'] {
+  background: var(--level-1);
+  color: var(--chip-ink);
+}
+.level-chip[data-level='2'] {
+  background: var(--level-2);
+  color: var(--chip-ink);
+}
+.level-chip[data-level='3'] {
+  background: var(--level-3);
+  color: var(--chip-ink);
+}
+.level-chip[data-level='none'] {
+  border-color: transparent;
+}
+
+/* The table. `separate` keeps the sticky head's border while it scrolls (SDD 7.3.1, FR-39). */
+.post-table-box {
+  background: var(--well);
+  color: var(--ink);
+}
+.post-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.post-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--list-row);
+  padding: 0 var(--list-gap);
+  border-bottom: var(--border-width) solid var(--line);
+  background: var(--face);
+  text-align: left;
+  white-space: nowrap;
+}
+.post-table td {
+  height: var(--list-row);
+  padding: 2px var(--list-gap);
+  border-bottom: 1px solid var(--face);
+}
+.post-table tbody tr[data-path] {
+  cursor: pointer;
+}
+.post-table tbody tr[data-path]:hover {
+  background: var(--face);
+}
+.post-table [data-col='category'],
+.post-table [data-col='date'],
+.post-table [data-col='level'] {
+  white-space: nowrap;
+}
+.post-table [data-col='category'] {
+  color: var(--ink-sub);
+}
+.post-table-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+.post-table-link:hover,
+.post-table-link:focus-visible {
+  color: var(--link);
+  text-decoration: underline;
+}
+.post-table-note td {
+  color: var(--ink-sub);
+}
+.post-table-sentinel {
+  height: 1px;
+}
+
+.list-button {
+  height: var(--list-row);
+  padding: 3px 12px;
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+  background: var(--face);
+  color: var(--ink);
+}
+.list-button:active:not(:disabled) {
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
+  background: var(--face-pressed);
+}
+
+/* Post list window: tree left, filter line and table right (SDD 7.4). */
+.posts-window {
+  display: grid;
+  grid-template-columns: var(--tree-width) minmax(0, 1fr);
+  min-height: 100%;
+  background: var(--well);
+  color: var(--ink);
+}
+.category-tree {
+  padding: var(--list-gap);
+  border-right: var(--border-width) solid var(--line);
+  background: var(--well);
+}
+.category-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.category-tree ul ul {
+  padding-left: 20px;
+}
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.tree-toggle {
+  width: 20px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.tree-toggle:disabled {
+  visibility: hidden;
+}
+.tree-pick {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.tree-all {
+  margin-bottom: 4px;
+}
+.tree-pick [data-count] {
+  margin-left: 4px;
+  color: var(--ink-sub);
+}
+[role='treeitem'][aria-selected='true'] > .tree-row > .tree-pick,
+[role='treeitem'][aria-selected='true'].tree-row > .tree-pick,
+.tree-all[aria-pressed='true'] {
+  background: var(--select);
+  color: var(--title-ink);
+}
+[role='treeitem'][aria-selected='true'] .tree-pick [data-count] {
+  color: inherit;
+}
+.posts-main {
+  min-width: 0;
+}
+.posts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--post-gap);
+  padding: var(--list-gap);
+  border-bottom: var(--border-width) solid var(--line);
+  background: var(--face);
+}
+
+/* Phone width: the tree goes above the table, two columns hide (SDD 7.4, FR-40). */
+@media (max-width: 640px) {
+  .post-table-wide {
+    display: none;
+  }
+  .posts-window {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .category-tree {
+    border-right: 0;
+    border-bottom: var(--border-width) solid var(--line);
+  }
+}

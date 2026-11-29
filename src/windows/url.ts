@@ -93,7 +93,9 @@ const front = (s: WindowsState) =>
 export function syncUrl(prev: WindowsState, next: WindowsState, locale: Locale): void {
   const current = here();
   const owner = prev.windows.find((w) => w.path !== null && (w.path === current || w.path === location.pathname));
-  if (!owner || next.windows.some((w) => w.id === owner.id && w.path === owner.path)) return;
+  // A window that is still open keeps the address; a folder window that moved (`navigateFolder`)
+  // gets its new address from the router push that follows.
+  if (!owner || next.windows.some((w) => w.id === owner.id)) return;
 
   const home = `/${locale}/`;
   const seq = currentSeq();

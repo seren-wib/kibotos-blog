@@ -60,8 +60,8 @@
 ##### syncUrl
 
 - 시그니처: `syncUrl(prev: WindowsState, next: WindowsState, locale: Locale): void`
-- 반환·예외: 주소의 주인 창이 닫혔으면 `history.replaceState`로 주소를 맞춘다 (4.1.2의 주소 규칙). 브라우저에서만 부른다.
-- 요구사항: FR-33, FR-34
+- 반환·예외: 주소의 주인 창이 닫혔으면 `history.replaceState`로 주소를 맞춘다 (4.1.2의 주소 규칙). 브라우저에서만 부른다. 주인이 닫혔는지는 id로 본다: 같은 id의 창이 남아 있으면 `navigateFolder`로 path가 바뀌었어도 닫힌 것이 아니고, 새 주소는 뒤따르는 `router.push`가 넣는다 (2026-11-30 변경. 이전에는 id와 path가 둘 다 같아야 남은 창으로 봤고, 폴더 창 안 이동이 `history.back()`을 불렀다) (Claude Opus 5.5 결정, 개발자 위임)
+- 요구사항: FR-33, FR-34, FR-54, FR-154
 
 #### 5.2.5 컴포넌트
 
@@ -69,7 +69,7 @@
 | --- | --- | --- |
 | `WindowManager` | reducer와 창 저장소(창 id → 서버가 그린 본문)를 갖는 provider. `usePathname()`으로 첫 상태를 만들고, `popstate`와 화면 폭 변화를 듣고, 창을 `WindowFrame`으로 그린다. `@window` 슬롯을 받아 그대로 그린다(슬롯 안의 `RouteWindow`는 아무것도 그리지 않는다) | FR-21 ~ FR-35, FR-151, FR-152 |
 | `WindowFrame` | 제목 막대(아이콘, 제목), 최소화·최대화·닫기 버튼, 본문 영역. 끌기와 더블클릭을 받는다. `status: 'loading'`이면 로딩 화면을 그린다 | FR-21 ~ FR-28, FR-112 |
-| `RouteWindow` | route 페이지가 쓴다. `entry`면 창 틀과 본문을 그 자리에 그리고, 가로챈 route면 본문과 `meta`(번역 여부)를 창 저장소에 넘기고 아무것도 그리지 않는다 (3.1) | FR-33, FR-35, FR-104, FR-119 |
+| `RouteWindow` | route 페이지가 쓴다. `entry`면 창 틀과 본문을 그 자리에 그리고, 가로챈 route면 본문과 `meta`(번역 여부)를 창 저장소에 넘기고 아무것도 그리지 않는다 (3.1). 직접 들어온 폴더 창이 다른 폴더로 옮겨 가 path가 자기 주소와 다르면 창 저장소의 본문을 그린다 (2026-11-30 추가, Claude Opus 5.5 결정, 개발자 위임) | FR-33, FR-35, FR-54, FR-104, FR-119 |
 | `WindowLink` | route 창을 여는 링크. `href`를 가진 `a`라서 JavaScript 없이도 이동한다. 클릭하면 로딩 창을 먼저 열고 `router.push`를 부른다. `pointerenter`에서 미리 받는다 | FR-32, FR-33, FR-41, FR-47, NFR-2, NFR-19 |
 | `ClientWindowRoute` | client 창 주소의 페이지가 쓴다. 그 창의 첫 상태(데이터 파일 없이 그릴 수 있는 것)를 서버 HTML에 그리고, 브라우저에서는 창 관리자가 같은 컴포넌트로 이어받는다 (4.1.3) | FR-101, FR-152 |
 
