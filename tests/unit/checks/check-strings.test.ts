@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { hangulLiterals, sourceFiles } from '../../../scripts/check-strings';
+import { hangulLiterals, isScreenSource, sourceFiles } from '../../../scripts/check-strings';
 
 // STP 3.8. Screen strings come from the dictionaries only. The sources are read as TypeScript syntax trees.
 const found = (source: string) => hangulLiterals('sample.tsx', source).map((hit) => `${hit.line} ${hit.text}`);
@@ -30,5 +31,24 @@ describe('check:strings', () => {
     expect(files).toContain('src/proxy.ts');
     expect(files.filter((file) => file.startsWith('src/i18n/'))).toEqual([]);
     expect(files.filter((file) => !/\.tsx?$/.test(file))).toEqual([]);
+  });
+
+  it('NFR-32 check:strings leaves out the old address table and no other file under src/redirects/', () => {
+    expect(isScreenSource('src/redirects/legacy.ts')).toBe(false);
+    expect(isScreenSource('src/redirects/notice.tsx')).toBe(true);
+    expect(sourceFiles()).not.toContain('src/redirects/legacy.ts');
+  });
+
+  // The table is left out because no screen draws it. A source under src/ that imports it would change that.
+  it('NFR-32 no source under src/ imports the old address table', () => {
+    const LEGACY = /['"](?:[^'"]*redirects\/legacy|\.\/legacy)['"]/;
+    expect(sourceFiles().filter((file) => LEGACY.test(readFileSync(file, 'utf8')))).toEqual([]);
+  });
+
+  it('NFR-32 check:strings finds no Hangul literal outside the dictionaries', () => {
+    const hits = sourceFiles().flatMap((file) =>
+      hangulLiterals(file, readFileSync(file, 'utf8')).map((hit) => `${file}:${hit.line}`),
+    );
+    expect(hits).toEqual([]);
   });
 });
