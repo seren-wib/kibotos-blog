@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const nav = vi.hoisted(() => ({
@@ -43,7 +43,10 @@ const kr = getDictionary('kr');
 
 let probe: { state: WindowsState } = { state: { windows: [], nextZ: 0, phone: false } };
 function Probe() {
-  probe = useWindows();
+  const windows = useWindows();
+  useEffect(() => {
+    probe = windows;
+  });
   return null;
 }
 

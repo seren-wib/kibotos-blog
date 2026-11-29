@@ -24,7 +24,10 @@ beforeEach(() => {
   HTMLCanvasElement.prototype.getContext = (() =>
     new Proxy({}, { get: (_, k) => (k === 'clearRect' ? () => ctx.draws++ : () => {}), set: () => true })) as never;
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
-  vi.stubGlobal('cancelAnimationFrame', () => {});
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    if (frames[id - 1]) frames[id - 1] = () => {};
+    frames = frames.filter((_, i) => i !== id - 1);
+  });
   Object.assign(window, { innerWidth: 1920, innerHeight: 1080 });
   document.documentElement.dataset.theme = 'dark';
 });
