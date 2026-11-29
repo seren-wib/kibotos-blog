@@ -56,6 +56,12 @@ type Runner = (code: string, signal: AbortSignal) => Promise<RunResult>;
 - 편집기(CodeMirror)와 실행 엔진은 플레이그라운드 창 컴포넌트를 `next/dynamic`으로 나눠서 창을 열 때 받는다. 홈을 여는 동안에는 받지 않는다 (FR-100).
 - sql.js와 Pyodide 파일은 CDN이 아니라 이 사이트(`/static/playground/`)에서 준다. CSP 출처가 늘지 않는다 (NFR-10).
 - 글 안의 `SqlPlayground`, `SortVisualizer`(FR-67)는 같은 실행기를 쓴다.
+- 구현 세부 (2026-11-30 추가) (Claude Opus 5.5 결정, 2026-11-30):
+  - 엔진 파일은 레포에 넣지 않는다. 빌드의 `copy-playground` 단계(4.7.1)가 `node_modules`에서 `public/static/playground/sql.js-<버전>/`(`sql-wasm.js`, `sql-wasm.wasm`, 735,818 bytes)과 `pyodide-<버전>/`(핵심 파일 5개, 패키지 없음, 13,531,207 bytes)로 복사하고, image는 `public/`째 받는다. 표준 라이브러리 밖 패키지를 import하는 Python 코드는 실패한다. 버린 것: 엔진을 레포에 커밋하기 (14 MB 바이너리가 버전마다 history에 남는다).
+  - SQL도 Python처럼 Web Worker에서 돈다. 10초 제한에 걸리면 worker를 끝내고 다음 실행이 새로 띄운다. 메인 스레드에서 돌리면 끝나지 않는 재귀 CTE를 멈출 수 없다.
+  - JavaScript는 `srcdoc`에 코드를 inline module script로 넣는다. `srcdoc`은 페이지 CSP를 물려받고 CSP에 `'unsafe-eval'`이 없어서 `eval`, `new Function`을 쓸 수 없다. HTML 결과 `iframe`은 `sandbox="allow-scripts"`이다 (`allow-same-origin` 없이 opaque origin).
+  - 언어를 바꿀 때 주소는 `history.replaceState`로 바꾸고 창 상태의 path도 `open` action으로 같이 바꾼다. 그래서 뒤로 가기가 그 창을 닫는다 (FR-34).
+  - `SortVisualizer`는 C, Python, JavaScript 셋으로 돈다. `algorithm`은 `heap-sort`이고 `heap`도 받는다. `SqlPlayground`는 옛 글의 `lang` prop을 무시하고 셸의 언어를 쓴다.
 
 #### 4.6.5 시퀀스
 
