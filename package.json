@@ -7,10 +7,11 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run check:content && npm run copy-images && npm run generate && next build",
+    "build": "npm run check:content && npm run copy-images && npm run copy-playground && npm run generate && next build",
     "start": "next start",
     "check:content": "tsx --conditions=react-server scripts/check-content.ts",
     "copy-images": "tsx --conditions=react-server scripts/copy-images.ts",
+    "copy-playground": "tsx scripts/copy-playground.ts",
     "generate": "tsx --conditions=react-server scripts/generate.ts",
     "lint": "eslint .",
     "check:assets": "tsx scripts/check-assets.ts",
