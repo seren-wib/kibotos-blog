@@ -3,3 +3,16 @@ title = "kibotos-blog"
 
 [extend]
 useDefault = true
+
+# Image layers only (STP 3.9). These paths are never in git.
+[[allowlists]]
+description = "Random keys Next.js generates on every build: preview and draft mode keys, the Server Actions encryption key. The blog uses neither feature."
+paths = [
+  '''(?:^|/)app/\.next/prerender-manifest\.json$''',
+  '''(?:^|/)app/\.next/server/preview-props\.json$''',
+  '''(?:^|/)app/\.next/server/server-reference-manifest\.(?:json|js)$''',
+]
+
+[[allowlists]]
+description = "Node.js C++ headers in the base image (node:24-slim). Not built by this repository."
+paths = ['''(?:^|/)usr/local/include/node/''']
