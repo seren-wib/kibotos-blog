@@ -43,7 +43,7 @@ describe('folder addresses', () => {
 
   it('FR-51 a category folder shows the path of the top category and category names', async () => {
     const page = await html('/kr/blog/dev/git/');
-    const path = page.match(/<nav[^>]*data-folder-path[^>]*>(.*?)<\/nav>/)?.[1].replace(/<[^>]+>/g, '');
+    const path = page.match(/<nav[^>]*data-folder-path[^>]*>(.*?)<\/nav>/)?.[1].replace(/<[^>]+>/g, '').replace(/&gt;/g, '>');
     expect(path).toBe('개발>Git');
   });
 

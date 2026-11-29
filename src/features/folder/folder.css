@@ -1,0 +1,107 @@
+/* Categories and folder windows (SDD 7.5). Colors and sizes come from tokens.css only. */
+
+.folder {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--well);
+  color: var(--ink);
+}
+
+.folder-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--list-gap);
+  padding: var(--list-gap);
+  border-bottom: var(--border-width) solid var(--line);
+  background: var(--face);
+}
+.folder-toolbar .list-button:disabled {
+  color: var(--ink-sub);
+}
+.folder-path {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 6px;
+  border: var(--border-width) solid var(--line);
+  background: var(--well);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.folder-items {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--list-gap);
+  padding: var(--list-gap);
+}
+
+.folder-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px dotted transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+.folder-item:focus-visible {
+  border-color: var(--ink);
+  outline: 0;
+}
+
+/* Folders: big icon, name and count under it (SDD 7.5.2). */
+.folder-item-folder {
+  flex-direction: column;
+  width: var(--folder-tile);
+  text-align: center;
+}
+.folder-item-folder .folder-item-icon {
+  width: var(--folder-icon);
+  height: var(--folder-icon);
+  border: var(--border-width) solid var(--line);
+  background: var(--level-2);
+}
+.folder-item-sub {
+  color: var(--ink-sub);
+  font-size: var(--post-small-size);
+}
+
+/* Posts: 16 px file icon and a one-line title, several columns (FR-56). */
+.folder-item-post {
+  width: var(--file-column);
+}
+.folder-item-post .folder-item-icon {
+  flex: none;
+  width: var(--file-icon);
+  height: var(--file-icon);
+  border: 1px solid var(--line);
+  background: var(--well);
+}
+.folder-item-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-item-folder .folder-item-name {
+  max-width: 100%;
+}
+
+.folder-item[data-selected='true'] .folder-item-name {
+  background: var(--select);
+  color: var(--title-ink);
+}
+.folder-item-folder[data-selected='true'] .folder-item-icon {
+  outline: var(--border-width) solid var(--select);
+}
+
+.folder-empty {
+  margin: var(--list-gap);
+  color: var(--ink-sub);
+}

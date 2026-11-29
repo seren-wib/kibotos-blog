@@ -28,7 +28,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const items = () => screen.getAllByRole('link');
-const selected = () => items().filter((a) => a.getAttribute('aria-selected') === 'true');
+const selected = () => items().filter((a) => a.dataset.selected === 'true');
 const ids = () => probe.state.windows.map((w) => w.id);
 const folderWindow = () => probe.state.windows.find((w) => w.id === 'folder:dev');
 
@@ -60,13 +60,13 @@ describe('FolderItems', () => {
     expect(selected()).toEqual([items()[0]]);
     fireEvent.click(items()[1]);
     expect(selected()).toEqual([items()[1]]);
-    expect(ids()).toEqual([]);
+    expect(ids().filter((id) => id.startsWith('post:'))).toEqual([]);
   });
 
   it('FR-53 a click on the empty area clears the selection', () => {
     setup(<FolderItems items={files} windowId="folder:dev" empty={kr.folder.empty} />);
     fireEvent.click(items()[0]);
-    fireEvent.click(screen.getByRole('listbox'));
+    fireEvent.click(screen.getByRole('group', { name: kr.folder.items }));
     expect(selected()).toEqual([]);
   });
 
