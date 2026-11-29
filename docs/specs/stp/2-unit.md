@@ -108,6 +108,14 @@ Vitest의 Node 환경에서 돈다. 대상은 SDD 5절의 공개 함수다. 브�
 | `FR-131 legacyRedirects sends projects to the archive host` | FR-131 | `/<locale>/projects/`의 목적지가 archive 주소다 |
 | `FR-165 legacyRedirects strips page numbers in one step` | FR-165 | 쪽 번호 주소 세 형식이 쪽 번호를 뗀 주소로 가고, 옛 규칙이 쪽 번호 주소로 보내던 20개의 목적지에 쪽 번호가 없다 |
 | `FR-164 normalizePath adds /kr and the trailing slash in one step` | FR-164 | `/about`, `/glossary`, `/blog/dev/git/`가 `/kr/...`로 바뀐다 |
+| `FR-164 proxy answers one 308 to the fixed address and keeps the query` (2026-11-30 추가) | FR-164 | `/blog/dev/git?x=1`이 308이고 `Location`이 `/kr/blog/dev/git/?x=1`이다 |
+| `FR-129 proxy sends / by Accept-Language with an uncached 307` (2026-11-30 추가) | FR-129 | 한국어가 하나라도 있으면 `/kr/`, 없거나 헤더가 없으면 `/en/`이고, 307에 `Cache-Control: no-store`다 |
+| `FR-164 proxy passes built addresses through and skips files and /_next/` (2026-11-30 추가) | FR-164 | 고칠 것 없는 주소는 통과하고, matcher가 확장자 있는 주소와 `/_next/`를 받지 않는다 |
+| `NFR-42 proxy drops preview and draft mode cookies before the page renders` (2026-11-30 추가) | NFR-42 | `__prerender_bypass`와 `__next_preview_data`가 페이지로 넘기는 cookie에서 빠지고 다른 cookie는 남는다 |
+| `FR-121 absoluteUrl puts the site address in front of the path` (2026-11-30 추가) | FR-121 | `SITE_URL` 기본값이 붙는다 |
+| `DR-11 pageMetadata sets noindex only on the search results` (2026-11-30 추가) | DR-11 | 검색 결과에만 `noindex`가 있다 |
+| `NFR-4 responseHeaders caches files by the SDD 4.9.3 table` (2026-11-30 추가) | NFR-4 | `public/` 파일 경로마다 `Cache-Control`이 SDD 4.9.3 표의 값이고 페이지는 Next.js 기본값이다 |
+| `NFR-20 collectErrors reports site links that are neither built nor a legacy redirect source` (2026-11-30 추가) | NFR-20 | fixture에 없는 글 주소와 없는 화면 주소 두 개만 오류로 나오고, 빌드될 주소와 옛 주소 규칙의 source는 통과한다 |
 | `NFR-29 responseHeaders sets the four security headers` | NFR-29 | 네 헤더가 SDD 9.2의 값이다 |
 | `NFR-10 contentSecurityPolicy allows only the listed origins` | NFR-10 | 외부 출처가 giscus, Compiler Explorer, 방문 분석 도구뿐이고, 광고 설정 값을 줄 때만 AdSense 출처가, GA4 측정 ID를 줄 때만 GA4 출처가 들어간다. 두 값을 따로 줘도 각자의 출처만 더해진다 |
 

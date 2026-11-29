@@ -55,6 +55,7 @@
     "eslint-config-next": "16.4.6",
     "fast-xml-parser": "5.12.1",
     "jsdom": "31.0.1",
+    "path-to-regexp": "6.3.0",
     "rehype-stringify": "10.0.1",
     "remark": "15.0.1",
     "remark-rehype": "11.1.2",

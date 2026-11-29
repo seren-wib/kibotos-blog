@@ -90,7 +90,7 @@ SRS가 SDD에 넘긴 결정이다.
 - 입력: pathname.
 - 처리:
   - 옛 블로그의 규칙 표(옮긴 카테고리, 옮긴 글, 이름 바꾼 글, 갈아 끼운 글, tag 화면)를 `src/redirects/legacy.ts`로 옮긴다. 형식은 옛 것과 같은 `{ source, destination, permanent: true }`이고 `next.config.ts`의 `redirects()`가 쓴다. 3.1에서 이 형식이 끝 슬래시 유무와 상관없이 308 한 번에 끝나는 것을 확인했다.
-  - 옮기면서 바꾸는 것은 세 가지다. 옛 규칙 중 쪽 번호 주소(`.../page/<n>/`)로 보내던 20개의 목적지를 쪽 번호를 뗀 주소로 바꾼다. 쪽 번호 주소 세 형식을 쪽 번호를 뗀 주소로 보내는 규칙을 더한다 (FR-165). `/<locale>/projects/`를 `https://archive.kibotos.dev/<locale>/projects/`로 보내는 규칙을 더한다 (FR-131).
+  - 옮기면서 바꾸는 것은 네 가지다. 옛 규칙 중 쪽 번호 주소(`.../page/<n>/`)로 보내던 20개의 목적지를 쪽 번호를 뗀 주소로 바꾼다. 쪽 번호 주소 세 형식을 쪽 번호를 뗀 주소로 보내는 규칙을 언어 접두사가 있는 형식과 없는 형식으로 하나씩, 여섯 개 더한다 (FR-165). `/<locale>/projects/`를 `https://archive.kibotos.dev/<locale>/projects/`로 보내는 규칙을 더한다 (FR-131). 옛 규칙 중 두 번 redirect되던 하나(`/blog/unity-err`, 목적지가 합친 글 규칙의 source였다)의 목적지를 마지막 주소로 바꾼다. 그래서 `legacyRedirects()`는 183개다. (2026-11-30 변경. 이전에는 세 가지였고 쪽 번호 규칙은 세 형식만 적었다. 접두사 없는 쪽 번호 주소가 `proxy.ts`를 거쳐 두 번 redirect되지 않게 하려고 더했고, `unity-err`는 표본 대조 테스트가 찾았다. Claude 결정, 개발자 위임)
   - 규칙 표에 없는 주소 중 언어 접두사가 없는 것은 `proxy.ts`가 `/kr`을 붙인다 (FR-164).
 - 응답: 308 한 번, 그다음 200.
 - 오류: 어느 규칙에도 안 걸리고 페이지도 없으면 404.

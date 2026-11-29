@@ -2,6 +2,9 @@
 *
 !package.json
 !next.config.ts
+# The files next.config.ts imports. `next start` loads the config again (tests/deploy/config-imports.test.ts).
+!src/redirects/legacy.ts
+!src/seo/headers.ts
 !node_modules/
 !public/
 !.next/
