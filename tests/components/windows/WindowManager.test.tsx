@@ -206,6 +206,38 @@ describe('direct entry', () => {
     expect(frame(id).querySelector('article')?.textContent).toBe('post body');
   });
 
+  it('FR-54, FR-154 a folder window entered directly shows the body of the folder it moved to', () => {
+    function Mover() {
+      const { dispatch } = useWindows();
+      const move = (path: string, title: string) => dispatch({ type: 'navigateFolder', id: 'folder:dev', path, title });
+      return (
+        <>
+          <button onClick={() => move('/kr/blog/dev/git/', 'Git')}>in</button>
+          <button onClick={() => move('/kr/blog/dev/', 'Dev')}>up</button>
+        </>
+      );
+    }
+    setup(
+      '/kr/blog/dev/',
+      <>
+        <RouteWindow entry path="/kr/blog/dev/" title="Dev">
+          <p>dev body</p>
+        </RouteWindow>
+        <Mover />
+      </>,
+      <RouteWindow path="/kr/blog/dev/git/" title="Git">
+        <p>git body</p>
+      </RouteWindow>,
+    );
+    expect(frame('folder:dev').textContent).toContain('dev body');
+    fireEvent.click(screen.getByText('in'));
+    expect(frame('folder:dev').textContent).toContain('git body');
+    expect(frame('folder:dev').querySelector('h2')?.textContent).toBe('Git');
+    fireEvent.click(screen.getByText('up'));
+    expect(frame('folder:dev').textContent).toContain('dev body');
+    expect(frames()).toHaveLength(1);
+  });
+
   it('FR-152, FR-101 ClientWindowRoute draws the client window first state in place', () => {
     setup(
       '/kr/glossary/',

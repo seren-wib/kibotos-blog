@@ -135,6 +135,30 @@ describe('syncUrl', () => {
     expect(replace).toHaveBeenCalledWith(expect.anything(), '', '/kr/');
   });
 
+  const folder = windowsReducer(initialState('/kr/'), {
+    type: 'open',
+    id: 'folder:dev',
+    kind: 'folder',
+    path: '/kr/blog/dev/',
+    title: 'dev',
+  });
+  const moved = windowsReducer(folder, { type: 'navigateFolder', id: 'folder:dev', path: '/kr/blog/dev/git/', title: 'Git' });
+
+  it('FR-54, FR-154 syncUrl leaves the address when a folder window moves to another folder', () => {
+    _pushPath('/kr/blog/dev/');
+    location.pathname = '/kr/blog/dev/';
+    syncUrl(folder, moved, 'kr');
+    expect(back).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('FR-34 syncUrl still goes back when a moved folder window is closed', () => {
+    _pushPath('/kr/blog/dev/git/');
+    location.pathname = '/kr/blog/dev/git/';
+    syncUrl(moved, windowsReducer(moved, { type: 'close', id: 'folder:dev' }), 'kr');
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
   it('FR-33 syncUrl leaves the address when the closed window did not own it', () => {
     location.pathname = '/kr/';
     syncUrl(open, windowsReducer(open, { type: 'close', id: 'posts' }), 'kr');
