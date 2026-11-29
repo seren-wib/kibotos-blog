@@ -5,6 +5,7 @@ import { useDictionary, useShellData } from '../../shell/ShellProvider';
 import type { FeedRef } from '../../shell/types';
 import { parseFeed, type FeedItem } from './parseFeed';
 import './rss.css';
+import { FetchError } from '../states/FetchError';
 
 const PREVIEW = 5;
 const SHOWN_MS = 2000;
@@ -27,10 +28,7 @@ const nameOf = (feed: FeedRef, t: Dictionary['rss'], language: Dictionary['langu
 function PreviewError({ t, onRetry }: { t: Dictionary['rss']; onRetry: () => void }) {
   return (
     <p className="rss-note" role="alert">
-      {t.failed}{' '}
-      <button type="button" className="rss-button" onClick={onRetry}>
-        {t.retry}
-      </button>
+      <FetchError inline message={t.failed} retry={t.retry} onRetry={onRetry} />
     </p>
   );
 }
