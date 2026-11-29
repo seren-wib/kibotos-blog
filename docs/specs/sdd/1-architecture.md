@@ -1,8 +1,8 @@
 ## 1. 아키텍처
 
-![시스템 아키텍처: 방문자의 요청이 Cloudflare edge와 점검 화면 Worker를 거쳐 Tunnel로 노트북 서버의 cloudflared, nginx, Next.js에 닿고, 서버가 답하지 못하면 Worker가 Google Cloud VM의 Tunnel로 넘기며, 운영자의 배포 명령이 콘텐츠 폴더를 읽어 새 빌드를 만들고 VM에 같은 release를 보낸 뒤 nginx를 전환하고 Cloudflare cache를 비운다](../../images/system-architecture.drawio.svg)
+![시스템 아키텍처: 방문자의 요청이 Cloudflare edge와 점검 화면 Worker를 거쳐 Tunnel로 노트북 서버의 cloudflared, nginx, Next.js에 닿고, 서버의 cloudflared가 끊기면 같은 Tunnel에 붙은 Google Cloud VM이 넘겨받으며, 운영자의 배포 명령이 콘텐츠 폴더를 읽어 새 빌드를 만들고 VM에 같은 release를 보낸 뒤 nginx를 전환하고 Cloudflare cache를 비운다](../../images/system-architecture.drawio.svg)
 
-(2026-11-29 변경. 이전에는 위 그림에 같은 날 더한 점검 화면 Worker와 Google Cloud 노드가 아직 없고 그림은 따로 고친다고 적었다) 위 그림은 둘을 담는다. Google Cloud VM은 장애 대비 노드이고, 점선은 평소 요청이 지나지 않는 길이다.
+(2026-11-29 변경. 이전에는 위 그림에 같은 날 더한 점검 화면 Worker와 Google Cloud 노드가 아직 없고 그림은 따로 고친다고 적었다) 위 그림은 둘을 담는다. Google Cloud VM은 장애 대비 노드이고, 점선은 평소 요청이 지나지 않는 길이다. (2026-11-29 추가) 그림은 노드마다 Tunnel을 두기 전의 구조(추가 노드가 같은 Tunnel에 붙는다)를 그린다. 지금 구조는 1.2의 7, 8과 4.9.6이 기준이다. 그림은 따로 고친다.
 
 ### 1.1 배포 단위
 
@@ -30,7 +30,7 @@ DB는 없다. 서버가 받는 쓰기 요청도 없다.
 6. `/`는 edge의 redirect 규칙이 `Accept-Language`를 보고 `/kr/`이나 `/en/`으로 307을 준다. 서버까지 오지 않는다 (FR-129, FR-172). 서버의 `proxy.ts`가 같은 규칙을 한 벌 더 갖고 있어 edge 규칙이 없는 환경(로컬, CI)에서도 같은 응답이 나온다.
 
 7. (2026-11-29 추가) 2 ~ 3단계 앞에 점검 화면 Worker가 있다. Worker는 요청을 그대로 넘기고, 돌아온 응답이 서버에 닿지 못했다는 뜻(Tunnel 끊김, 프로세스 없음)이면 503 점검 화면을 준다 (4.12). (2026-11-29 추가) 추가 노드가 붙어 있으면 점검 화면을 주기 전에 같은 요청을 추가 노드의 대비 hostname으로 한 번 더 보낸다 (4.12.2).
-8. (2026-11-29 추가) 추가 노드가 붙어 있으면 3단계의 Tunnel 요청은 노트북 서버나 추가 노드 중 한 곳의 `cloudflared`로 간다. 어느 노드든 같은 release를 내므로 응답이 같다 (DR-16). (2026-11-29 변경. 노드마다 Tunnel이 따로라 3단계의 요청은 늘 노트북 서버의 Tunnel로 가고, 추가 노드에는 7의 대비 경로로만 간다 (4.9.6). 같은 release라 응답이 같은 것은 그대로다) 그림(`system-architecture.drawio.svg`)은 아직 한 Tunnel 구조다.
+8. (2026-11-29 추가) 3단계의 Tunnel 요청은 늘 노트북 서버의 Tunnel로 간다. 추가 노드에는 7의 대비 경로로만 간다 (4.9.6). 어느 노드든 같은 release를 내므로 응답이 같다 (DR-16). (2026-11-29 변경. 이전에는 "추가 노드가 붙어 있으면 3단계의 Tunnel 요청은 노트북 서버나 추가 노드 중 한 곳의 `cloudflared`로 간다"였다. 노드마다 Tunnel을 두게 바꿨다)
 
 브라우저가 서버를 거치지 않고 직접 부르는 외부 서비스는 giscus(댓글), Compiler Explorer(플레이그라운드의 C, C++), Cloudflare Web Analytics(beacon) 셋이고, 개인정보 동의를 수락한 방문자의 브라우저는 Google Analytics 4를, 그 방문자의 글 창은 Google AdSense를 부른다. 둘 다 설정 값이 있는 빌드에서만이다 (2026-11-29 변경. AdSense와 GA4를 더했다).
 

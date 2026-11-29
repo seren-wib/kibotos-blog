@@ -122,7 +122,7 @@ Linux에서만 돈다. 순서와 실패 처리만 본다. 실제 프로세스 �
 | `FR-239 node add refuses a node whose Node.js major differs` (2026-11-29 추가) | FR-239 | 가짜 `node --version`이 major가 다른 값을 주면 0이 아닌 코드로 끝나고 목록이 그대로다. minor만 다르면 경고를 찍고 붙인다 |
 | `NFR-27 deploy warns when the last backup is older than 24 hours` (2026-11-29 추가) | NFR-27 | `backup-last-success`의 시각이 25시간 전이거나 파일이 없으면 출력 끝에 경고 줄이 있고 종료 코드는 0이다. 1시간 전이면 경고가 없다 |
 | `NFR-27 backup skips rclone when the content folder is missing or shrank by half` (2026-11-29 추가) | NFR-27 | `deploy/backup.sh`가 콘텐츠 폴더가 없을 때와 글 파일 수가 직전 성공의 절반 아래일 때 가짜 `rclone`을 부르지 않고 0이 아닌 코드로 끝나며 `backup-last-success`가 그대로다. 정상이면 `rclone sync`에 `--backup-dir`과 `--max-delete 50`이 붙고 성공 뒤 파일이 갱신된다 |
-| `FR-241 status prints name, release and state per node` | FR-241 | 출력에 노드마다 이름, release 이름, 상태가 한 줄씩 있다 |
+| `FR-241 status prints name, release and state per node` | FR-241, NFR-27 | 출력에 노드마다 이름, release 이름, 상태가 한 줄씩 있다. 끝에 `backup-last-success`의 시각이 있고, 파일이 없으면 기록이 없다는 줄이 있다 (2026-11-29 변경. 백업 시각을 더했다) |
 
 ### 3.8 레포 검사 스크립트
 

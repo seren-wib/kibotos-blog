@@ -55,8 +55,7 @@ cloudflared ──> nginx (loopback) ──> kibotos-blog@blue  (loopback, 포�
 
 | 설정 | 값 | 요구사항 |
 | --- | --- | --- |
-| Tunnel public hostname | `kibotos.dev` → 서버 loopback의 nginx 포트 (HTTP) | NFR-9 |
-| Tunnel ingress (2026-11-29 추가. 위 줄을 바꾼다) | locally managed Tunnel이라 대시보드의 public hostname이 아니라 노드의 `cloudflared` 설정 파일에 둔다. 기본 노드: `kibotos.dev`(전환 전에는 시험용 hostname) → 서버 loopback의 nginx 포트. 추가 노드: 대비 hostname → 그 노드 loopback의 nginx 포트. 틀은 `deploy/cloudflared.yml` | NFR-9, NFR-38 |
+| Tunnel ingress (2026-11-29 변경. 이전에는 "Tunnel public hostname: `kibotos.dev` → 서버 loopback의 nginx 포트 (HTTP)"였다) | locally managed Tunnel이라 대시보드의 public hostname이 아니라 노드의 `cloudflared` 설정 파일에 둔다. 기본 노드: `kibotos.dev`(전환 전에는 시험용 hostname) → 서버 loopback의 nginx 포트. 추가 노드: 대비 hostname → 그 노드 loopback의 nginx 포트. 틀은 `deploy/cloudflared.yml` | NFR-9, NFR-38 |
 | Always Use HTTPS | 켬 | NFR-8 |
 | Cache Rule | hostname이 `kibotos.dev`인 요청 전부: Eligible for cache. Edge TTL은 서버의 `Cache-Control`을 따르고, 헤더가 없으면 cache하지 않는다. (2026-11-29 추가) 추가 노드를 붙이면 hostname 조건에 대비 hostname을 더한다 (4.9.6) | NFR-5 |
 | WAF 사용자 정의 규칙 (2026-11-29 추가) | hostname이 대비 hostname이고 `X-Kibotos-Fallback` 헤더가 `FALLBACK_KEY`와 다르면 Block. 값은 계정에만 있다 | NFR-11, NFR-38 |

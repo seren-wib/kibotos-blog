@@ -150,7 +150,7 @@
 ##### handle
 
 - 시그니처: `handle(request: Request, fetchOrigin: (request: Request) => Promise<Response>, fallback: { origins: string[], key: string }): Promise<Response>` (`handle.ts`) (2026-11-29 변경. 셋째 인자 `fallback`을 더했다)
-- 반환·예외: 원래 응답, 대비 hostname의 응답(`X-Kibotos-Origin: fallback`), 또는 점검 응답. `fetchOrigin`이 던져도 점검 응답을 돌려준다.
+- 반환·예외: 원래 응답, 대비 hostname의 응답(`X-Kibotos-Origin: fallback`), 또는 점검 응답. `fetchOrigin`이 던져도 점검 응답을 돌려준다. `fallbackRequest`가 `null`을 돌려주면(요청이 `GET`, `HEAD`가 아니면) 대비 hostname을 부르지 않고 점검 응답이다. 원래 응답에는 `X-Kibotos-Origin`을 붙이지 않는다.
 - 요구사항: FR-232, FR-237, FR-248, NFR-38
 
 ##### fallbackRequest

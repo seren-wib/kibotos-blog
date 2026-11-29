@@ -37,7 +37,7 @@
 | 순서 | 조건 | 응답 |
 | --- | --- | --- |
 | 1 | 원래 경로의 응답을 받는다 (`fetch(request)`) | |
-| 2 | `fetch`가 던지거나 `isOriginDown(status)`가 참이고, `FALLBACK_ORIGINS`에 대비 hostname이 있다 (2026-11-29 추가) | 대비 hostname마다 차례로 `fetch(fallbackRequest(request, origin, key))`. 처음으로 `isOriginDown`이 거짓인 응답을 `restoreLocation`을 거치고 `X-Kibotos-Origin: fallback` 헤더를 붙여 준다 (NFR-38). 리허설은 이 헤더로 어느 노드가 답했는지 가린다 |
+| 2 | `fetch`가 던지거나 `isOriginDown(status)`가 참이고, `FALLBACK_ORIGINS`에 대비 hostname이 있으며, 요청이 `GET`이나 `HEAD`다 (2026-11-29 추가. 그 밖의 method는 `fallbackRequest`가 `null`을 돌려 3으로 간다) | 대비 hostname마다 차례로 `fetch(fallbackRequest(request, origin, key))`. 처음으로 `isOriginDown`이 거짓인 응답을 `restoreLocation`을 거치고 `X-Kibotos-Origin: fallback` 헤더를 붙여 준다 (NFR-38). 기본 경로의 응답(4)에는 이 헤더를 붙이지 않는다. 리허설은 이 헤더로 어느 노드가 답했는지 가린다 |
 | 3 | `fetch`가 던지거나 `isOriginDown(status)`가 참이다 (2026-11-29 변경. 2에서 받지 못한 경우를 포함한다) | `maintenanceResponse(request)` |
 | 4 | 그 밖 | 받은 응답 그대로 (FR-237) |
 
