@@ -1,10 +1,17 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './setup';
+
+// An installed clock follows real time until it is paused, so it starts a minute before the pause time.
+// Installed at the pause time itself, pauseAt throws "Cannot fast-forward to the past" once the clock has moved.
+async function pauseClock(page: Page) {
+  await page.clock.install({ time: new Date('2026-11-30T04:59:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-30T05:00:00Z'));
+}
 
 test('FR-144, FR-207, FR-208 boot screen covers first visit, closes on click, and stays hidden on reload', async ({
   page,
 }) => {
-  await page.clock.install({ time: new Date('2026-11-30T05:00:00Z') });
-  await page.clock.pauseAt(new Date('2026-11-30T05:00:00Z'));
+  await pauseClock(page);
   await page.goto('/kr/');
   const boot = page.locator('[data-boot-screen]');
   await expect(boot).toBeVisible();
@@ -17,8 +24,7 @@ test('FR-144, FR-207, FR-208 boot screen covers first visit, closes on click, an
 });
 
 test('FR-209 boot screen auto-closes after 1.5s', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-11-30T05:00:00Z') });
-  await page.clock.pauseAt(new Date('2026-11-30T05:00:00Z'));
+  await pauseClock(page);
   await page.goto('/kr/');
   const boot = page.locator('[data-boot-screen]');
   await expect(boot).toBeVisible();
