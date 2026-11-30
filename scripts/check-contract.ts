@@ -1,28 +1,16 @@
-// `tsx scripts/check-contract.ts --checkout <projects/kibotos-blog>` (SDD 4.9.11, FR-281).
+// `npm run check:contract` (SDD 4.9.11, FR-281). SEREN_INFRA_DIR is the seren-infra checkout.
 // Compares env names, Secret names and key names. Values are never read into the result.
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isMain } from './lib';
 import { parseYamlDocuments } from './yaml';
 
-// SDD 10.1 rows the seren-infra checkout delivers. Source constants (`NEXT_PUBLIC_GISCUS_*`)
-// and `PORT` (the image ENV) are not in that checkout, so they are not in this set.
-const EXPECTED_ENV = [
-  'BUILD_ONLY_IF_CODE_CHANGED',
-  'CLOUDFLARE_API_TOKEN',
-  'CLOUDFLARE_ZONE_ID',
-  'CONTENT_DIR',
-  'NEXT_PUBLIC_ADSENSE_CLIENT',
-  'NEXT_PUBLIC_ADSENSE_SLOT_END',
-  'NEXT_PUBLIC_CF_BEACON_TOKEN',
-  'NEXT_PUBLIC_GA_MEASUREMENT_ID',
-  'OG_CACHE_DIR',
-  'SITE_URL',
-  'WARM_ORIGIN',
-] as const;
+const SPEC = fileURLToPath(new URL('../docs/specs/sdd/10-environment.md', import.meta.url));
 
-const EXPECTED_SECRETS = ['cloudflare-purge', 'ghcr-push'] as const;
-const EXPECTED_KEYS = ['.dockerconfigjson', 'token'] as const;
+// A name is delivered by the seren-infra checkout when its 설정 위치 names a manifest.
+// `NEXT_PUBLIC_GISCUS_*` are source constants. `PORT` is the image ENV.
+const CLUSTER_PLACE = /ConfigMap|빌드 Job manifest|CronJob|SOPS Secret/;
 
 export type ContractNames = { env: string[]; secrets: string[]; keys: string[] };
 export type ContractReport = { missing: ContractNames; extra: ContractNames };
@@ -113,18 +101,44 @@ function extra(found: string[], expected: readonly string[]): string[] {
   return found.filter((name) => !want.has(name));
 }
 
+/** Env names, Secret names and key names the SDD 10.1 table gives the checkout. */
+export function expectedContract(markdown: string): ContractNames {
+  const start = markdown.indexOf('### 10.1');
+  const end = markdown.indexOf('### 10.2');
+  const section = markdown.slice(start, end < 0 ? undefined : end);
+  const env = new Set<string>();
+  const secrets = new Set<string>();
+  const keys = new Set<string>();
+  for (const line of section.split('\n')) {
+    if (!line.startsWith('|')) continue;
+    const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
+    if (cells.length < 4 || cells[0] === '이름' || cells[0].startsWith('---')) continue;
+    const [nameCell, kind, where] = cells;
+    if (kind.includes('시크릿')) {
+      for (const match of where.matchAll(/Secret `([^`]+)`/g)) secrets.add(match[1]);
+      for (const match of where.matchAll(/key `([^`]+)`/g)) keys.add(match[1]);
+    }
+    if (`${kind} ${where}`.includes('환경 변수로 두지 않는다')) continue;
+    if (!CLUSTER_PLACE.test(where)) continue;
+    // A parenthetical keeps the old name. Only the current name is the contract.
+    const name = nameCell.replace(/\([^)]*\)/g, '');
+    for (const match of name.matchAll(/`([^`]+)`/g)) env.add(match[1]);
+  }
+  return { env: [...env].sort(), secrets: [...secrets].sort(), keys: [...keys].sort() };
+}
+
 /** Names in SDD 10.1 that the checkout lacks, and names the checkout has that the table does not. */
-export function compareContract(found: ContractNames): ContractReport {
+export function compareContract(found: ContractNames, expected = expectedContract(readFileSync(SPEC, 'utf8'))): ContractReport {
   return {
     missing: {
-      env: missing(found.env, EXPECTED_ENV),
-      secrets: missing(found.secrets, EXPECTED_SECRETS),
-      keys: missing(found.keys, EXPECTED_KEYS),
+      env: missing(found.env, expected.env),
+      secrets: missing(found.secrets, expected.secrets),
+      keys: missing(found.keys, expected.keys),
     },
     extra: {
-      env: extra(found.env, EXPECTED_ENV),
-      secrets: extra(found.secrets, EXPECTED_SECRETS),
-      keys: extra(found.keys, EXPECTED_KEYS),
+      env: extra(found.env, expected.env),
+      secrets: extra(found.secrets, expected.secrets),
+      keys: extra(found.keys, expected.keys),
     },
   };
 }
@@ -143,9 +157,10 @@ function reportLines(report: ContractReport): string[] {
 
 if (isMain(import.meta)) {
   const at = process.argv.indexOf('--checkout');
-  const checkout = at >= 0 ? process.argv[at + 1] : undefined;
+  const root = process.env.SEREN_INFRA_DIR;
+  const checkout = at >= 0 ? process.argv[at + 1] : root ? path.join(root, 'projects', 'kibotos-blog') : undefined;
   if (!checkout) {
-    console.error('check:contract: pass --checkout <seren-infra projects/kibotos-blog>');
+    console.error('check:contract: set SEREN_INFRA_DIR or pass --checkout <projects/kibotos-blog>');
     process.exit(1);
   }
   const lines = reportLines(compareContract(collectContract(checkout)));

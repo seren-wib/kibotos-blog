@@ -16,7 +16,7 @@ export type EdgeApi = {
   cache: { result: { rules: ApiRule[] } };
   redirects: { result: { rules: ApiRule[] } };
   zoneSettings?: { result: { id: string; value: string | number }[] };
-  botManagement?: { result: { fight_mode?: boolean; is_robots_txt_managed?: boolean } };
+  botManagement?: { result: { fight_mode?: boolean; is_robots_txt_managed?: boolean; ai_bots_protection?: string } };
 };
 
 export type EdgeDiff = {
@@ -174,20 +174,31 @@ function argument(name: string): string | undefined {
   return index >= 0 ? process.argv[index + 1] : undefined;
 }
 
-async function fetchSnapshot(zoneId: string, token: string): Promise<EdgeApi> {
-  const headers = { Authorization: `Bearer ${token}` };
-  const get = async (suffix: string) => {
-    const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/${suffix}`, { headers });
-    if (!response.ok) throw new Error(`check:edge: Cloudflare API answered ${response.status} for ${suffix}`);
-    return response.json() as Promise<unknown>;
-  };
-  const cache = (await get('rulesets/phases/http_request_cache_settings/entrypoint')) as EdgeApi['cache'];
-  const redirects = (await get('rulesets/phases/http_request_dynamic_redirect/entrypoint')) as EdgeApi['redirects'];
+async function getJson(fetchFn: typeof fetch, zoneId: string, token: string, suffix: string): Promise<unknown> {
+  const response = await fetchFn(`https://api.cloudflare.com/client/v4/zones/${zoneId}/${suffix}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error(`check:edge: Cloudflare API answered ${response.status} for ${suffix}`);
+  const body = (await response.json()) as { success?: boolean };
+  if (body.success === false) throw new Error(`check:edge: Cloudflare API rejected ${suffix}`);
+  return body;
+}
+
+/** Cache and redirect rulesets. `fetchFn` is the only HTTP call. Errors name the path suffix, not the zone or token. */
+export async function readEdgeRules(fetchFn: typeof fetch, zoneId: string, token: string): Promise<Pick<EdgeApi, 'cache' | 'redirects'>> {
+  const cache = (await getJson(fetchFn, zoneId, token, 'rulesets/phases/http_request_cache_settings/entrypoint')) as EdgeApi['cache'];
+  const redirects = (await getJson(fetchFn, zoneId, token, 'rulesets/phases/http_request_dynamic_redirect/entrypoint')) as EdgeApi['redirects'];
   cache.result.rules ??= [];
   redirects.result.rules ??= [];
-  const zoneSettings = (await get('settings')) as EdgeApi['zoneSettings'];
-  const botManagement = (await get('bot_management')) as EdgeApi['botManagement'];
-  return { cache, redirects, zoneSettings, botManagement };
+  return { cache, redirects };
+}
+
+/** Rulesets plus zone settings and bot management. A live call uses this only from `main`. */
+export async function readEdgeApi(fetchFn: typeof fetch, zoneId: string, token: string): Promise<EdgeApi> {
+  const rules = await readEdgeRules(fetchFn, zoneId, token);
+  const zoneSettings = (await getJson(fetchFn, zoneId, token, 'settings')) as EdgeApi['zoneSettings'];
+  const botManagement = (await getJson(fetchFn, zoneId, token, 'bot_management')) as EdgeApi['botManagement'];
+  return { ...rules, zoneSettings, botManagement };
 }
 
 function printDiffs(diffs: EdgeDiff[]) {
@@ -211,9 +222,13 @@ async function main() {
       console.error('check:edge: set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID, or pass --fixture');
       process.exit(1);
     }
-    api = await fetchSnapshot(zoneId, token);
+    api = await readEdgeApi(fetch, zoneId, token);
   }
   const diffs = [...compareEdgeRules(list, api, hostname), ...compareZoneSettings(list, api)];
+  const aiBots = api.botManagement?.result.ai_bots_protection;
+  if (aiBots !== undefined && aiBots !== 'disabled') {
+    console.error(`check:edge: AI bot blocking is on (${aiBots}). It is not a required value.`);
+  }
   if (diffs.length) {
     printDiffs(diffs);
     process.exit(1);
