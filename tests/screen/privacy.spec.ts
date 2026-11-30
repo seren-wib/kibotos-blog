@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './setup';
 
 test.describe('privacy policy without JS', () => {
   test.use({ javaScriptEnabled: false });

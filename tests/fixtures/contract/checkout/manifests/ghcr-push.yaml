@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ghcr-push
+type: kubernetes.io/dockerconfigjson
+stringData:
+  ".dockerconfigjson": "{}"

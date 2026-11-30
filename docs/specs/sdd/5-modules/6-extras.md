@@ -176,7 +176,8 @@ shell script와 빌드 Job 안에서 도는 script라 함수 대신 명령으로
 | `deploy/build/content-hash.mjs` | 콘텐츠 폴더의 hash7. 같은 내용이면 같은 값 | FR-273 |
 | `deploy/build/build.sh` | 빌드 Job 4 ~ 5단계: `npm ci`, `npm run build`, `static-own.txt`, `npm prune`, 직전 image 둘 정하기 | FR-272, FR-276, NFR-6 |
 | `deploy/build/merge-static.mjs` | 직전 image의 `static-own.txt`에 적힌 파일을 덮어쓰지 않고 복사 | FR-276 |
-| `deploy/build/image.sh` | 빌드 Job 6단계: BuildKit으로 image를 만들고 tag와 `latest-build`로 push | FR-272 |
+| `deploy/build/image.sh` | 빌드 Job 6단계: BuildKit으로 image를 만들어 작업 폴더에 OCI tar로 남긴다. push하지 않고 Secret `ghcr-push`를 받지 않는다 (2026-11-30 정정. 이전에는 6단계가 image를 만들고 tag와 `latest-build`로 push한다고 적었다) | FR-272 |
+| `deploy/build/push.sh` | 빌드 Job 7단계: 6단계의 OCI tar를 tag와 `latest-build`로 GHCR에 push한다. Secret `ghcr-push`는 이 단계만 받는다 (2026-11-30 추가) | FR-272, NFR-42 |
 | `deploy/purge-and-warm.mjs` | cache 비우기 Job: zone cache 전부 비우기, 사이트맵 주소와 데이터 파일 받기 (4.9.9) | FR-277 |
 | `scripts/check-contract.ts` | seren-infra `projects/kibotos-blog/`의 env, Secret 이름과 10절 표 대조 (4.9.11) | FR-281 |
 | `scripts/check-edge.ts` | Cloudflare API로 받은 블로그 hostname의 규칙과 zone 값을 `deploy/cloudflare.yaml`과 대조 (4.9.3). 시험용 hostname의 규칙은 hostname 조건을 뺀 나머지로 대조한다 (2026-11-30 추가) | FR-287, NFR-43, NFR-45 (2026-11-30 추가) |

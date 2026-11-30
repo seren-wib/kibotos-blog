@@ -1,0 +1,9 @@
+# Fixture checkout shaped like seren-infra projects/kibotos-blog (SDD 4.9.11).
+# No env name, Secret name or key lives here, so the contract check must not invent one.
+namespace: kibotos-blog
+route:
+  port: 3000
+  accessLog: false
+  l7Flow: false
+image:
+  name: ghcr.io/example/blog

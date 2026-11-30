@@ -6,6 +6,8 @@ import { Analytics } from '@/shell/Analytics';
 import { bootInitScript } from '@/shell/boot';
 import { BootScreen } from '@/shell/BootScreen';
 import { getShellData } from '@/shell/builtData';
+import { ConsentCard } from '@/shell/ConsentCard';
+import { ConsentProvider } from '@/shell/ConsentProvider';
 import { Desktop } from '@/shell/Desktop';
 import { ShellProvider } from '@/shell/ShellProvider';
 import { ShellWindows } from '@/shell/ShellWindows';
@@ -45,12 +47,15 @@ export default async function LocaleLayout({
         <SceneProvider>
           <Backdrop />
           <ShellProvider data={data}>
-            <ShellWindows windowSlot={window}>
-              <TopBar />
-              <Desktop />
-              {children}
-              <Taskbar />
-            </ShellWindows>
+            <ConsentProvider>
+              <ShellWindows windowSlot={window}>
+                <TopBar />
+                <Desktop />
+                {children}
+                <Taskbar />
+                <ConsentCard />
+              </ShellWindows>
+            </ConsentProvider>
           </ShellProvider>
         </SceneProvider>
         <BootScreen />

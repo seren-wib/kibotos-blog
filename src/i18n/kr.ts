@@ -73,6 +73,7 @@ export const kr: Dictionary = {
     translated: '한국어 글의 번역본',
     original: '원문 보기',
     comments: '댓글',
+    ad: '광고',
   },
   ai: { label: 'AI 생성', title: '이 글은 AI가 작성하고 사람이 검토했어요' },
   postTable: {
@@ -228,5 +229,11 @@ export const kr: Dictionary = {
     open: '열기',
     copyLink: '링크 복사',
     properties: '속성',
+  },
+  consent: {
+    purpose: '방문 분석과 광고에 쿠키를 써도 될까요?',
+    details: '자세히 보기',
+    reject: '거부',
+    accept: '수락',
   },
 };
