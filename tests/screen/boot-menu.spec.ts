@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 test('FR-144, FR-207, FR-208 boot screen covers first visit, closes on click, and stays hidden on reload', async ({
   page,
 }) => {
-  await page.clock.install();
+  await page.clock.install({ time: new Date('2026-11-30T05:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-30T05:00:00Z'));
   await page.goto('/kr/');
   const boot = page.locator('[data-boot-screen]');
   await expect(boot).toBeVisible();
@@ -16,13 +17,14 @@ test('FR-144, FR-207, FR-208 boot screen covers first visit, closes on click, an
 });
 
 test('FR-209 boot screen auto-closes after 1.5s', async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: new Date('2026-11-30T05:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-30T05:00:00Z'));
   await page.goto('/kr/');
   const boot = page.locator('[data-boot-screen]');
   await expect(boot).toBeVisible();
-  await page.clock.runFor(1400);
+  await page.clock.fastForward(1400);
   await expect(boot).toBeVisible();
-  await page.clock.runFor(200);
+  await page.clock.fastForward(200);
   await expect(boot).toBeHidden();
 });
 
@@ -49,9 +51,9 @@ test('FR-145, FR-216, FR-220 desktop right-click stays in viewport and window ri
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/kr/');
 
-  // Minimize all windows so desktop bottom-right is unobstructed.
+  // Minimize all windows so desktop bottom-right is unobstructed, and click away from the notice bubble.
   await page.getByRole('button', { name: '홈', exact: true }).click();
-  await page.locator('[data-desktop]').click({ button: 'right', position: { x: 1260, y: 630 } });
+  await page.locator('[data-desktop]').click({ button: 'right', position: { x: 1260, y: 560 } });
 
   const menu = page.locator('.context-menu');
   await expect(menu).toBeVisible();
