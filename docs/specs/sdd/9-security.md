@@ -36,6 +36,7 @@
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | NFR-29 |
 | `X-Frame-Options` | `DENY` | NFR-29 |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | 옛 블로그와 같다 |
+| `Access-Control-Allow-Origin` (`/static/giscus/:path*` 한정, 2026-12-01 추가) | `*` | `giscus.app` iframe이 사용자 정의 테마 CSS를 읽어 갈 수 있게 허용한다 (FR-72, FR-111) |
 
 `includeSubDomains`는 archive.kibotos.dev에도 걸린다. archive도 HTTPS로만 열리므로 문제가 없다.
 

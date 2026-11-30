@@ -65,7 +65,7 @@ type PostMeta = {
   - 머리: 제목, 정보 줄(카테고리, 난이도 칩, 발행일, `lastmod`가 있으면 수정일, AI 글이면 "AI 생성" 칩) (FR-57, FR-58, FR-174). 칩의 `title`은 사전의 설명 문구다 (FR-187, 2026-11-29 추가). 영어 글이면 번역본 띠와 같은 slug의 한국어 글 링크가 붙는다 (FR-106).
   - 본문: 콘텐츠 파이프라인이 컴파일한 mdx. 코드 블록은 빌드 때 구문 강조가 끝난 HTML이다 (FR-62). 파일 이름이 있으면 블록 위에 탭으로 그린다 (FR-157). 수식은 빌드 때 KaTeX 마크업이 된다 (FR-64). 표는 가로 스크롤 상자로 감싼다 (FR-65). 이미지는 `/static/images/...` 그대로 `<img loading="lazy">`로 낸다 (FR-66). `SortVisualizer`, `SqlPlayground`는 mdx 컴포넌트 표에 등록한 client component다 (FR-67).
   - 꼬리: 장 순서로 이전 글과 다음 글 링크가 있다 (FR-71). 그 아래에 댓글 자리가 있다.
-- 응답: 본문 단은 `max-width: 72ch`이고 창 본문 영역의 가운데에 놓인다. 목차는 그 영역 밖 왼쪽 열에 고정된다. 글 창의 스크롤 영역은 grid 두 열(목차 열, 본문 영역)이고 본문 영역 안에서 본문 단에 `margin-inline: auto`를 준다. 창을 최대화해도 본문이 왼쪽에 붙지 않는다 (FR-186).
+- 응답: 본문 단은 기본 상태에서 `max-width: 72ch`이고, 데스크톱(폭 641px 이상)에서 창을 최대화하면 `max-width: 110ch`, `padding: 32px 56px`, 본문 `16px`(제목 `30px`, 헤딩 `16px`, 코드 `14px`)로 넓어지며 창 본문 영역의 가운데에 놓인다. 목차는 그 영역 밖 왼쪽 열에 고정된다. 글 창의 스크롤 영역은 grid 두 열(목차 열, 본문 영역)이고 본문 영역 안에서 본문 단에 `margin-inline: auto`를 준다. 창을 최대화해도 본문이 왼쪽에 붙지 않는다 (FR-186. 2026-12-01 변경, PR #105. 이전에는 창을 최대화해도 `max-width: 72ch`라고 적었다).
 - 오류: mdx 컴파일이 실패하면 빌드가 실패한다 (NFR-6).
 
 브라우저에서 붙는 동작은 client component 셋이다.
@@ -91,7 +91,7 @@ type PostMeta = {
 - 입력: 글 주소, 화면 모드.
 - 처리: 댓글 자리가 `IntersectionObserver`에 걸리면 그때 giscus를 그린다 (FR-73). giscus는 `client.js` script가 아니라 npm `@giscus/react` 컴포넌트로 그린다. 창마다 컴포넌트 하나가 자기 자리에 iframe을 하나 만든다. `client.js`는 문서에서 첫 `.giscus` 요소를 찾아 iframe을 붙이므로(`document.querySelector(".giscus")`, 2026-11-29 `giscus.app/client.js`를 읽어 확인) 글 창이 둘 열리면 둘째 댓글이 첫 창에 붙는다. 설정은 옛 레포의 Discussions, 찾는 낱말은 그 창의 글 주소에서 맨 앞 `/`를 뗀 문자열이다. `client.js`의 pathname mapping도 `location.pathname`에서 맨 앞 `/`를 떼고 확장자만 지운 값을 쓰므로 낱말이 같고 기존 댓글이 그대로 붙는다 (FR-72). (2026-11-29 변경. 이전에는 giscus script를 넣는다고 적었다)
 - 댓글을 쓰려고 GitHub에 로그인한 방문자는 giscus가 이 사이트의 localStorage에 `giscus-session`을 남긴다(`client.js`에서 확인. `@giscus/react`도 같은 세션을 쓰는지는 확인 전이다). DR-12와 어긋나므로 12.2에 미결로 둔다.
-- 응답: 화면 모드가 바뀌면 giscus iframe에 `postMessage`로 테마를 보낸다 (FR-111).
+- 응답: 화면 모드가 바뀌면 giscus iframe에 `postMessage`로 테마를 보낸다 (FR-111). 테마 값은 `${location.origin}/static/giscus/${mode}.css`이며, `/static/giscus/:path*` 응답에 `Access-Control-Allow-Origin: *` 헤더를 붙여 giscus iframe이 사용자 정의 테마 CSS를 받아 간다 (2026-12-01 추가, PR #105).
 - 오류: giscus가 뜨지 않으면 댓글 자리는 비어 있고 글은 그대로 읽힌다.
 
 #### 4.3.8 미리 받기 (NFR-2)

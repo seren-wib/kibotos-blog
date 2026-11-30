@@ -49,7 +49,7 @@
 
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
-| `PostView` | server component. 머리, 본문(72ch, 가운데), 이전·다음 | FR-57, FR-58, FR-71, FR-106, FR-174, FR-186 |
+| `PostView` | server component. 머리, 본문(기본 72ch·데스크톱 최대화 110ch/16px, 가운데, 2026-12-01 변경, PR #105), 이전·다음 | FR-57, FR-58, FR-71, FR-106, FR-174, FR-186 |
 | `Toc` | 목차, 스크롤, 지금 섹션 강조 | FR-59 ~ FR-61 |
 | `CopyButton` | 코드 복사 | FR-63 |
 | `TermPopover` | 용어 링크 클릭을 받아 팝업을 띄운다 | FR-68 ~ FR-70 |
