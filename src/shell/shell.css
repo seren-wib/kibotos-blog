@@ -199,7 +199,7 @@
 .notice-bubble {
   position: fixed;
   right: 8px;
-  bottom: calc(var(--taskbar-height) + 8px);
+  bottom: calc(var(--taskbar-height) + 8px + var(--consent-card-height, 0px));
   z-index: 1001;
   display: flex;
   align-items: center;
@@ -404,4 +404,48 @@ html[data-boot] .boot-screen {
 .menu-sub-left {
   left: auto;
   right: 100%;
+}
+
+/* Consent card (SDD 7.20, 4.10.12). Face and a 2px border, not a window frame. No backdrop. */
+.consent-card {
+  position: fixed;
+  z-index: 1000;
+  right: 8px;
+  bottom: calc(var(--taskbar-height) + 8px);
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 16px));
+  padding: 8px;
+  background: var(--face);
+  color: var(--ink);
+  border: var(--border-width) solid var(--line);
+}
+
+.consent-card p {
+  margin: 0 0 8px;
+}
+
+.consent-card a {
+  color: inherit;
+}
+
+.consent-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.consent-card-actions button {
+  width: 72px;
+  padding: 4px 0;
+  background: var(--face);
+  color: inherit;
+  border: var(--border-width) solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .consent-card {
+    left: 0;
+    right: 0;
+    width: auto;
+  }
 }

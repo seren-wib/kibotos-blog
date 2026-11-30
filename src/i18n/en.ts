@@ -77,6 +77,7 @@ export const en: Dictionary = {
     translated: 'Translated from Korean',
     original: 'Read the original',
     comments: 'Comments',
+    ad: 'Advertisement',
   },
   ai: { label: 'AI-generated', title: 'Written by AI, reviewed by a person' },
   postTable: {
@@ -232,5 +233,11 @@ export const en: Dictionary = {
     open: 'Open',
     copyLink: 'Copy link',
     properties: 'Properties',
+  },
+  consent: {
+    purpose: 'May we use cookies for analytics and ads?',
+    details: 'See details',
+    reject: 'Reject',
+    accept: 'Accept',
   },
 };

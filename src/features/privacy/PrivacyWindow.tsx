@@ -2,11 +2,17 @@
 import { collected } from '../../data/privacy/collected';
 import { PRIVACY_UPDATED, privacyPolicy } from '../../data/privacy/policy';
 import { SITE } from '../../data/site';
+import { clearConsent, reloadDocument } from '../../shell/consent';
 import { useShellData } from '../../shell/ShellProvider';
 import './privacy.css';
 
+function chooseConsentAgain() {
+  clearConsent(window.localStorage);
+  reloadDocument();
+}
+
 /**
- * Privacy policy window (SDD 4.10.11, 5.6.10, FR-249 ~ FR-254, FR-268).
+ * Privacy policy window (SDD 4.10.11, 5.6.10, FR-249 ~ FR-254, FR-261, FR-268).
  * Renders the full policy and the table generated from `collected.ts` directly in server HTML
  * when entered at `/<locale>/privacy/`, and inside the window manager when opened from the shell.
  */
@@ -59,6 +65,13 @@ export function PrivacyWindow() {
               <a href={SITE.adsSettingsUrl} target="_blank" rel="noopener noreferrer">
                 {doc.adsLinkLabel}
               </a>
+            </p>
+          )}
+          {section.includeResetConsent && (
+            <p>
+              <button type="button" onClick={chooseConsentAgain}>
+                {doc.resetConsentLabel}
+              </button>
             </p>
           )}
         </section>

@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { type Page, type Request } from '@playwright/test';
+import { expect, test } from './setup';
 
 // STP 4.2 and 4.4, the playground window and the two post embeds. Runs against `next start` of the fixture build.
 const win = (page: Page) => page.locator('section.window[data-window-id="playground"]');

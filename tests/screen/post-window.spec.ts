@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './setup';
 
 // STP 4.2, the post window rows. Runs against `next start` of the fixture build.
 const BASE = '/kr/blog/cs-fundamentals/data-structures';

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './setup';
 
 // STP 4.1, the shell rows. Runs against `next start` of the fixture build.
 
