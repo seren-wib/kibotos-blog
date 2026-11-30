@@ -77,6 +77,7 @@ export const en: Dictionary = {
     translated: 'Translated from Korean',
     original: 'Read the original',
     comments: 'Comments',
+    ad: 'Advertisement',
   },
   ai: { label: 'AI-generated', title: 'Written by AI, reviewed by a person' },
   postTable: {
