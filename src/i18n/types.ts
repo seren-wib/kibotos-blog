@@ -226,4 +226,11 @@ export type Dictionary = {
     copyLink: string;
     properties: string;
   };
+  /** Consent card (SDD 7.20, FR-255, FR-256). */
+  consent: {
+    purpose: string;
+    details: string;
+    reject: string;
+    accept: string;
+  };
 };

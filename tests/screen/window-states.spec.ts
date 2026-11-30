@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { type Page, type Route } from '@playwright/test';
+import { expect, test } from './setup';
 
 // STP 4, SDD 4.1.2, 4.1.6, 7.12. The 404 dialog, the loading pane and the fetch error of a route
 // window, and the window layer between the top bar and the taskbar. Runs against `next start` of

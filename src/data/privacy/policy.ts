@@ -12,6 +12,8 @@ export type PolicySection = {
   includeTable?: boolean;
   /** Inserts the Google Ads Settings link after the paragraphs (FR-252). */
   includeAdsLink?: boolean;
+  /** Inserts the button that clears the stored consent choice (FR-261). */
+  includeResetConsent?: boolean;
 };
 
 export type PrivacyPolicyDoc = {
@@ -19,6 +21,8 @@ export type PrivacyPolicyDoc = {
   updatedLabel: string;
   tableHeaders: { tool: string; data: string; where: string; purpose: string; consent: string };
   adsLinkLabel: string;
+  /** Button in the cookies section that clears the stored choice (FR-261). */
+  resetConsentLabel: string;
   sections: PolicySection[];
 };
 
@@ -34,6 +38,7 @@ export const privacyPolicy: Record<Locale, PrivacyPolicyDoc> = {
       consent: '동의',
     },
     adsLinkLabel: 'Google 광고 설정 (https://www.google.com/settings/ads)',
+    resetConsentLabel: '동의 다시 선택',
     sections: [
       {
         id: 'collected',
@@ -82,6 +87,7 @@ export const privacyPolicy: Record<Locale, PrivacyPolicyDoc> = {
           '이 사이트는 동의한 방문자에게만 Google Analytics 4와 Google AdSense 쿠키를 사용합니다. 동의를 거부하거나 아직 선택하지 않은 방문자에게는 해당 script를 불러오지 않으며 광고·분석 쿠키를 쓰지 않습니다.',
           '브라우저 설정에서 쿠키 저장을 거부하거나 이미 저장된 쿠키와 사이트 데이터를 언제든 삭제할 수 있습니다.',
         ],
+        includeResetConsent: true,
       },
       {
         id: 'transfers',
@@ -125,6 +131,7 @@ export const privacyPolicy: Record<Locale, PrivacyPolicyDoc> = {
       consent: 'Consent',
     },
     adsLinkLabel: 'Google Ads Settings (https://www.google.com/settings/ads)',
+    resetConsentLabel: 'Choose consent again',
     sections: [
       {
         id: 'collected',
@@ -173,6 +180,7 @@ export const privacyPolicy: Record<Locale, PrivacyPolicyDoc> = {
           'Google Analytics 4 and Google AdSense cookies are used only after you accept consent. If you have not accepted or have rejected consent, neither script is loaded and no analytics or ad cookies are set.',
           'You can also block or delete cookies and site storage at any time in your browser settings.',
         ],
+        includeResetConsent: true,
       },
       {
         id: 'transfers',

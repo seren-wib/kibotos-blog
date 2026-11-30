@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './setup';
 
 test('FR-144, FR-207, FR-208 boot screen covers first visit, closes on click, and stays hidden on reload', async ({
   page,

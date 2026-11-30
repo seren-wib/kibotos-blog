@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './setup';
 
 test('FR-142, FR-143, FR-191, FR-194, FR-195, FR-197, FR-198, FR-200 unread bell, bubble and notices window', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-30T05:00:00Z'));

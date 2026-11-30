@@ -230,4 +230,10 @@ export const kr: Dictionary = {
     copyLink: '링크 복사',
     properties: '속성',
   },
+  consent: {
+    purpose: '방문 분석과 광고에 쿠키를 써도 될까요?',
+    details: '자세히 보기',
+    reject: '거부',
+    accept: '수락',
+  },
 };
