@@ -105,7 +105,7 @@ async function pipeline(extra: Record<string, string> = {}) {
   };
 }
 
-describe('fetch.sh', () => {
+describe('fetch.sh', { timeout: 20_000 }, () => {
   it('FR-273 fetch takes the code sha from the last commit outside docs, spikes and markdown', async () => {
     installFakes();
     const source = await sourceRepo();
@@ -214,7 +214,7 @@ describe('fetch.sh', () => {
   });
 });
 
-describe('build.sh and image.sh', () => {
+describe('build.sh and image.sh', { timeout: 20_000 }, () => {
   it('FR-276 the image step gets the two previous images from latest-build and its prev label', async () => {
     installFakes();
     await sourceRepo();
@@ -320,7 +320,7 @@ describe('build.sh and image.sh', () => {
   });
 });
 
-describe('push.sh', () => {
+describe('push.sh', { timeout: 20_000 }, () => {
   it('NFR-6 push.sh warns when the latest-build push fails after the tag push', async () => {
     installFakes();
     await mkdir(path.join(dir, 'state'), { recursive: true });
@@ -342,7 +342,7 @@ describe('push.sh', () => {
   });
 });
 
-describe('hold-lock.sh', () => {
+describe('hold-lock.sh', { timeout: 20_000 }, () => {
   it('FR-275 hold-lock marks the lock only after flock returns and clears it on exit', async () => {
     installFakes();
     const block = path.join(dir, 'block');

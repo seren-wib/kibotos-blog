@@ -25,8 +25,17 @@ export function withFakes(fakeDir: string): string {
   return process.platform === 'win32' ? `${fakeDir};${current}` : `${fakeDir}:${current}`;
 }
 
+// Git Bash puts /usr/bin ahead of the PATH we pass in, which hides the date and sleep
+// fakes behind the real commands. Prepend again after bash has started.
+function bashCommand(script: string, env: Record<string, string>): string[] {
+  const envPath = env.PATH ?? '';
+  const sep = envPath.includes(';') ? ';' : ':';
+  const bin = bashPath(envPath.split(sep)[0] ?? '');
+  return ['-c', 'export PATH="$1:$PATH"; shift; exec bash "$1"', 'run', bin, bashPath(script)];
+}
+
 export function runBash(script: string, env: Record<string, string>) {
-  const result = spawnSync(bash, [bashPath(script)], {
+  const result = spawnSync(bash, bashCommand(script, env), {
     env: { ...process.env, ...env, PATH: env.PATH, Path: env.PATH },
     encoding: 'utf8',
     timeout: 20_000,
@@ -41,7 +50,7 @@ export function runBash(script: string, env: Record<string, string>) {
 
 // A background bash script. The caller stops it by the script's own release file, then `stop`.
 export function startBash(script: string, env: Record<string, string>): ChildProcess {
-  return spawn(bash, [bashPath(script)], {
+  return spawn(bash, bashCommand(script, env), {
     env: { ...process.env, ...env, PATH: env.PATH, Path: env.PATH },
   });
 }

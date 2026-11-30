@@ -35,7 +35,9 @@ case "$cmd" in
   export)
     if [[ -n "\${CRANE_LAYER_TAR:-}" && -f "$CRANE_LAYER_TAR" ]]; then
       cat "$CRANE_LAYER_TAR"
-      exit 0
+    else
+      # An empty tar, so a step that exports a labelled image still extracts.
+      dd if=/dev/zero bs=512 count=2 2>/dev/null
     fi
     exit 0
     ;;
@@ -114,9 +116,13 @@ exit 1
 `,
   date: `#!/usr/bin/env bash
 if [[ "$*" == *"+%s"* ]]; then
-  n=$(cat "\${DATE_TICK:?}")
-  echo $(( \${DATE_BASE:-1000000000} + n ))
-  echo $((n + \${DATE_STEP:-1})) > "$DATE_TICK"
+  if [[ -n "\${DATE_TICK:-}" ]]; then
+    n=$(cat "$DATE_TICK")
+    echo $(( \${DATE_BASE:-1000000000} + n ))
+    echo $((n + \${DATE_STEP:-1})) > "$DATE_TICK"
+    exit 0
+  fi
+  echo "\${DATE_BASE:-1000000000}"
   exit 0
 fi
 echo "20261130120000"
