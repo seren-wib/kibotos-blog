@@ -6,8 +6,10 @@ import type { Post, PostMeta } from '../../content/types';
 import { getDictionary } from '../../i18n';
 import { WindowLink } from '../../windows/WindowLink';
 import { AiChip } from '../posts/AiChip';
+import { AdSlot } from './AdSlot';
 import { Comments } from './Comments';
 import { mdxComponents } from './mdxComponents';
+import { PostScrollDepth } from './PostScrollDepth';
 import { TermPopover } from './TermPopover';
 import { Toc } from './Toc';
 // KaTeX draws each formula twice, MathML for screen readers and HTML for the eye; its stylesheet
@@ -41,6 +43,7 @@ export async function PostView({ post }: { post: Post }) {
     <div className="post" lang={post.locale === 'kr' ? 'ko' : 'en'}>
       <Toc headings={headings} locale={post.locale} />
       <article className="post-main">
+        <PostScrollDepth location={post.path} />
         {post.locale === 'en' && post.hasTranslation && (
           <p className="post-translation" data-field="translation">
             <span>{t.translated}</span>
@@ -75,6 +78,7 @@ export async function PostView({ post }: { post: Post }) {
         <TermPopover locale={post.locale}>
           <Content components={mdxComponents(post.locale)} />
         </TermPopover>
+        <AdSlot locale={post.locale} />
         <nav className="post-neighbors" aria-label={t.neighbors}>
           <Neighbor post={prev} side="prev" label={t.prev} />
           <Neighbor post={next} side="next" label={t.next} />

@@ -74,6 +74,8 @@ export type Dictionary = {
     original: string;
     /** Comment slot (FR-72). */
     comments: string;
+    /** Label above the ad slot (FR-228). */
+    ad: string;
   };
   /** The "AI-generated" chip of the tables and the post window head (FR-173, FR-174, FR-187). */
   ai: { label: string; title: string };
