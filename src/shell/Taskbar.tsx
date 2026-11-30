@@ -77,6 +77,7 @@ export function Taskbar() {
         <div className="taskbar-main">
           {button('home', dict.taskbar.home, false, () => dispatch({ type: 'minimizeAll' }))}
           {MAIN.map((kind) => button(kind, dict.taskbar[kind], active?.id === kind, () => click(kind)))}
+          {button('notices', dict.taskbar.notices, active?.id === 'notices', () => click('notices'))}
         </div>
         {state.windows
           .filter((w) => OWN_BUTTON.has(w.kind))

@@ -10,7 +10,7 @@ const SITE_IMAGE = '/logo.png';
 // The hreflang of each locale (FR-122).
 export const HREFLANG = { kr: 'ko', en: 'en' } as const satisfies Record<Locale, string>;
 
-export type PageKind = 'home' | 'parent' | 'category' | 'post' | 'tool' | 'search';
+export type PageKind = 'home' | 'parent' | 'category' | 'post' | 'tool' | 'search' | 'notices';
 
 export function absoluteUrl(path: string): string {
   return `${siteUrl()}${path}`;
@@ -50,7 +50,7 @@ export function pageMetadata(input: {
       images: [{ url: absoluteUrl(SITE_IMAGE) }],
     },
     ...(kind === 'post' && { twitter: { card: 'summary_large_image' } }),
-    // Search results stay out of the index (DR-11).
-    ...(kind === 'search' && { robots: { index: false, follow: true } }),
+    // Search results and notices stay out of the index (DR-11).
+    ...((kind === 'search' || kind === 'notices') && { robots: { index: false, follow: true } }),
   };
 }

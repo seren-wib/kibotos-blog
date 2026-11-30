@@ -3,6 +3,7 @@ import path from 'node:path';
 import { match } from 'path-to-regexp';
 import { getGlossary } from '../src/content/glossary';
 import { compilePost } from '../src/content/mdx';
+import { getNotices } from '../src/content/notices';
 import { _contentDir, loadPosts } from '../src/content/posts';
 import { getTree } from '../src/content/tree';
 import { ContentCheckError, formatError, LOCALES, type ContentError, type Post } from '../src/content/types';
@@ -13,7 +14,7 @@ const IMAGE_REF = /\/static\/images\/[^\s)"'>]+/g;
 // Site links in a body: markdown links and href attributes that start with a locale (SDD 4.7.6).
 const SITE_LINK = /\]\((\/(?:kr|en)(?:\/[^\s)]*)?)\)|href="(\/(?:kr|en)(?:\/[^"]*)?)"/g;
 // Client window pages (SDD 5.5.1). Any one language under playground/ is a built page too.
-const CLIENT_PAGES = ['posts', 'glossary', 'about', 'rss', 'search', 'playground'];
+const CLIENT_PAGES = ['posts', 'glossary', 'about', 'rss', 'search', 'playground', 'notices'];
 const PLAYGROUND_LANG = /^\/(kr|en)\/playground\/[^/]+\/$/;
 
 const legacySources = legacyRedirects().map((rule) => match(rule.source, { decode: (x: string) => x }));
@@ -68,6 +69,8 @@ export async function collectErrors(): Promise<ContentError[]> {
   // Frontmatter values and types (FR-170, DR-7), duplicate slugs (FR-171).
   const { posts, errors: postErrors } = await loadPosts();
   errors.push(...postErrors);
+  // Notices frontmatter and start/end ranges (FR-204, FR-205).
+  for (const locale of LOCALES) await gather(() => getNotices(locale), errors, `notices/${locale}`);
   // Glossary lines (FR-137).
   let glossaryOk = true;
   await gather(

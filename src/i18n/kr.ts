@@ -194,4 +194,10 @@ export const kr: Dictionary = {
     email: '이메일',
     rss: 'RSS',
   },
+  notices: {
+    bell: '공지사항',
+    bellUnread: '공지사항, 새 공지 있음',
+    empty: '공지가 없어요',
+    types: { maintenance: '점검', update: '업데이트' },
+  },
 };

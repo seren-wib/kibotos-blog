@@ -186,4 +186,11 @@ export type Dictionary = {
     email: string;
     rss: string;
   };
+  /** The notices window, tray bell and bubble (SDD 4.10.3, 4.10.4). */
+  notices: {
+    bell: string;
+    bellUnread: string;
+    empty: string;
+    types: { maintenance: string; update: string };
+  };
 };

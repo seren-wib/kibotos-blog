@@ -51,6 +51,21 @@ export type CategoryNode = {
   children: { key: string; label: string; count: number; path: string }[];
 };
 
+export type NoticeType = 'maintenance' | 'update';
+
+export type NoticeFrontmatter = {
+  title: string;
+  date: string;
+  type: NoticeType;
+  start: string | null;
+  end: string | null;
+};
+
+export type Notice = NoticeFrontmatter & {
+  id: string;
+  html: string;
+};
+
 export type ContentError = { file: string; line?: number; message: string };
 
 export const formatError = (e: ContentError) => `${e.file}${e.line ? `:${e.line}` : ''} ${e.message}`;

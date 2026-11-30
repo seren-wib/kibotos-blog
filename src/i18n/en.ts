@@ -198,4 +198,10 @@ export const en: Dictionary = {
     email: 'Email',
     rss: 'RSS',
   },
+  notices: {
+    bell: 'Notices',
+    bellUnread: 'Notices, new notice',
+    empty: 'No notices yet',
+    types: { maintenance: 'Maintenance', update: 'Update' },
+  },
 };
