@@ -206,4 +206,22 @@ export type Dictionary = {
     address: string;
     posts: string;
   };
+  /** Desktop and icon right-click menus (SDD 4.10.6, FR-145, FR-146). */
+  contextMenu: {
+    desktop: string;
+    icon: string;
+    refresh: string;
+    sortIcons: string;
+    sortName: string;
+    sortDefault: string;
+    showDesktop: string;
+    theme: string;
+    languages: string;
+    notices: string;
+    rss: string;
+    aboutSite: string;
+    open: string;
+    copyLink: string;
+    properties: string;
+  };
 };

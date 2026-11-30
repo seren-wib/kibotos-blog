@@ -3,6 +3,8 @@ import { LOCALES, type Locale } from '@/content/types';
 import { Backdrop } from '@/scene/Backdrop';
 import { SceneProvider } from '@/scene/SceneProvider';
 import { Analytics } from '@/shell/Analytics';
+import { bootInitScript } from '@/shell/boot';
+import { BootScreen } from '@/shell/BootScreen';
 import { getShellData } from '@/shell/builtData';
 import { Desktop } from '@/shell/Desktop';
 import { ShellProvider } from '@/shell/ShellProvider';
@@ -37,6 +39,7 @@ export default async function LocaleLayout({
     <html lang={locale === 'kr' ? 'ko' : 'en'} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: bootInitScript() }} />
       </head>
       <body>
         <SceneProvider>
@@ -50,6 +53,7 @@ export default async function LocaleLayout({
             </ShellWindows>
           </ShellProvider>
         </SceneProvider>
+        <BootScreen />
         <Analytics />
       </body>
     </html>
