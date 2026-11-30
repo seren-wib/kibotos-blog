@@ -39,6 +39,20 @@ describe('collectErrors', () => {
     );
   });
 
+  it('FR-66 collectErrors ignores backtick image examples and still reports a missing file', async () => {
+    const body = [
+      '경로는 `public/static/images/<slug>/<name>.svg`다.',
+      '저장은 `public/static/images/<slug>/`.',
+      '블로그 레포의 `public/static/images/` grep이다.',
+      '![x](/static/images/missing.png)',
+    ].join('\n\n');
+    process.env.CONTENT_DIR = brokenCopy({ 'blog/kr/side-projects/skills/examples.mdx': post('Examples', body) });
+    const images = (await collectErrors()).filter(
+      (e) => e.file === 'blog/kr/side-projects/skills/examples.mdx' && e.message.includes('image not in'),
+    );
+    expect(images.map((e) => e.message)).toEqual(['image not in the content folder: /static/images/missing.png']);
+  });
+
   it('NFR-20 collectErrors reports site links that are neither built nor a legacy redirect source', async () => {
     const links = [
       '[a](/kr/blog/dev/git/git-rebase/)',
