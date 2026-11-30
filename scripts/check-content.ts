@@ -10,7 +10,9 @@ import { ContentCheckError, formatError, LOCALES, type ContentError, type Post }
 import { legacyRedirects } from '../src/redirects/legacy';
 import { isMain } from './lib';
 
-const IMAGE_REF = /\/static\/images\/[^\s)"'>]+/g;
+// Stop at a quote, bracket, backtick or `<`, so `public/static/images/<slug>` and a bare
+// `public/static/images/` are examples, not files (FR-66).
+const IMAGE_REF = /\/static\/images\/[^\s)"'<>`]+/g;
 // Site links in a body: markdown links and href attributes that start with a locale (SDD 4.7.6).
 const SITE_LINK = /\]\((\/(?:kr|en)(?:\/[^\s)]*)?)\)|href="(\/(?:kr|en)(?:\/[^"]*)?)"/g;
 // Client window pages (SDD 5.5.1). Any one language under playground/ is a built page too.
