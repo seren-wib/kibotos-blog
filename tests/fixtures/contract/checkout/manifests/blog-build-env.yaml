@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blog-build-env
+data:
+  SITE_URL: https://kibotos.dev
+  NEXT_PUBLIC_CF_BEACON_TOKEN: fixture-beacon
+  NEXT_PUBLIC_ADSENSE_CLIENT: ""
+  NEXT_PUBLIC_ADSENSE_SLOT_END: ""
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: ""

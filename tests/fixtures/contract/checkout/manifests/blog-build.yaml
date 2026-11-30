@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: blog-build
+spec:
+  suspend: true
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: build
+              image: example
+              env:
+                - name: CONTENT_DIR
+                  value: /content
+                - name: OG_CACHE_DIR
+                  value: /og-cache
+            - name: image
+              image: example
+              env: []
+              volumeMounts:
+                - name: ghcr
+                  mountPath: /home/user/.docker
+          volumes:
+            - name: ghcr
+              secret:
+                secretName: ghcr-push
+                items:
+                  - key: ".dockerconfigjson"
+                    path: config.json
