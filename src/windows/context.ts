@@ -27,7 +27,7 @@ export const DEFAULT_LABELS: WindowLabels = {
 
 export type WindowView = ComponentType<{ window: WindowState }>;
 
-export type OpenTarget = { id: string; kind: WindowKind; path: string | null; title: string };
+export type OpenTarget = { id: string; kind: WindowKind; path: string | null; title: string; params?: Record<string, string> };
 
 export type WindowsContextValue = {
   state: WindowsState;

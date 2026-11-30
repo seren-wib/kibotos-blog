@@ -4,9 +4,11 @@ import type { WindowView } from '../windows/context';
 import type { WindowKind } from '../windows/types';
 import { CategoriesWindow } from './folder/CategoriesWindow';
 import { GlossaryWindow } from './glossary/GlossaryWindow';
+import { InfoDialog } from './info/InfoDialog';
 import { LatestWindow } from './latest/LatestWindow';
 import { NoticesWindow } from './notices/NoticesWindow';
 import { PostsWindow } from './posts/PostsWindow';
+import { PrivacyWindow } from './privacy/PrivacyWindow';
 import { ProfileWindow } from './profile/ProfileWindow';
 import { RssWindow } from './rss/RssWindow';
 import { SearchWindow } from './search/SearchWindow';
@@ -25,4 +27,6 @@ export const views: Partial<Record<WindowKind, WindowView>> = {
   rss: RssWindow,
   profile: ProfileWindow,
   notices: NoticesWindow,
+  info: InfoDialog,
+  privacy: PrivacyWindow,
 };

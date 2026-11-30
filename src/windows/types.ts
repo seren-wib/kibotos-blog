@@ -36,12 +36,13 @@ export type WindowState = {
   z: number;
   entry: boolean;
   meta: { hasTranslation: boolean } | null;
+  params?: Record<string, string>;
 };
 
 export type WindowsState = { windows: WindowState[]; nextZ: number; phone: boolean };
 
 /** What `open`, `taskbarClick` need to create a window that is not open yet. */
-type Target = { id: string; kind: WindowKind; path: string | null; title: string; area?: Area };
+type Target = { id: string; kind: WindowKind; path: string | null; title: string; area?: Area; params?: Record<string, string> };
 
 export type WindowAction =
   | ({ type: 'open' } & Target)

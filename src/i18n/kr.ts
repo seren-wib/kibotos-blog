@@ -200,4 +200,16 @@ export const kr: Dictionary = {
     empty: '공지가 없어요',
     types: { maintenance: '점검', update: '업데이트' },
   },
+  info: {
+    description: '개발 기록과 컴퓨터 과학 노트를 모아 두는 블로그',
+    source: '소스 코드',
+    fonts: '글꼴 라이선스',
+    fontLicense: 'Galmuri11, DotGothic16 (SIL Open Font License 1.1 / OFL)',
+    name: '이름',
+    kind: '종류',
+    kindWindow: '창',
+    kindFolder: '폴더',
+    address: '주소',
+    posts: '글 수',
+  },
 };

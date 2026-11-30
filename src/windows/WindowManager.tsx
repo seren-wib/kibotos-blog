@@ -185,6 +185,7 @@ export function WindowManager({
         kind,
         path,
         title: isRoute(kind) ? (params?.title ?? '') : windowSpec(kind).titleKey,
+        ...(params ? { params } : {}),
       });
     },
     [locale, openTarget],
