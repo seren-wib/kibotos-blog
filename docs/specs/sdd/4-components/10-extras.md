@@ -109,7 +109,7 @@
 | 링크 복사 | `navigator.clipboard.writeText(absoluteUrl(iconPath(icon, locale)))`. `absoluteUrl`은 `SITE_URL`을 앞에 붙이므로 값이 `https://kibotos.dev/...`다. `iconPath`는 그 아이콘이 여는 창의 주소이고, 주소가 없는 최신 글 창은 `/<locale>/`다 (FR-218) |
 | 속성 | `open('info', { subject: 'icon', iconId })` (FR-219) |
 
-정보와 속성 대화상자는 창 종류 `info` 하나다. 오류 대화상자와 같은 대화상자 틀을 쓰고, 주소를 바꾸지 않으며(`path: null`), 크기가 고정이다. 정보 대화상자는 로고, 사이트 이름, 한 줄 소개(`src/data/site.ts`의 설명 문구), 레포 링크, 글꼴 라이선스 표기(Galmuri11과 DotGothic16, OFL)를 보여준다. 속성 대화상자는 아이콘 이름, 종류(창이나 폴더), 주소, 폴더면 `ShellData.tree`의 글 수를 보여준다.
+정보와 속성 대화상자는 창 종류 `info` 하나다. 오류 대화상자와 같은 대화상자 틀을 쓰고, 주소를 바꾸지 않으며(`path: null`), 크기가 고정이다. 정보 대화상자는 로고(다크 모드에서 CSS `invert(1)`), 사이트 이름, 한 줄 소개(`src/i18n/{kr,en}.ts`의 `dict.info.description`. 2026-12-01 변경, PR #80·#105. 이전에는 `src/data/site.ts`의 설명 문구라고 적었다), 레포 링크, 글꼴 라이선스 표기(Galmuri11과 DotGothic16, OFL), "확인" 버튼을 보여준다. 속성 대화상자는 아이콘 그림(프로필은 `/logo.png` 32×39), 아이콘 이름, 종류(창이나 폴더), 주소, 폴더면 `ShellData.tree`의 글 수, "확인" 버튼을 보여준다.
 
 #### 4.10.7 NEW! 표시 (FR-147, FR-221)
 
@@ -156,6 +156,7 @@
 - 광고 단위는 글 하나의 본문 끝에 붙는 부품이다. 글 창이 둘이면 창마다 그 글의 광고 단위가 하나씩 있고, 화면 전체의 수를 따로 묶지 않는다 (SRS 7.1). script는 문서에 하나다.
 - 광고가 끌 수 있고 최소화되고 다른 창에 가려질 수 있는 창 안에 있다. AdSense 광고 배치 정책이 이것을 가려진 광고로 보는지는 확인하지 못했다 (12.2).
 - CSP에는 광고 설정 값이 있는 빌드에서만 AdSense 출처가 들어간다 (9.1).
+- (2026-12-01 추가, PR #105) 사이트 소유권 인증을 위해 `public/ads.txt`와 `layout.tsx` `<head>`의 `<meta name="google-adsense-account" ... />`를 둔다(광고 단위 `AdSlot`과 script 로드 여부와는 별개다).
 
 #### 4.10.10 시퀀스
 
@@ -187,9 +188,9 @@ sequenceDiagram
 2026-11-29 추가. 개인정보 동의 카드는 4.10.12에 있다.
 
 - 경로: `/<locale>/privacy/`. 시작 메뉴의 "개인정보처리방침" 항목.
-- 입력: `src/data/privacy/collected.ts`(수집하는 데이터 목록), `src/data/privacy/kr.mdx`, `en.mdx`(방침 문안).
+- 입력: `src/data/privacy/collected.ts`(수집하는 데이터 목록), `src/data/privacy/policy.ts`(언어별 방침 문안과 `PRIVACY_UPDATED`. 2026-12-01 변경, PR #80. 이전에는 `src/data/privacy/kr.mdx`, `en.mdx`라고 적었다).
 - 처리: client 창 종류 `privacy`다. 주소로 직접 들어오면 `src/app/[locale]/privacy/page.tsx`가 빌드 때 전문을 서버 HTML로 그린다 (FR-249, 4.1.3의 방식). 문안의 수집 항목 표는 문안에 손으로 쓰지 않고 `collected.ts`를 읽어 그린다. 그래서 방침의 표와 목록이 어긋날 수 없다 (FR-251). 목록이 실제 수집과 맞는지는 아래 검사와 리뷰가 본다 (DR-17). `collected.ts`의 항목은 `{ tool, data, where, purpose, consent, origins }`이고 SRS 6.4의 표와 같은 줄을 갖는다. `origins`는 그 도구가 쓰는 CSP 출처다.
-- 응답: 제목, 마지막으로 고친 날짜(문안 frontmatter의 `updated`. FR-254), 열 항목(FR-250), 광고 문단과 `https://www.google.com/settings/ads` 링크(FR-252), 댓글이 giscus와 GitHub를 거치고 로그인하면 로그인 세션이 남는다는 문단(FR-268).
+- 응답: 제목, 마지막으로 고친 날짜(`policy.ts`의 `PRIVACY_UPDATED`. FR-254. 2026-12-01 변경. 이전에는 문안 frontmatter의 `updated`였다), 열 항목(FR-250), 광고 문단과 `https://www.google.com/settings/ads` 링크(FR-252), 댓글이 giscus와 GitHub를 거치고 로그인하면 로그인 세션이 남는다는 문단(FR-268).
 - 오류: 해당 없음.
 - 시작 메뉴의 항목들은 서버 HTML에 `a` 요소로 들어 있다(메뉴는 닫힌 채로 숨겨져 있을 뿐이다). 그래서 모든 화면의 서버 HTML에 방침 주소로 가는 링크가 있다 (FR-253).
 - 이 주소는 사이트맵에 넣지 않는다. `noindex`는 걸지 않는다. 방침은 누구나 찾을 수 있어야 한다.

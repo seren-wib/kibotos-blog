@@ -72,7 +72,7 @@
 | `FR-250 the policy HTML has the ten section titles` | FR-250 | 수집 항목, 수집 목적, 보유 기간과 파기, 정보를 받는 제3자, 처리를 맡긴 업체, 자동 수집 장치와 거부 방법, 국외 이전, 방문자의 권리와 행사 방법, 동의 선택이 기기에만 저장된다는 것, 책임자와 연락처의 제목이 있다 |
 | `FR-251 the policy table lists exactly the tools of the collected list` | FR-251 | 방침 HTML의 표에 든 도구 이름과 `collected.ts`의 도구 이름이 같다 |
 | `FR-252 the policy has the ad paragraph and the ad settings link` | FR-252 | 광고 문단이 있고 `https://www.google.com/settings/ads`로 가는 링크가 있다 |
-| `FR-254 the policy shows its last updated date` | FR-254 | `YYYY-MM-DD` 날짜가 있고 방침 문안 frontmatter의 `updated` 값과 같다 |
+| `FR-254 the policy shows its last updated date` | FR-254 | `YYYY-MM-DD` 날짜가 있고 `src/data/privacy/policy.ts`의 `PRIVACY_UPDATED` 값과 같다 (2026-12-01 변경, PR #80. 이전에는 방침 문안 frontmatter의 `updated`) |
 | `FR-253 every page's server HTML links the policy address of its locale` | FR-253 | 홈과 글 주소의 서버 HTML에 `href`가 `/<locale>/privacy/`인 `a` 요소가 있다 |
 | `FR-114 an unknown address is 404` | FR-114 | 없는 주소의 응답이 404다 |
 | `DR-11 search and notices addresses carry robots noindex` | FR-123 | 검색 결과 주소와 공지사항 주소의 HTML에 robots `noindex`가 있고 두 주소가 사이트맵에 없다 (SDD 4.8.3) |

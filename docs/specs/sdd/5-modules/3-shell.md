@@ -81,13 +81,14 @@
 | `TopBar` | 로고, 검색칸, Languages, 화면 모드 | FR-1, FR-82 |
 | `DropdownMenu` | 버튼과 내려오는 목록. Languages와 화면 모드가 같이 쓴다 | FR-102, FR-107, FR-108 |
 | `LanguageMenu` | Korean, English와 ✓ | FR-102 ~ FR-104 |
-| `ThemeMenu` | Light, Dark, System | FR-107, FR-108 |
+| `ThemeMenu` | Light, Dark, System. 현재 모드의 14×14 inline SVG 아이콘(`ThemeIcon`: sun, moon, monitor) 표시 (2026-12-01 보강, PR #105) | FR-107, FR-108 |
 | `Desktop` | 아이콘 격자와 빈 곳 클릭 | FR-2, FR-5 |
 | `DesktopIcon` | 아이콘 하나. 선택 표시, 더블클릭과 탭 | FR-3, FR-4, FR-6, FR-7 |
 | `Taskbar` | 메뉴 버튼, 주 메뉴 버튼, 창 버튼, 트레이. 한 줄 유지, 버튼 말줄임과 `title` | FR-8 ~ FR-13, FR-20, FR-176, FR-177 |
 | `StartMenu` | 계단식 메뉴 | FR-16 ~ FR-19, FR-150 |
 | `Tray` | 날짜와 시각. 브라우저에서만 채운다 | FR-14, FR-15 |
 | `Analytics` | 방문 분석 beacon script | FR-175 |
+| `ShellWindows` | `WindowManager`와 셸 요소(`TopBar`, `Desktop`, `Taskbar`, `ConsentCard` 등)를 묶어 client 쪽 창 수명주기를 연결한다 (`builtData.ts`, `data.ts`로 `ShellData` 제공, 2026-12-01 추가) | FR-1 ~ FR-35 |
 
 ##### useSelection
 

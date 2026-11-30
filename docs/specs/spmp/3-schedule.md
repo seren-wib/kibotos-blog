@@ -5,7 +5,7 @@
 | 단계 | 작업 | 산출물 | 예상 작업량 |
 | --- | --- | --- | --- |
 | 선행 (끝) | 노트북 서버 OS 설치, 원격 접속, 방화벽 | 서버 구축 기록 (레포 밖) | 끝 (2026-11-28). 이 노트북이 첫 homelab worker 노드가 된다 |
-| 선행 | seren-infra cluster: control plane VM, worker 노드 가입, CNI, Argo CD, Gateway, Tunnel과 `cloudflared` (2026-11-30 추가) | `seren-wib/seren-infra` 문서와 설정 | seren-infra 일정. 블로그의 구현 순서 3 중 cluster 배포가 이것을 기다린다 |
+| 선행 | seren-infra cluster: control plane, worker 노드 가입, CNI, Argo CD, Gateway, Tunnel과 `cloudflared` (2026-11-30 추가. 2026-12-01 변경. 이전에는 "control plane VM"으로 seren-infra 세부를 적었다) | `seren-wib/seren-infra` 문서와 설정 | seren-infra 일정. 블로그의 구현 순서 3 중 cluster 배포가 이것을 기다린다 |
 | 선행 (끝) | UI 시안 | Claude Design 캔버스 artboard 24개, UI 결정 기록 | 끝 (2026-11-29, 개발자 확정, 캔버스 v49) |
 | 0 계획 | 범위, 위험, 비용 (2026-11-29 변경. 이전에는 "범위, 차수, 위험, 비용"이었다) | SPMP (`docs/specs/spmp/`) | 1세션. Kubernetes 구조로 다시 쓰기 1세션 (2026-11-30 추가) |
 | 0~2 다시 쓰기 (2026-11-30 추가) | Kubernetes 구조와 레포 분리 반영. 0단계 ID 예약 → 1단계 SPMP, SRS, SDD 동시 → 2단계 STP, SIP (SDD 머지 뒤) → 3단계 README, CONTRIBUTING, 문서 목록 | 각 문서의 PR | 세션 7개 안팎 (추정) |
@@ -39,10 +39,10 @@ DNS 전환은 구현이 전부 끝나기를 기다리지 않는다. STP 인수 �
 | 조건 | 필요한 단계 | 상태 |
 | --- | --- | --- |
 | Drive `projects-docs/kibotos-blog` 폴더와 Google Docs 생성 | 문서 동기화 | 폴더와 Docs 4개(SPMP, SRS, SDD, STP)를 만들었다 (2026-11-29. 이전에는 안 함). SIP의 Doc도 만들었다 (2026-11-29 변경. 이전에는 "SIP와 SMP의 Docs는 그 문서를 쓸 때 만든다"였다). SMP의 Doc은 그 문서를 쓸 때 만든다 |
-| CDN 계정과 kibotos.dev DNS 변경 권한 | 4 배포 | CDN은 Cloudflare로 정했다 (SDD 12.1. 이전에는 "SDD에서 고름"이었다). 계정에서 시험용 hostname의 Tunnel, 규칙, Worker를 돌려 봤다 (SDD 3.2 ~ 3.4). `kibotos.dev`의 DNS는 바꾸지 않았다 (2026-11-29 추가) |
-| archive.kibotos.dev 도메인 연결 (Vercel 도메인 설정) | 4 배포 | 안 함. prod 변경이라 값 확인 후 승인 |
-| Search Console 속성 확인, 사이트맵 제출 | 4 배포 | 속성은 있다(`sc-domain:kibotos.dev`, 색인 252개. 2026-11-29 확인. 이전에는 확인 전이었다). 사이트맵 제출은 전환 때 한다 |
-| AdSense 사이트 승인 | 3 구현의 순서 5 | 승인 받지 못함 (2026-11-29 개발자 확인. 이전에는 확인 전이라고 적었다) |
+| CDN 계정과 kibotos.dev DNS 변경 권한 | 4 배포 | CDN은 Cloudflare로 정했다 (SDD 12.1. 이전에는 "SDD에서 고름"이었다). 계정에서 시험용 hostname의 Tunnel, 규칙, Worker를 돌려 봤다 (SDD 3.2 ~ 3.4). 2026-11-30에 `kibotos.dev` DNS를 seren-infra Tunnel로 전환했다 (2026-12-01 변경. 이전에는 "`kibotos.dev`의 DNS는 바꾸지 않았다"였다) |
+| archive.kibotos.dev 도메인 연결 (Vercel 도메인 설정) | 4 배포 | 완료 (2026-11-30, Vercel `archive.kibotos.dev` verified 및 Cloudflare DNS only CNAME 연결. 2026-12-01 변경. 이전에는 "안 함. prod 변경이라 값 확인 후 승인"이었다) |
+| Search Console 속성 확인, 사이트맵 제출 | 4 배포 | 속성은 있다(`sc-domain:kibotos.dev`, 색인 252개. 2026-11-29 확인. 이전에는 확인 전이었다). 2026-12-01에 `https://kibotos.dev/sitemap.xml`을 재제출해 성공했다(발견된 페이지 271개. 2026-12-01 변경. 이전에는 "사이트맵 제출은 전환 때 한다"였다) |
+| AdSense 사이트 승인 | 3 구현의 순서 5 | `public/ads.txt`와 `google-adsense-account` meta 태그를 넣고 2026-12-01에 `kibotos.dev` 검토를 요청했다(승인 대기. 2026-12-01 변경. 이전에는 "승인 받지 못함 (2026-11-29 개발자 확인)"이었다) |
 | Cloudflare Workers 사용 (점검 화면) | 4 배포 | 무료 플랜에서 되는 것을 시험용 hostname의 Worker로 확인했다 (SDD 3.3). 블로그의 Worker와 `kibotos.dev/*` route는 안 함. 하루 요청 수는 안 쟀다 (2026-11-29 변경. 이전에는 "안 함. 무료 플랜으로 되는지는 SDD 미결"이었다). 공용 점검 Worker와 route는 seren-infra가 만든다. 블로그는 점검 판정 설정만 낸다 (2026-11-30 추가. 같은 날 변경. 이전에는 "HTML과 경로 규칙만 낸다"였다) |
 | GHCR에 블로그 image push (2026-11-30 추가) | 3 구현의 순서 3 | 안 함. 빌드 Job이 쓰는 push token은 SDD 10에 이름만 둔다 |
 | seren-infra cluster와 블로그 namespace, Argo CD Application (2026-11-30 추가) | 3 구현의 순서 3, 4 배포 | 안 함. seren-infra 일정이다 |

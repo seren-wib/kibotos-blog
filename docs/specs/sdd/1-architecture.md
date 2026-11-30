@@ -36,7 +36,7 @@ DB는 없다. 블로그 Pod가 받는 쓰기 요청도 없다. (2026-11-29 추�
 
 | 데이터 | 위치 | 누가 쓰는가 | 누가 읽는가 |
 | --- | --- | --- | --- |
-| 글 mdx, 용어사전 jsonl, 이미지, 카테고리 트리 | 콘텐츠 폴더: 콘텐츠 노드(node label은 10절)의 디스크. seren-infra가 `local` PersistentVolume으로 만들고 블로그 namespace의 PVC로 읽기 전용 mount한다 (레포 밖) (2026-11-30 변경. 이전에는 "서버의 콘텐츠 폴더") | 글쓴이 | 빌드 Job (FR-282) |
+| 글 mdx, 용어사전 jsonl, 이미지, 카테고리 트리 | 콘텐츠 폴더: 콘텐츠 노드(node label은 10절)의 디스크. seren-infra가 `local` PersistentVolume으로 만들고 빌드 namespace(`kibotos-blog-build`)의 PVC로 읽기 전용 mount한다 (레포 밖) (2026-12-01 정정. 이전에는 "블로그 namespace의 PVC"였다) (2026-11-30 변경. 이전에는 "서버의 콘텐츠 폴더") | 글쓴이 | 빌드 Job (FR-282) |
 | 테스트용 콘텐츠 | 레포 `tests/fixtures/content/` | Claude | 테스트, CI 빌드 (NFR-25) |
 | 빌드 결과 (HTML, RSC payload, JS, CSS), 정적 데이터 파일 (글 목록, 용어사전 글자 파일, 검색 색인, 피드, 사이트맵), 글 이미지, 공유 카드 이미지 | 블로그 container image 안 `/app/.next/`, `/app/public/` (2026-11-30 변경. 이전에는 서버의 release 디렉터리 `.next/`, `public/`였다) | 빌드 Job | 블로그 Pod, 브라우저, RSS 리더, 크롤러 (FR-272) |
 | 블로그 image | GHCR. tag는 `<코드 sha7>-<콘텐츠 hash7>` (2026-11-30 추가) | 빌드 Job | seren-infra Argo CD, 다음 빌드 Job(옛 chunk) (FR-273, FR-276) |
@@ -46,7 +46,7 @@ DB는 없다. 블로그 Pod가 받는 쓰기 요청도 없다. (2026-11-29 추�
 | 조회 집계 | Cloudflare Web Analytics | beacon | 운영자 |
 | 콘텐츠 백업 | Google Drive `current/`, `changed/<날짜>/` | seren-infra rclone CronJob (2026-11-30 변경. 이전에는 서버의 rclone) | 운영자 (복구 때) |
 | 공지 mdx (2026-11-29 추가) | 콘텐츠 폴더 `notices/` | 운영자 | 빌드 Job |
-| 공유 카드 cache 폴더 (2026-11-29 추가. 2026-11-30 변경. 이전에는 서버 배포 루트의 `og-cache/`) | 블로그 namespace의 PVC(StorageClass `local-path`). 빌드 Job 사이에 남는다 | 빌드 Job | 빌드 Job (FR-283, NFR-35) |
+| 공유 카드 cache 폴더 (2026-11-29 추가. 2026-11-30 변경. 이전에는 서버 배포 루트의 `og-cache/`) | 빌드 namespace(`kibotos-blog-build`)의 PVC(StorageClass `local-path`). 빌드 Job 사이에 남는다 (2026-12-01 정정. 이전에는 "블로그 namespace의 PVC"였다) | 빌드 Job | 빌드 Job (FR-283, NFR-35) |
 
 (2026-11-29 추가로 있던 "노드 목록" 행은 2026-11-30에 뺐다. 노드 명령이 없어졌다)
 
