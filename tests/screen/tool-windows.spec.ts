@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './setup';
 
 // STP 4.2, the glossary and search result windows. Runs against `next start` of the fixture build.
 const win = (page: Page, id: string) => page.locator(`section.window[data-window-id="${id}"]`);
