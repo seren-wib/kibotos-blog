@@ -34,7 +34,7 @@
 | liveness probe 경로 | `/healthz.txt` | |
 | cluster 밖 확인 경로 (`uptimeCheck.path`) | `/healthz.txt` (`Cache-Control: no-store`, 4.9.3) | |
 | requests, limits | CPU 100m, 메모리 256 MiB 요청, 메모리 512 MiB 한도 (추정, 4.9.8) | |
-| image 이름, tag 규칙 (`image.name`, `image.tagPattern`) | GHCR의 블로그 package, `<코드 sha7>-<콘텐츠 hash7>`. `latest-build`는 그 모양이 아니다. 블로그는 `^[0-9a-f]{7}-[0-9a-f]{7}$`로 `latest-build`가 맞지 않는 것을 보고, Image Updater가 그 tag를 고르지 않는다 (4.9.2, 12.1) (2026-11-30 정정. 이전에는 contract 칸 `image.tagPattern`에 정규식을 적었다. seren-infra SDD 4.9.1의 자리에는 tag 모양이 들어가고, 정규식은 블로그 쪽 확인에만 남는다) | FR-273 |
+| image 이름, tag 규칙 (`image.name`, `image.tagPattern`) | `ghcr.io/seren-wib/kibotos-blog`, `<코드 sha7>-<콘텐츠 hash7>`. `latest-build`는 그 모양이 아니다. 블로그는 `^[0-9a-f]{7}-[0-9a-f]{7}$`로 `latest-build`가 맞지 않는 것을 보고, Image Updater가 그 tag를 고르지 않는다 (4.9.2, 12.1). 빌드 Job의 환경 변수 `IMAGE`는 태그 없는 `ghcr.io/seren-wib/kibotos-blog`이고, `push.sh`가 태그를 붙인다. (2026-11-30 정정. 이전에는 contract 칸 `image.tagPattern`에 정규식을 적었다. seren-infra SDD 4.9.1의 자리에는 tag 모양이 들어가고, 정규식은 블로그 쪽 확인에만 남는다) (2026-11-30 변경. 이전에는 image 이름이 "GHCR의 블로그 package"였다) | FR-273 |
 | GHCR pull 권한 | 필요 없음. 블로그 image package는 public이다 (12.1) | |
 | hostname (`route.hostnamesFile`) | `kibotos.dev`. 전환 전에는 시험용 hostname을 더한다. SOPS 파일 | |
 | 콘텐츠 노드 label | `content=kibotos-blog` (seren-infra가 붙인다) | FR-282 |
