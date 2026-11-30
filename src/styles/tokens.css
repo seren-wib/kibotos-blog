@@ -74,6 +74,8 @@
   --danger-ink: #ffffff;
   --error-icon: 32px;
   --sky: #7eb6c2;
+  --boot-bg: #000000;
+  --boot-ink: #ffffff;
 }
 
 [data-theme='dark'] {
