@@ -106,4 +106,45 @@ describe('SceneProvider', () => {
     for (let i = 0; i < 5; i++) act(() => scene!.moonClick({ x: d.x * 12, y: d.y * 12 }));
     expect(scene!.rabbit).toBe(false);
   });
+
+  it('FR-189 writes nothing to localStorage or sessionStorage when turning the rabbit on', () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    let scene: ReturnType<typeof useScene> | null = null;
+    function Probe() {
+      scene = useScene();
+      return null;
+    }
+    render(
+      <SceneProvider>
+        <Probe />
+      </SceneProvider>,
+    );
+    const d = celestialPosition({ width: 1920, height: 1080, topBar: 0 });
+    for (let i = 0; i < 5; i++) act(() => scene!.moonClick({ x: d.x * 12, y: d.y * 12 }));
+    expect(scene!.rabbit).toBe(true);
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('FR-189, NFR-31 repaints the static frame under reduced motion when the rabbit turns on', () => {
+    media.reduce = true;
+    let scene: ReturnType<typeof useScene> | null = null;
+    function Probe() {
+      scene = useScene();
+      return null;
+    }
+    render(
+      <SceneProvider>
+        <Backdrop />
+        <Probe />
+      </SceneProvider>,
+    );
+    expect(ctx.draws).toBe(1);
+    const d = celestialPosition({ width: 1920, height: 1080, topBar: 0 });
+    for (let i = 0; i < 5; i++) act(() => scene!.moonClick({ x: d.x * 12, y: d.y * 12 }));
+    expect(scene!.rabbit).toBe(true);
+    expect(ctx.draws).toBe(2);
+    expect(frames).toHaveLength(0);
+  });
 });
