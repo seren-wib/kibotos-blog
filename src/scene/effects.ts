@@ -9,13 +9,15 @@ export const GLOW_AMP = 1;
 export const STAR_COUNT = 150;
 export const STAR_PERIOD_MIN = 2_094;
 export const STAR_PERIOD_MAX = 12_566;
-/** Stars sit in the sky band, the top part of the picture. */
-export const STAR_SKY_H = 42;
+/** Stars sit in the sky band (y < 31), from canvas v49. */
+export const STAR_SKY_H = 31;
 export const METEOR_GAP_MIN = 4_000;
 export const METEOR_GAP_MAX = 10_000;
 export const METEOR_DURATION = 700;
-export const METEOR_TRAVEL = 28;
-export const METEOR_LENGTH = 10;
+/** Meteor velocity in picture cells per second: left-down (-70, +40), from canvas v49. */
+export const METEOR_VX = -70;
+export const METEOR_VY = 40;
+export const METEOR_LENGTH = 7;
 export const BARN_PERIOD = 5_712;
 export const RABBIT_FRAME = 400;
 
@@ -70,11 +72,13 @@ function meteors(t: number, view: View): Scene['meteors'] {
   const out: Scene['meteors'] = [];
   const times = _meteorTimes(t);
   for (let i = times.length - 1; i >= 0 && t - times[i] < METEOR_DURATION; i--) {
-    const p = (t - times[i]) / METEOR_DURATION;
+    const elapsed = t - times[i];
+    const p = elapsed / METEOR_DURATION;
+    const dt = elapsed / 1_000;
     const r = _prng(SEED_METEORS + i + 1);
-    const x0 = v.x + v.w * (0.1 + r() * 0.5);
+    const x0 = v.x + v.w * (0.4 + r() * 0.5);
     const y0 = v.y + v.h * r() * 0.15;
-    out.push({ x: x0 + METEOR_TRAVEL * p, y: y0 + METEOR_TRAVEL * 0.5 * p, length: METEOR_LENGTH, alpha: 1 - p });
+    out.push({ x: x0 + METEOR_VX * dt, y: y0 + METEOR_VY * dt, length: METEOR_LENGTH, alpha: 1 - p });
   }
   return out;
 }

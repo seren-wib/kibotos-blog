@@ -1,10 +1,13 @@
 'use client';
 import type { MouseEvent, ReactNode } from 'react';
 import type { PostMeta } from '../../content/types';
+import { formatDate, useNow } from '../../shell/clock';
 import { useDictionary, useShellData } from '../../shell/ShellProvider';
 import { WindowLink } from '../../windows/WindowLink';
 import { FetchError } from '../states/FetchError';
 import { AiChip } from './AiChip';
+import { isNew } from './new';
+import { NewBadge } from './NewBadge';
 import './posts.css';
 
 /** Level chip text; study posts and posts with no level show a dash (DR-7). */
@@ -37,6 +40,8 @@ export function PostTable({
 }) {
   const { locale } = useShellData();
   const t = useDictionary().postTable;
+  const now = useNow();
+  const today = now ? formatDate(now) : null;
 
   return (
     <div className="post-table-box">
@@ -60,6 +65,7 @@ export function PostTable({
                 <WindowLink href={p.path} windowTitle={p.title} className="post-table-link">
                   {p.title}
                 </WindowLink>
+                {today && isNew(p.date, today) && <NewBadge />}
                 {p.aiGenerated && <AiChip locale={locale} />}
               </td>
               <td data-col="category" className="post-table-wide">

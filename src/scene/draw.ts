@@ -12,6 +12,10 @@ const BARN_LIGHT = '#ffc45c';
 const GLOW_ALPHA = { light: [0.18, 0.32], dark: [0.08, 0.16] } as const;
 const BARN_ALPHA_MIN = 0.12;
 const BARN_ALPHA_RANGE = 0.14;
+// Unit vector trailing up-right behind a meteor moving left-down (-70, +40) cells/s (canvas v49).
+const METEOR_SPEED = Math.hypot(70, 40);
+const METEOR_TAIL_UX = 70 / METEOR_SPEED;
+const METEOR_TAIL_UY = -40 / METEOR_SPEED;
 
 // Barn window and door glows on the night picture (160x90 cells, radius in cells), from canvas v49.
 export const BARN_SPOTS: { x: number; y: number; r: number }[] = [
@@ -68,14 +72,13 @@ export function draw(ctx: CanvasRenderingContext2D, scene: Scene): void {
     ctx.fillRect(s.x, s.y, 1, 1);
   }
 
-  ctx.strokeStyle = STAR;
-  ctx.lineWidth = 1;
+  // 7-cell dashed pixel tail trailing up-right behind the meteor head (canvas v49, FR-182).
+  ctx.fillStyle = STAR;
   for (const m of scene.meteors) {
-    ctx.globalAlpha = m.alpha;
-    ctx.beginPath();
-    ctx.moveTo(m.x, m.y);
-    ctx.lineTo(m.x - m.length, m.y - m.length / 2);
-    ctx.stroke();
+    for (let k = 0; k < m.length; k += 2) {
+      ctx.globalAlpha = m.alpha * (1 - k / m.length);
+      ctx.fillRect(Math.round(m.x + k * METEOR_TAIL_UX), Math.round(m.y + k * METEOR_TAIL_UY), 1, 1);
+    }
   }
 
   if (scene.barn !== null) {
