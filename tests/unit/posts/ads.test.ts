@@ -53,4 +53,11 @@ describe('adConfig', () => {
     const css = readFileSync('src/features/post/post.css', 'utf8');
     expect(css).toMatch(/\.ad:has\(ins\[data-ad-status="unfilled"\]\)\s*\{[^}]*display:\s*none/);
   });
+
+  it('FR-229 public/ads.txt and layout meta tag carry the AdSense publisher id', () => {
+    const adsTxt = readFileSync('public/ads.txt', 'utf8').trim();
+    expect(adsTxt).toBe('google.com, pub-9188608147369332, DIRECT, f08c47fec0942fa0');
+    const layout = readFileSync('src/app/[locale]/layout.tsx', 'utf8');
+    expect(layout).toContain('name="google-adsense-account" content="ca-pub-9188608147369332"');
+  });
 });
