@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: blog-cache-purge
+spec:
+  template:
+    spec:
+      containers:
+        - name: purge
+          image: example
+          env:
+            - name: CLOUDFLARE_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare-purge
+                  key: token
+          envFrom:
+            - configMapRef:
+                name: blog-purge-env

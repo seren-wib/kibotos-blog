@@ -13,7 +13,7 @@ preview 환경은 두지 않는다 (SDD 11.2). 새 image는 readiness probe를 �
 
 ### 1.1 배치
 
-(2026-11-30 변경. 이전 그림은 노트북 서버의 `cloudflared`, nginx, blue/green `next start`, release 폴더, 배포 명령, 백업 timer와, Google Cloud VM의 추가 노드, 둘 사이의 SSH 전송이었다)
+(2026-11-30 변경. 이전 그림은 노트북 서버의 `cloudflared`, nginx, blue/green `next start`, release 폴더, 배포 명령, 백업 timer와, Google Cloud VM의 추가 노드, 둘 사이의 SSH 전송이었다) (2026-11-30 정정. 이전에는 빌드 Job을 블로그 namespace 안에 그렸다)
 
 방문자 요청은 Cloudflare edge, seren-infra의 점검 Worker, Tunnel, Gateway를 지나 블로그 Pod 둘 중 하나가 받는다. Tunnel 뒤의 구성(노드, Gateway, Argo CD)은 seren-infra가 정하고, 그림에는 블로그가 기대는 부품만 그린다 (SDD 1, 11.3).
 
@@ -22,9 +22,9 @@ flowchart LR
   visitor[방문자] --> edge["Cloudflare edge: Cache Rule, / Redirect (블로그 규칙)"]
   edge --> worker["점검 Worker (seren-infra)"]
   worker --> tunnel["Tunnel, Gateway (seren-infra)"]
-  subgraph cluster["seren-infra cluster, 블로그 namespace"]
-    tunnel --> pods["블로그 Deployment: Pod 2개"]
-    job["빌드 Job (콘텐츠 노드에 고정)"]
+  subgraph cluster["seren-infra cluster"]
+    tunnel --> pods["블로그 Deployment: Pod 2개, namespace kibotos-blog"]
+    job["빌드 Job, namespace kibotos-blog-build, 콘텐츠 노드에 고정"]
     content[(콘텐츠 폴더 PVC, 읽기 전용)] --> job
     og[(공유 카드 cache PVC)] <--> job
     purge[cache 비우기 Job]
@@ -48,7 +48,7 @@ flowchart LR
 | --- | --- | --- |
 | Node.js 24 LTS Debian slim base image | 블로그 image, 빌드 Job의 `build` container | `Dockerfile`에 digest로 고정한다. 버전을 올리는 것은 그 한 줄이다 (NFR-39, SDD 4.9.1) |
 | tools image | 빌드 Job의 `fetch` container | 레포 `deploy/tools.Dockerfile`로 만든다. clone, 콘텐츠 hash, 앞 Job 기다리기, GHCR tag 확인을 한다 (SDD 4.9.2의 1 ~ 3단계) |
-| BuildKit rootless | 빌드 Job의 `image` container | image를 만들어 GHCR에 push한다 (SDD 4.9.2의 6단계). seccomp와 AppArmor를 `Unconfined`로 둬야 하고, seren-infra의 정책이 이것을 허용하는지는 확인 전이다 (SDD 12.2) |
+| BuildKit rootless | 빌드 Job의 `image` container (namespace `kibotos-blog-build`) | image를 만든다 (SDD 4.9.2의 6단계). push는 다음 `push` container다 (7단계). seccomp는 `Unconfined`이고 AppArmor profile은 `Localhost` `rootlesskit`이다. `push` container는 seccomp와 AppArmor 예외가 없다. namespace `kibotos-blog`는 `restricted`다 (SDD 12.1). (2026-11-30 정정. 이전에는 6단계가 GHCR에 push하고, seccomp와 AppArmor를 `Unconfined`로 둬야 하며 정책 허용은 확인 전이라고 적었다) |
 | `kubectl` | 개발 기기 | `deploy/build.sh`가 seren-infra의 운영 접근 경로로 빌드 Job을 만들고 log를 따라간다 (SDD 4.9.2). 접근 경로의 설치는 seren-infra SIP를 따른다 |
 | Docker(buildx) | 개발 기기, CI | `Dockerfile`을 push 없이 빌드해 본다 (SDD 10.3) |
 | Kubernetes, Gateway, `cloudflared`, Argo CD, Image Updater, 콘텐츠 백업, 점검 Worker | seren-infra | seren-infra SIP를 따른다 |

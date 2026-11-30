@@ -1,0 +1,48 @@
+# Edge rules for kibotos.dev (SDD 4.9.3, FR-287).
+# Cache Rule and the two Single Redirects were measured on a test hostname (SDD 3.2).
+# This file names no account, zone or test hostname. check-edge compares a test hostname
+# after swapping only that host back to the hostname below.
+hostname: kibotos.dev
+
+# Eligible for cache. Edge TTL follows Cache-Control and does not cache when the header is absent.
+cacheRules:
+  - expression: '(http.host eq "kibotos.dev")'
+    action: set_cache_settings
+    action_parameters:
+      cache: true
+      edge_ttl:
+        mode: bypass_by_default
+
+# Path / with Korean in Accept-Language goes to /kr/. The rule below catches the rest.
+redirectRules:
+  - expression: '(http.host eq "kibotos.dev" and http.request.uri.path eq "/" and any(http.request.headers["accept-language"][*] contains "ko"))'
+    action: redirect
+    action_parameters:
+      from_value:
+        status_code: 307
+        target_url:
+          value: https://kibotos.dev/kr/
+        preserve_query_string: false
+  - expression: '(http.host eq "kibotos.dev" and http.request.uri.path eq "/")'
+    action: redirect
+    action_parameters:
+      from_value:
+        status_code: 307
+        target_url:
+          value: https://kibotos.dev/en/
+        preserve_query_string: false
+
+# Site is registered with automatic injection off (FR-175). Not an API ruleset.
+webAnalytics:
+  autoInject: false
+
+# Zone values the blog requires. seren-infra changes the zone. browser_cache_ttl 0 is
+# Respect Existing Headers. The last two are bot-management fields (NFR-43, NFR-45).
+zone:
+  always_use_https: on
+  browser_cache_ttl: 0
+  email_obfuscation: off
+  rocket_loader: off
+  automatic_https_rewrites: off
+  bot_fight_mode: off
+  managed_robots_txt: off
