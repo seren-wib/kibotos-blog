@@ -81,6 +81,13 @@ describe('pageMetadata', () => {
     expect((pageMetadata(postInput).twitter as Record<string, unknown>)?.card).toBe('summary_large_image');
   });
 
+  it('FR-148, FR-226 pageMetadata uses the provided share card image on post pages', () => {
+    const meta = pageMetadata({ ...postInput, image: '/og/kr/git-rebase-deadbeef.png' });
+    const og = meta.openGraph as Record<string, unknown>;
+    expect(og.images).toEqual([{ url: 'https://kibotos.dev/og/kr/git-rebase-deadbeef.png', width: 1200, height: 630 }]);
+    expect((meta.twitter as Record<string, unknown>)?.card).toBe('summary_large_image');
+  });
+
   it("FR-168 pageMetadata links the current locale's feed", () => {
     expect(pageMetadata(postInput).alternates?.types).toEqual({ 'application/rss+xml': 'https://kibotos.dev/feed.xml' });
     expect(pageMetadata({ ...postInput, locale: 'en', path: '/en/' }).alternates?.types).toEqual({

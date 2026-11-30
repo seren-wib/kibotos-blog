@@ -19,6 +19,7 @@ playwright-report/
 /public/en/
 /public/tags/
 /public/sitemap.xml
+/public/og/
 /public/static/images/
 # Copied by the build from node_modules (scripts/copy-playground.ts)
 /public/static/playground/

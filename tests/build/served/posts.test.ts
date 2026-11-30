@@ -63,6 +63,20 @@ describe('post addresses', () => {
     expect(await html('/kr/blog/dev/git/git-basics/')).toContain('src="/static/images/dev/git-graph.png"');
     expect((await get('/static/images/dev/git-graph.png')).status).toBe(200);
   });
+
+  it('FR-148, FR-226 post HTML links its 1200x630 share card PNG and summary_large_image', async () => {
+    const page = await html('/kr/blog/dev/git/git-basics/');
+    const ogImage = /<meta property="og:image" content="([^"]+)"/.exec(page)?.[1] ?? '';
+    expect(ogImage).toMatch(/^https:\/\/kibotos\.dev\/og\/kr\/git-basics-[0-9a-f]{8}\.png$/);
+    expect(page).toContain('<meta name="twitter:card" content="summary_large_image"');
+    const ogPath = new URL(ogImage).pathname;
+    const res = await get(ogPath);
+    expect(res.status).toBe(200);
+    const buf = Buffer.from(await res.arrayBuffer());
+    expect(buf.readUInt32BE(16)).toBe(1200);
+    expect(buf.readUInt32BE(20)).toBe(630);
+    expect(buf.byteLength).toBeLessThanOrEqual(300 * 1024);
+  });
 });
 
 // STP 3.3. The post body as the server HTML draws it (SDD 4.3.5, 7.6).
