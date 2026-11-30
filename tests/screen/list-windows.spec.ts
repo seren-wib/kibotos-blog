@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './setup';
 
 // STP 4.2, the latest, post list, categories and folder window rows. Runs against `next start` of the fixture build.
 const windows = (page: Page) => page.locator('section.window:not([hidden])');

@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { type Locator } from '@playwright/test';
+import { expect, test } from './setup';
 
 // The hand-drawn icons on the desktop and in folder windows (DR-13, SDD 7.1.2, 7.5.2). Runs against `next start`
 // of the fixture build.

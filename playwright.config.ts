@@ -19,6 +19,7 @@ export default defineConfig({
         reuseExistingServer: !process.env.CI,
       },
   projects: [
+    // Specs import tests/screen/setup.ts, which presets a rejected consent (STP 1.2).
     { name: 'screen', testDir: 'tests/screen', use: { ...engine } },
     { name: 'e2e', testDir: 'tests/e2e', use: { ...engine } },
   ],

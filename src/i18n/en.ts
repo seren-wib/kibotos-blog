@@ -233,4 +233,10 @@ export const en: Dictionary = {
     copyLink: 'Copy link',
     properties: 'Properties',
   },
+  consent: {
+    purpose: 'May we use cookies for analytics and ads?',
+    details: 'See details',
+    reject: 'Reject',
+    accept: 'Accept',
+  },
 };
