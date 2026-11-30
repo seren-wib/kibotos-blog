@@ -29,8 +29,18 @@ export function unreadNotices(refs: NoticeRef[], read: string[], today: string):
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 }
 
+/** Returns `window.localStorage` or `null` if blocked by browser privacy settings. */
+export function safeLocalStorage(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 /** Reads the per-locale read notice id list from storage. Never throws (SDD 5.6.3, FR-200). */
-export function readIds(storage: Storage, locale: Locale): string[] {
+export function readIds(storage: Storage | null, locale: Locale): string[] {
+  if (!storage) return [];
   try {
     const raw = storage.getItem(key(locale));
     if (!raw) return [];
@@ -42,11 +52,13 @@ export function readIds(storage: Storage, locale: Locale): string[] {
 }
 
 /** Marks every notice currently in `refs` as read for `locale`, pruning stale ids (SDD 4.10.4, 5.6.3, FR-200). */
-export function markAllRead(storage: Storage, locale: Locale, refs: NoticeRef[]): void {
-  try {
-    storage.setItem(key(locale), JSON.stringify(refs.map((r) => r.id)));
-  } catch {
-    // Storage disabled or full: ignore per SDD 4.10.4.
+export function markAllRead(storage: Storage | null, locale: Locale, refs: NoticeRef[]): void {
+  if (storage) {
+    try {
+      storage.setItem(key(locale), JSON.stringify(refs.map((r) => r.id)));
+    } catch {
+      // Storage disabled or full: ignore per SDD 4.10.4.
+    }
   }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(NOTICES_READ_EVENT, { detail: locale }));

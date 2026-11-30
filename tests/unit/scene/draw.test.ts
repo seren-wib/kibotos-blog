@@ -79,4 +79,34 @@ describe('draw (canvas v49)', () => {
     draw(day.ctx, base);
     expect(barn(day.cells)).toEqual([]);
   });
+
+  it('FR-182 draws a meteor with a 7-cell dashed tail trailing up-right behind the head', () => {
+    const { ctx, cells } = recorder();
+    draw(ctx, {
+      ...base,
+      theme: 'dark',
+      meteors: [{ x: 80, y: 20, length: 7, alpha: 0.8 }],
+    });
+    const meteor = cells.filter((c) => c.style === '#ffffff' && c.w === 1 && c.h === 1);
+    // Dashed tail over 7 cells (k = 0, 2, 4, 6): 4 lit 1x1 pixels with gaps, trailing to +x, -y.
+    expect(meteor).toHaveLength(4);
+    expect(meteor[0]).toMatchObject({ x: 80, y: 20 });
+    expect(meteor.at(-1)!.x).toBeGreaterThan(80);
+    expect(meteor.at(-1)!.y).toBeLessThan(20);
+  });
+
+  it('FR-223 draws distinct pounding frames for the moon rabbit and nothing when inactive', () => {
+    const off = recorder();
+    draw(off.ctx, { ...base, theme: 'dark', rabbit: null });
+    const f0 = recorder();
+    draw(f0.ctx, { ...base, theme: 'dark', rabbit: { frame: 0 } });
+    const f1 = recorder();
+    draw(f1.ctx, { ...base, theme: 'dark', rabbit: { frame: 1 } });
+    const rabbitCells = (cells: Cell[]) =>
+      cells.filter((c) => c.style === '#8a8270').map((c) => `${c.x},${c.y}`);
+    expect(rabbitCells(off.cells)).toEqual([]);
+    expect(rabbitCells(f0.cells).length).toBeGreaterThan(0);
+    expect(rabbitCells(f1.cells).length).toBeGreaterThan(0);
+    expect(rabbitCells(f0.cells)).not.toEqual(rabbitCells(f1.cells));
+  });
 });

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { NOTICES_READ_EVENT, readIds, unreadNotices } from '../features/notices/unread';
+import { NOTICES_READ_EVENT, readIds, safeLocalStorage, unreadNotices } from '../features/notices/unread';
 import { useWindows } from '../windows/useWindows';
 import { formatDate, useNow } from './clock';
 import { NoticeBubble } from './NoticeBubble';
@@ -36,7 +36,7 @@ export function NoticeBell() {
   // `revision` forces recomputation when NoticesWindow writes localStorage in this tab.
   const unread =
     now && !noticesWindowOpen
-      ? (void revision, unreadNotices(notices, readIds(window.localStorage, locale), formatDate(now)))
+      ? (void revision, unreadNotices(notices, readIds(safeLocalStorage(), locale), formatDate(now)))
       : [];
   const hasUnread = unread.length > 0;
 

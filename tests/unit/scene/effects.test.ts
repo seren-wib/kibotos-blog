@@ -21,10 +21,12 @@ describe('scene effects', () => {
     expect(a.disc).toEqual(celestialPosition(view));
   });
 
-  it('FR-181 there are 150 stars at night with their own 2.1 to 12.6 second periods (canvas v49)', () => {
+  it('FR-181 there are 150 stars at night in the sky band (y < 31) with 2.1 to 12.6 second periods (canvas v49)', () => {
     const stars = _stars();
     expect(stars).toHaveLength(150);
     for (const s of stars) {
+      expect(s.y).toBeGreaterThanOrEqual(0);
+      expect(s.y).toBeLessThan(31);
       expect(s.period).toBeGreaterThanOrEqual(2_094);
       expect(s.period).toBeLessThanOrEqual(12_566);
     }
@@ -37,7 +39,7 @@ describe('scene effects', () => {
     expect(sceneAt('light', 0, view, false).stars).toEqual([]);
   });
 
-  it('FR-182 meteors start every 4 to 10 seconds and cross in 0.7 seconds (canvas v49)', () => {
+  it('FR-182 meteors start every 4 to 10 seconds and cross left-down at 70/40 cells/s with a 7-cell tail in 0.7 s (canvas v49)', () => {
     const times = _meteorTimes(60_000);
     for (let i = 1; i < times.length; i++) {
       const gap = times[i] - times[i - 1];
@@ -56,7 +58,14 @@ describe('scene effects', () => {
     expect(seen).toBeGreaterThanOrEqual(6);
     expect(seen).toBeLessThanOrEqual(15);
     const start = times[0];
-    expect(sceneAt('dark', start + 400, view, false).meteors).toHaveLength(1);
+    const m1 = sceneAt('dark', start + 100, view, false).meteors;
+    const m2 = sceneAt('dark', start + 400, view, false).meteors;
+    expect(m1).toHaveLength(1);
+    expect(m2).toHaveLength(1);
+    expect(m1[0].length).toBe(7);
+    // Over 0.3 s: dx = -70 * 0.3 = -21, dy = +40 * 0.3 = +12.
+    expect(m2[0].x - m1[0].x).toBeCloseTo(-21);
+    expect(m2[0].y - m1[0].y).toBeCloseTo(12);
     expect(sceneAt('dark', start + 750, view, false).meteors).toHaveLength(0);
     expect(sceneAt('light', start + 400, view, false).meteors).toEqual([]);
   });

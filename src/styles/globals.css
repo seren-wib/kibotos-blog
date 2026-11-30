@@ -1,3 +1,10 @@
 @import './tokens.css';
 
 /* Global rules live here, including the prefers-reduced-motion rule (NFR-31, SDD 4.11). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}

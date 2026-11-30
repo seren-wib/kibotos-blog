@@ -1,5 +1,51 @@
 /* Post tables, chips and the post list window (SDD 7.3, 7.4). Colors and sizes come from tokens.css only. */
 
+.new-badge {
+  display: inline-block;
+  margin-left: var(--list-gap);
+  color: var(--new-1);
+  font-size: var(--post-small-size);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+  animation:
+    new-rainbow 2.4s linear infinite,
+    new-bounce 0.8s ease-in-out infinite;
+}
+
+@keyframes new-rainbow {
+  0%,
+  100% {
+    color: var(--new-1);
+  }
+  16.6% {
+    color: var(--new-2);
+  }
+  33.3% {
+    color: var(--new-3);
+  }
+  50% {
+    color: var(--new-4);
+  }
+  66.6% {
+    color: var(--new-5);
+  }
+  83.3% {
+    color: var(--new-6);
+  }
+}
+
+@keyframes new-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
 .ai-chip {
   display: inline-flex;
   align-items: center;
