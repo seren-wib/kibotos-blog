@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isDirect } from './direct.mjs';
 
 /**
  * @param {string} root
@@ -50,7 +50,7 @@ export function imageTag(codeSha, hash7) {
   return `${codeSha.slice(0, 7)}-${hash7}`;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isDirect(import.meta)) {
   const dir = process.argv[2] ?? process.env.CONTENT_DIR;
   if (!dir) {
     console.error('usage: content-hash.mjs <content folder>');
