@@ -5,6 +5,7 @@ import type { WindowKind } from '../windows/types';
 import { CategoriesWindow } from './folder/CategoriesWindow';
 import { GlossaryWindow } from './glossary/GlossaryWindow';
 import { LatestWindow } from './latest/LatestWindow';
+import { NoticesWindow } from './notices/NoticesWindow';
 import { PostsWindow } from './posts/PostsWindow';
 import { ProfileWindow } from './profile/ProfileWindow';
 import { RssWindow } from './rss/RssWindow';
@@ -23,4 +24,5 @@ export const views: Partial<Record<WindowKind, WindowView>> = {
   playground: dynamic(() => import('./playground/PlaygroundWindow').then((m) => m.PlaygroundWindow)),
   rss: RssWindow,
   profile: ProfileWindow,
+  notices: NoticesWindow,
 };

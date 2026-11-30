@@ -156,9 +156,80 @@
 .tray {
   display: flex;
   flex: none;
+  align-items: center;
   gap: 8px;
   margin-left: auto;
   padding: 0 8px;
+}
+
+.notice-bell-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.notice-bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.notice-bell:hover,
+.notice-bell:focus-visible {
+  background: var(--select);
+  color: var(--title-ink);
+}
+
+.notice-bell-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  background: #d93025;
+}
+
+.notice-bubble {
+  position: fixed;
+  right: 8px;
+  bottom: calc(var(--taskbar-height) + 8px);
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 6px 8px;
+  background: var(--well);
+  color: var(--ink);
+  border: var(--border-width) solid var(--line);
+}
+
+.notice-bubble-body {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-bubble-close {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
 }
 
 .start-menu {

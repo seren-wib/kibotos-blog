@@ -1,26 +1,16 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { formatDate, formatTime } from './clock';
+import { formatDate, formatTime, useNow } from './clock';
+import { NoticeBell } from './NoticeBell';
 import { useDictionary } from './ShellProvider';
 
-/** Date and time, filled only in the browser and redrawn when each minute starts (FR-14, FR-15, DR-10). */
+/** Notice bell, date and time, filled only in the browser and redrawn when each minute starts (FR-14, FR-15, FR-194, DR-10). */
 export function Tray() {
   const dict = useDictionary();
-  const [now, setNow] = useState<Date | null>(null);
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      const d = new Date();
-      setNow(d);
-      timer = setTimeout(tick, 60_000 - (d.getSeconds() * 1000 + d.getMilliseconds()));
-    };
-    tick();
-    return () => clearTimeout(timer);
-  }, []);
+  const now = useNow();
 
   return (
     <div role="group" aria-label={dict.taskbar.tray} className="tray">
+      <NoticeBell />
       <time suppressHydrationWarning>{now ? formatDate(now) : ''}</time>
       <time suppressHydrationWarning>{now ? formatTime(now) : ''}</time>
     </div>

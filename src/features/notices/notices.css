@@ -1,0 +1,78 @@
+/* Notices window (SDD 4.10.3). */
+.notices-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice-item {
+  border-bottom: var(--border-width) solid var(--line);
+}
+
+.notice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+button.notice-row:hover,
+button.notice-row:focus-visible {
+  background: var(--select);
+  color: var(--title-ink);
+}
+
+.notice-chip {
+  flex: none;
+  padding: 1px 6px;
+  border: var(--border-width) solid var(--line);
+  font-size: 0.85em;
+  background: var(--face);
+  color: var(--ink);
+}
+
+.notice-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-date {
+  flex: none;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+
+.notice-range {
+  margin: 0;
+  padding: 0 10px 6px;
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+
+.notice-body {
+  padding: 8px 12px 12px;
+  background: var(--well);
+  border-top: var(--border-width) solid var(--line);
+}
+
+.notice-body > :first-child {
+  margin-top: 0;
+}
+
+.notice-body > :last-child {
+  margin-bottom: 0;
+}
+
+.notices-empty {
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+}
