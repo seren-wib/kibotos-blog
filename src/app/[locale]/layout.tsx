@@ -9,6 +9,7 @@ import { getShellData } from '@/shell/builtData';
 import { ConsentCard } from '@/shell/ConsentCard';
 import { ConsentProvider } from '@/shell/ConsentProvider';
 import { Desktop } from '@/shell/Desktop';
+import { Ga4 } from '@/shell/Ga4';
 import { ShellProvider } from '@/shell/ShellProvider';
 import { ShellWindows } from '@/shell/ShellWindows';
 import { Taskbar } from '@/shell/Taskbar';
@@ -54,6 +55,7 @@ export default async function LocaleLayout({
                 {children}
                 <Taskbar />
                 <ConsentCard />
+                <Ga4 />
               </ShellWindows>
             </ConsentProvider>
           </ShellProvider>
