@@ -85,6 +85,10 @@ export function WindowManager({
     stateRef.current = state;
     syncUrl(prevRef.current, state, locale);
     prevRef.current = state;
+    // A window that replaced the address itself (a playground language change, FR-159) is ahead
+    // of `usePathname`, which follows in a transition. Back before that transition must still
+    // leave from the real address (FR-34).
+    lastPath.current = location.pathname;
   }, [state, locale]);
 
   // Phone width and the real desktop size, once mounted and on every width change (4.1.3).
