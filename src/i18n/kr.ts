@@ -73,6 +73,7 @@ export const kr: Dictionary = {
     translated: '한국어 글의 번역본',
     original: '원문 보기',
     comments: '댓글',
+    ad: '광고',
   },
   ai: { label: 'AI 생성', title: '이 글은 AI가 작성하고 사람이 검토했어요' },
   postTable: {
