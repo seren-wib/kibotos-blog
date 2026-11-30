@@ -1,6 +1,6 @@
 ## 10. 환경과 시크릿
 
-이름과 어디 있는지만 적는다. 값은 어디에도 적지 않는다. 환경은 셋이다: 로컬(개발자 기기), CI(GitHub Actions), cluster(seren-infra cluster의 블로그 namespace. 빌드 Job, 블로그 Pod, cache 비우기 Job). (2026-11-30 변경. 이전에는 셋째가 서버(노트북 서버)였고 추가 노드가 서버 환경에 들었다) cluster의 값은 seren-infra 레포 `projects/kibotos-blog/`에 있다: 설정은 ConfigMap, 시크릿은 SOPS Secret이다. 블로그 Pod와 빌드 Job이 받는 env와 Secret은 이 표에 있는 것뿐이고, `scripts/check-contract.ts`가 그 레포의 manifest와 대조한다 (FR-281, 4.9.11).
+이름과 어디 있는지만 적는다. 값은 어디에도 적지 않는다. 환경은 셋이다: 로컬(개발자 기기), CI(GitHub Actions), cluster(seren-infra cluster. 블로그 Pod와 cache 비우기 Job은 namespace `kibotos-blog`, 빌드 Job은 namespace `kibotos-blog-build`). (2026-11-30 변경. 이전에는 셋째가 서버(노트북 서버)였고 추가 노드가 서버 환경에 들었다) (2026-11-30 정정. 이전에는 빌드 Job도 블로그 namespace에 둔다고 적었다) cluster의 값은 seren-infra 레포 `projects/kibotos-blog/`에 있다: 설정은 ConfigMap, 시크릿은 SOPS Secret이다. 블로그 Pod와 빌드 Job이 받는 env와 Secret은 이 표에 있는 것뿐이고, `scripts/check-contract.ts`가 그 레포의 manifest와 대조한다 (FR-281, 4.9.11).
 
 ### 10.1 변수와 시크릿
 
@@ -13,7 +13,7 @@
 | `PORT` | 설정. 블로그 container가 HTTP를 받는 port. 값은 3000 하나다 (FR-279) | `Dockerfile`의 `ENV`. Service port 80이 이 port로 보낸다. contract 값 `route.port` (2026-11-30 변경. 이전에는 "Next.js 프로세스가 붙는 loopback 포트. blue와 green이 다르다", 설정 위치 systemd unit) | 블로그 Pod |
 | `CLOUDFLARE_ZONE_ID` | 설정. cache를 비울 zone | ConfigMap `blog-purge-env` (2026-11-30 변경. 이전에는 서버의 환경 변수 파일) | cache 비우기 Job |
 | `CLOUDFLARE_API_TOKEN` | 시크릿. 그 zone의 cache 비우기 권한만 가진 token | SOPS Secret `cloudflare-purge`, key `token` (2026-11-30 변경. 이전에는 서버의 환경 변수 파일, 권한 600) | cache 비우기 Job |
-| GHCR push token (2026-11-30 추가) | 시크릿. 블로그 image package에 push하는 GitHub token. 범위 `write:packages`만 | SOPS Secret `ghcr-push`(type `kubernetes.io/dockerconfigjson`), key `.dockerconfigjson`. 빌드 Job의 `image` container에만 mount한다 (NFR-42) | 빌드 Job |
+| GHCR push token (2026-11-30 추가) | 시크릿. 블로그 image package에 push하는 GitHub token. 범위 `write:packages`만 | SOPS Secret `ghcr-push`(type `kubernetes.io/dockerconfigjson`), key `.dockerconfigjson`. 빌드 Job의 `push` container에만 mount한다. `image` container에는 주지 않는다 (NFR-42, 4.9.2의 7단계) (2026-11-30 정정. 이전에는 `image` container에만 mount한다고 적었다) | 빌드 Job |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` (2026-11-29 추가) | 공개 값. AdSense 게시자 ID. 없으면 광고 단위와 광고 script를 넣지 않고 CSP에 AdSense 출처도 넣지 않는다 (FR-229) | ConfigMap `blog-build-env`. 사이트 승인 전에는 비워 둔다. 테스트는 가짜 값을 준 빌드와 뺀 빌드를 둘 다 돌린다 (2026-11-30 변경. 이전에는 서버의 환경 변수 파일) | 로컬, CI(가짜 값), 빌드 Job |
 | `NEXT_PUBLIC_ADSENSE_SLOT_END` (2026-11-29 추가. 같은 날 변경. 이전에는 본문 안 단위의 `NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE`도 있었다) | 공개 값. 본문 끝 광고 단위 ID. 없으면 광고를 그리지 않는다 | ConfigMap `blog-build-env`. 테스트는 가짜 값 | 로컬, CI(가짜 값), 빌드 Job |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` (2026-11-29 추가) | 공개 값. GA4 측정 ID. 없으면 GA4 script를 넣지 않고 CSP에 GA4 출처도 넣지 않는다 (FR-265) | ConfigMap `blog-build-env`. 테스트는 가짜 값을 준 빌드와 뺀 빌드를 둘 다 돌린다 | 로컬, CI(가짜 값), 빌드 Job |
@@ -34,7 +34,7 @@
 | liveness probe 경로 | `/healthz.txt` | |
 | cluster 밖 확인 경로 (`uptimeCheck.path`) | `/healthz.txt` (`Cache-Control: no-store`, 4.9.3) | |
 | requests, limits | CPU 100m, 메모리 256 MiB 요청, 메모리 512 MiB 한도 (추정, 4.9.8) | |
-| image 이름, tag 규칙 (`image.name`, `image.tagPattern`) | GHCR의 블로그 package, `^[0-9a-f]{7}-[0-9a-f]{7}$`. `latest-build` tag는 이 정규식에 맞지 않아 Image Updater가 고르지 않는다 | FR-273 |
+| image 이름, tag 규칙 (`image.name`, `image.tagPattern`) | GHCR의 블로그 package, `<코드 sha7>-<콘텐츠 hash7>`. `latest-build`는 그 모양이 아니다. 블로그는 `^[0-9a-f]{7}-[0-9a-f]{7}$`로 `latest-build`가 맞지 않는 것을 보고, Image Updater가 그 tag를 고르지 않는다 (4.9.2, 12.1) (2026-11-30 정정. 이전에는 contract 칸 `image.tagPattern`에 정규식을 적었다. seren-infra SDD 4.9.1의 자리에는 tag 모양이 들어가고, 정규식은 블로그 쪽 확인에만 남는다) | FR-273 |
 | GHCR pull 권한 | 필요 없음. 블로그 image package는 public이다 (12.1) | |
 | hostname (`route.hostnamesFile`) | `kibotos.dev`. 전환 전에는 시험용 hostname을 더한다. SOPS 파일 | |
 | 콘텐츠 노드 label | `content=kibotos-blog` (seren-infra가 붙인다) | FR-282 |
