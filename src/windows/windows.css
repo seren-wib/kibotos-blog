@@ -106,4 +106,9 @@ html[data-busy] * {
   .window-button[data-action='restore'] {
     display: none;
   }
+
+  /* The full-width consent card sits in this band (SDD 4.10.12, FR-262). */
+  .window-layer {
+    bottom: calc(var(--taskbar-height, 0px) + var(--consent-card-height, 0px));
+  }
 }
