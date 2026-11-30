@@ -172,7 +172,7 @@ shell script와 빌드 Job 안에서 도는 script라 함수 대신 명령으로
 | 명령 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `deploy/build.sh` | 운영자 명령. `blog-build` CronJob 틀로 빌드 Job을 만들고 log를 따라간 뒤, 블로그 Application이 새 tag로 `Healthy`가 될 때까지 기다린다 (4.9.2) | FR-141 |
-| `deploy/build/fetch.sh` | 빌드 Job 1 ~ 3단계: clone, tag 만들기, 앞 Job 기다리기, 같은 tag면 건너뛰기 | FR-273, FR-274, FR-275 |
+| `deploy/build/fetch.sh` | 빌드 Job 1 ~ 3단계: clone, tag 만들기, 공유 카드 cache 파일에 `flock`으로 기다리기, 같은 tag면 건너뛰기 (2026-11-30 변경. 이전에는 "앞 Job 기다리기"만 적었다) | FR-273, FR-274, FR-275 |
 | `deploy/build/content-hash.mjs` | 콘텐츠 폴더의 hash7. 같은 내용이면 같은 값 | FR-273 |
 | `deploy/build/build.sh` | 빌드 Job 4 ~ 5단계: `npm ci`, `npm run build`, `static-own.txt`, `npm prune`, 직전 image 둘 정하기 | FR-272, FR-276, NFR-6 |
 | `deploy/build/merge-static.mjs` | 직전 image의 `static-own.txt`에 적힌 파일을 덮어쓰지 않고 복사 | FR-276 |
