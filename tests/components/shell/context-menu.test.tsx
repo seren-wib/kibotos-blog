@@ -67,6 +67,7 @@ describe('Desktop context menus', () => {
       kr.contextMenu.rss,
       kr.contextMenu.aboutSite,
     ]);
+    expect(within(menu).getAllByRole('separator')).toHaveLength(3);
 
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('menu', { name: kr.contextMenu.desktop })).toBeNull();

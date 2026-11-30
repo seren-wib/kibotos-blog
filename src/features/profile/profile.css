@@ -15,6 +15,14 @@
   align-items: center;
   gap: 12px;
 }
+.profile-portrait {
+  display: inline-flex;
+  flex: none;
+  padding: 8px;
+  background: var(--well);
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+}
 .profile-head img {
   flex: none;
   image-rendering: pixelated;

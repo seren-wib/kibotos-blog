@@ -1,6 +1,8 @@
 'use client';
+import { useContext } from 'react';
 import { SITE } from '../../data/site';
 import { useDictionary, useShellData } from '../../shell/ShellProvider';
+import { WindowsContext } from '../../windows/context';
 import type { WindowState } from '../../windows/types';
 import { pathOfWindow } from '../../windows/url';
 import './info.css';
@@ -14,8 +16,16 @@ const FIXED_ICONS = new Set(['latest', 'glossary', 'playground', 'profile']);
 export function InfoDialog({ window: win }: { window?: WindowState }) {
   const { locale, tree } = useShellData();
   const dict = useDictionary();
+  const windows = useContext(WindowsContext);
   const subject = win?.params?.subject ?? 'site';
   const iconId = win?.params?.iconId;
+  const close = (
+    <div className="info-actions">
+      <button type="button" onClick={() => win && windows?.dispatch({ type: 'close', id: win.id })}>
+        {dict.states.ok}
+      </button>
+    </div>
+  );
 
   if (subject === 'icon' && iconId) {
     const folder = tree.find((node) => node.key === iconId);
@@ -32,8 +42,17 @@ export function InfoDialog({ window: win }: { window?: WindowState }) {
         ? (pathOfWindow(iconId as 'latest' | 'glossary' | 'playground' | 'profile', locale) ?? `/${locale}/`)
         : `/${locale}/`;
 
+    const picture = iconId === 'profile' ? '/logo.png' : isFixed ? `/icons/${iconId}.svg` : '/icons/folder.svg';
     return (
       <div className="info-dialog">
+        {/* eslint-disable-next-line @next/next/no-img-element -- 32px pixel icon, no resizing needed */}
+        <img
+          src={picture}
+          alt=""
+          width={32}
+          height={iconId === 'profile' ? 39 : 32}
+          className={iconId === 'profile' ? 'info-icon info-logo' : 'info-icon'}
+        />
         <dl className="info-props">
           <div>
             <dt>{dict.info.name}</dt>
@@ -56,6 +75,7 @@ export function InfoDialog({ window: win }: { window?: WindowState }) {
             </div>
           )}
         </dl>
+        {close}
       </div>
     );
   }
@@ -84,6 +104,7 @@ export function InfoDialog({ window: win }: { window?: WindowState }) {
           <dd>{dict.info.fontLicense}</dd>
         </div>
       </dl>
+      {close}
     </div>
   );
 }

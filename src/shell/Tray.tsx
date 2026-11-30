@@ -11,8 +11,10 @@ export function Tray() {
   return (
     <div role="group" aria-label={dict.taskbar.tray} className="tray">
       <NoticeBell />
-      <time suppressHydrationWarning>{now ? formatDate(now) : ''}</time>
-      <time suppressHydrationWarning>{now ? formatTime(now) : ''}</time>
+      <div className="tray-clock">
+        <time suppressHydrationWarning>{now ? formatDate(now) : ''}</time>
+        <time suppressHydrationWarning>{now ? formatTime(now) : ''}</time>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,47 @@
 @import './tokens.css';
 
+/* Galmuri11 for UI and body, DotGothic16 for the logo word only (SDD 7.0, NFR-22). */
+@font-face {
+  font-family: Galmuri11;
+  src: url('/fonts/galmuri11-2.40.3-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Galmuri11;
+  src: url('/fonts/galmuri11-2.40.3-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: DotGothic16;
+  src: url('/fonts/dotgothic16-5.3.1-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html {
+  margin: 0;
+  font-family: Galmuri11, Gulim, sans-serif;
+  font-size: 12px;
+}
+body {
+  margin: 0;
+  font: inherit;
+  color: var(--ink);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
 /* Global rules live here, including the prefers-reduced-motion rule (NFR-31, SDD 4.11). */
 @media (prefers-reduced-motion: reduce) {
   *,

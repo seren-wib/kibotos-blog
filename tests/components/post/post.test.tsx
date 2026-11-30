@@ -228,8 +228,8 @@ describe('Comments', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     render(<Comments path="/en/blog/dev/git/git-basics/" locale="en" />);
     act(() => intersect());
-    expect(screen.getByTestId('giscus').dataset.theme).toBe('dark');
+    expect(screen.getByTestId('giscus').dataset.theme).toMatch(/\/static\/giscus\/dark\.css$/);
     act(() => document.documentElement.setAttribute('data-theme', 'light'));
-    await waitFor(() => expect(screen.getByTestId('giscus').dataset.theme).toBe('light'));
+    await waitFor(() => expect(screen.getByTestId('giscus').dataset.theme).toMatch(/\/static\/giscus\/light\.css$/));
   });
 });

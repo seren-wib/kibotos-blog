@@ -344,6 +344,44 @@
   display: none;
 }
 
+/* Desktop maximize grows the reading column (decision 6e-2). Phone windows are always maximized. */
+@media (min-width: 641px) {
+  .window[data-maximized='true'] .post-main {
+    max-width: 110ch;
+    padding: 32px 56px;
+    font-size: 16px;
+  }
+  .window[data-maximized='true'] .post-title {
+    font-size: 30px;
+  }
+  .window[data-maximized='true'] .post-body h2,
+  .window[data-maximized='true'] .post-body h3 {
+    font-size: 16px;
+  }
+  .window[data-maximized='true'] .post-body pre,
+  .window[data-maximized='true'] .post-body code {
+    font-size: 14px;
+  }
+}
+
+.post-level {
+  display: inline-block;
+  min-width: 3em;
+  padding: 0 6px;
+  border: var(--border-width) solid var(--line);
+  background: var(--well);
+  color: var(--chip-ink);
+  text-align: center;
+}
+.post-level[data-level='1'] { background: var(--level-1); }
+.post-level[data-level='2'] { background: var(--level-2); }
+.post-level[data-level='3'] { background: var(--level-3); }
+.post-level[data-level='none'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-sub);
+}
+
 @media (max-width: 640px) {
   .post {
     grid-template-columns: minmax(0, 1fr);

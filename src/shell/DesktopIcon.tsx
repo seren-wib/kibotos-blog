@@ -38,8 +38,15 @@ export function DesktopIcon({
       }}
     >
       <span className="desktop-icon-picture" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element -- 64px pixel art, no resizing needed */}
-        <img src={`/icons/${PICTURES.has(id) ? id : 'folder'}.svg`} alt="" width={64} height={64} draggable={false} />
+        {id === 'profile' ? (
+          <span className="desktop-icon-portrait">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the framed logo, same file as the profile window */}
+            <img src="/logo.png" alt="" width={36} height={44} draggable={false} />
+          </span>
+        ) : (
+          /* eslint-disable-next-line @next/next/no-img-element -- 64px pixel art, no resizing needed */
+          <img src={`/icons/${PICTURES.has(id) ? id : 'folder'}.svg`} alt="" width={64} height={64} draggable={false} />
+        )}
       </span>
       <span className="desktop-icon-name">{name}</span>
       {sub && <span className="desktop-icon-sub">{sub}</span>}

@@ -19,6 +19,9 @@ export function MenuList({
   return (
     <ul role="menu" aria-label={label} className="menu-list">
       {items.map((item) => {
+        if (item.separator) {
+          return <li key={item.id} role="separator" className="menu-separator" />;
+        }
         const hasChildren = Boolean(item.children && item.children.length > 0);
         const text = item.checked ? `✓ ${item.label}` : item.label;
         const cls = item.bold ? 'menu-item menu-item-bold' : 'menu-item';

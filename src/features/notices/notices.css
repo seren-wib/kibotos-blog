@@ -33,7 +33,13 @@ button.notice-row:focus-visible {
   border: var(--border-width) solid var(--line);
   font-size: 0.85em;
   background: var(--face);
-  color: var(--ink);
+  color: var(--chip-ink);
+}
+.notice-chip-maintenance {
+  background: var(--notice-maintenance);
+}
+.notice-chip-update {
+  background: var(--notice-update);
 }
 
 .notice-title {

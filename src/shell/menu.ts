@@ -9,6 +9,8 @@ export type MenuItem = {
   bold?: boolean;
   href?: string;
   checked?: boolean;
+  /** Group rule. Not a menuitem (SDD 7.15.1). */
+  separator?: boolean;
   children?: MenuItem[];
   run?: () => void;
 };

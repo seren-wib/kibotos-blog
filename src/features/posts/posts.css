@@ -100,7 +100,10 @@
 }
 
 /* The table. `separate` keeps the sticky head's border while it scrolls (SDD 7.3.1, FR-39). */
+.latest-window,
 .post-table-box {
+  box-sizing: border-box;
+  min-height: 100%;
   background: var(--well);
   color: var(--ink);
 }

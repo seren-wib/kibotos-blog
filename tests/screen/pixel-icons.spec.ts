@@ -19,7 +19,7 @@ test('FR-2, FR-3 every desktop icon draws its picture at 64 px', async ({ page }
     '/icons/latest.svg',
     '/icons/glossary.svg',
     '/icons/playground.svg',
-    '/icons/profile.svg',
+    '/logo.png',
     '/icons/folder.svg',
     '/icons/folder.svg',
     '/icons/folder.svg',
@@ -27,9 +27,15 @@ test('FR-2, FR-3 every desktop icon draws its picture at 64 px', async ({ page }
   ]);
   for (const img of await pictures.all()) {
     await expect.poll(() => loaded(img)).toBe(true);
+    const src = await img.evaluate((el: HTMLImageElement) => new URL(el.src).pathname);
     const box = await img.boundingBox();
-    expect(box?.width).toBe(64);
-    expect(box?.height).toBe(64);
+    if (src === '/logo.png') {
+      expect(box?.width).toBe(36);
+      expect(box?.height).toBe(44);
+    } else {
+      expect(box?.width).toBe(64);
+      expect(box?.height).toBe(64);
+    }
   }
   await page.locator('.desktop-icon[data-icon="glossary"]').click();
   await expect(page.locator('.desktop-icon[data-icon="glossary"]')).toHaveAttribute('aria-pressed', 'true');

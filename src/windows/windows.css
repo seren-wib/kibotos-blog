@@ -57,7 +57,17 @@
   width: 16px;
   height: 16px;
   flex: none;
+  background: center / 16px 16px no-repeat url('/icons/file.svg');
+  image-rendering: pixelated;
 }
+.window-icon[data-icon='latest'] { background-image: url('/icons/latest.svg'); }
+.window-icon[data-icon='glossary'] { background-image: url('/icons/glossary.svg'); }
+.window-icon[data-icon='playground'] { background-image: url('/icons/playground.svg'); }
+.window-icon[data-icon='profile'] { background-image: url('/icons/profile.svg'); }
+.window-icon[data-icon='folder'],
+.window-icon[data-icon='categories'] { background-image: url('/icons/folder.svg'); }
+.window-icon[data-icon='posts'],
+.window-icon[data-icon='post'] { background-image: url('/icons/file.svg'); }
 
 .window-title {
   flex: 1;
@@ -76,9 +86,19 @@
   padding: 0;
   flex: none;
   box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--face);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1;
   border: var(--border-width) solid var(--line);
   box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+}
+.window-button[data-action='minimize'] {
+  align-items: flex-end;
+  padding-bottom: 3px;
 }
 
 .window-button:active {
