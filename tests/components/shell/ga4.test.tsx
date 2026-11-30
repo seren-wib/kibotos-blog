@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -67,6 +70,21 @@ describe('Ga4', () => {
     rerender(<Ga4 />);
     expect(scripts()).toHaveLength(1);
     expect(commands()).toEqual(['js', 'config']);
+  });
+
+  it('FR-260, FR-265 the locale layout renders Ga4 inside ConsentProvider', () => {
+    const source = readFileSync(
+      path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../src/app/[locale]/layout.tsx'),
+      'utf8',
+    );
+    const open = source.indexOf('<ConsentProvider>');
+    const close = source.indexOf('</ConsentProvider>');
+    expect(open).toBeGreaterThanOrEqual(0);
+    expect(close).toBeGreaterThan(open);
+    const inside = source.slice(open, close);
+    expect(inside).toContain('<Ga4 />');
+    expect(inside).not.toContain('Analytics');
+    expect(source.slice(close)).toContain('<Analytics />');
   });
 
   it('FR-263 Ga4 loads the script when consent becomes accepted', () => {
