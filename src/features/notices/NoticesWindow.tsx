@@ -5,7 +5,7 @@ import { useDictionary, useShellData } from '../../shell/ShellProvider';
 import { FetchError } from '../states/FetchError';
 import { loadNotices } from './noticesStore';
 import { formatRange } from './time';
-import { markAllRead } from './unread';
+import { markAllRead, safeLocalStorage } from './unread';
 import './notices.css';
 
 type State =
@@ -23,7 +23,7 @@ export function NoticesWindow() {
 
   useEffect(() => {
     // Mark all current shell notices read the moment the window opens, even if the fetch fails (SDD 4.10.4, FR-200).
-    markAllRead(window.localStorage, locale, refs);
+    markAllRead(safeLocalStorage(), locale, refs);
     let cancelled = false;
     loadNotices(locale)
       .then((items) => {
