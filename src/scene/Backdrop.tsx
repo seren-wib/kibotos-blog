@@ -19,6 +19,7 @@ export function Backdrop() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const { rabbit } = useScene();
   const rabbitRef = useRef(rabbit);
+  const repaintRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -43,10 +44,11 @@ export function Backdrop() {
       if (reduce.matches) paint(0);
       else if (!document.hidden) frame = requestAnimationFrame(loop);
     };
-    // Theme and size changes repaint the still frame; the running loop picks them up by itself.
+    // Theme, size and rabbit changes repaint the still frame; the running loop picks them up by itself.
     const repaint = () => {
       if (reduce.matches) paint(0);
     };
+    repaintRef.current = repaint;
 
     start();
     reduce.addEventListener('change', start);
@@ -55,6 +57,7 @@ export function Backdrop() {
     const observer = new MutationObserver(repaint);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => {
+      repaintRef.current = null;
       stop();
       reduce.removeEventListener('change', start);
       document.removeEventListener('visibilitychange', start);
@@ -64,7 +67,9 @@ export function Backdrop() {
   }, []);
 
   useEffect(() => {
+    const changed = rabbitRef.current !== rabbit;
     rabbitRef.current = rabbit;
+    if (changed) repaintRef.current?.();
   }, [rabbit]);
 
   return (

@@ -57,6 +57,12 @@
   --ink-sub: #3d4a5c;
   --link: #245edc;
   --ai: #7a3dff;
+  --new-1: #d9342b;
+  --new-2: #d96b00;
+  --new-3: #9e7700;
+  --new-4: #1b8a3a;
+  --new-5: #245edc;
+  --new-6: #7a3dff;
   --level-1: #bfe4ff;
   --level-2: #ffe27a;
   --level-3: #ffb8cf;
@@ -90,6 +96,12 @@
   /* Post tables */
   --ink-sub: #8a93a3;
   --link: #8ec5ff;
+  --new-1: #ff6b6b;
+  --new-2: #ffa94d;
+  --new-3: #ffe066;
+  --new-4: #69db7c;
+  --new-5: #74c0fc;
+  --new-6: #b197fc;
 
   /* Post body elements */
   --accent: #5a4a12;
