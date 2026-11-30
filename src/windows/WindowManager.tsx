@@ -180,11 +180,15 @@ export function WindowManager({
     (kind: WindowKind, params?: Record<string, string>) => {
       const path = pathOfWindow(kind, locale, params);
       const target = path ? windowFromPath(path.split(/[?#]/)[0]) : null;
+      const id =
+        target?.id ??
+        (kind === 'info' ? `info:${params?.subject === 'icon' && params.iconId ? params.iconId : 'site'}` : kind);
       openTarget({
-        id: target?.id ?? kind,
+        id,
         kind,
         path,
         title: isRoute(kind) ? (params?.title ?? '') : windowSpec(kind).titleKey,
+        ...(params ? { params } : {}),
       });
     },
     [locale, openTarget],

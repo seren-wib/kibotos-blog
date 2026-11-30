@@ -14,6 +14,9 @@ const NOT_SCREEN = new Set([
   'src/redirects/legacy.ts',
   // The profile window's content per language (SDD 4.6.3): its kr half is Korean content, like a post.
   'src/data/profile.ts',
+  // Privacy policy and collected-data table per language (SDD 4.10.11): kr half is Korean document content.
+  'src/data/privacy/collected.ts',
+  'src/data/privacy/policy.ts',
 ]);
 
 export const isScreenSource = (file: string) =>

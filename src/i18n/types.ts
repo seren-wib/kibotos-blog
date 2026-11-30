@@ -193,4 +193,17 @@ export type Dictionary = {
     empty: string;
     types: { maintenance: string; update: string };
   };
+  /** The site info and icon properties dialogs (SDD 4.10.6, FR-214, FR-219). */
+  info: {
+    description: string;
+    source: string;
+    fonts: string;
+    fontLicense: string;
+    name: string;
+    kind: string;
+    kindWindow: string;
+    kindFolder: string;
+    address: string;
+    posts: string;
+  };
 };

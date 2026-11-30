@@ -204,4 +204,16 @@ export const en: Dictionary = {
     empty: 'No notices yet',
     types: { maintenance: 'Maintenance', update: 'Update' },
   },
+  info: {
+    description: 'A blog of development notes and computer science studies',
+    source: 'Source code',
+    fonts: 'Font license',
+    fontLicense: 'Galmuri11, DotGothic16 (SIL Open Font License 1.1 / OFL)',
+    name: 'Name',
+    kind: 'Kind',
+    kindWindow: 'Window',
+    kindFolder: 'Folder',
+    address: 'Address',
+    posts: 'Posts',
+  },
 };

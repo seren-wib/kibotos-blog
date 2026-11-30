@@ -35,7 +35,7 @@ function update(state: WindowsState, id: string, patch: (w: WindowState) => Part
 
 function newWindow(
   state: WindowsState,
-  t: { id: string; kind: WindowKind; path: string | null; title: string; area?: Area },
+  t: { id: string; kind: WindowKind; path: string | null; title: string; area?: Area; params?: Record<string, string> },
   extra: Partial<WindowState> = {},
 ): WindowState {
   const rect = _defaultRect(t.kind, t.area);
@@ -52,16 +52,18 @@ function newWindow(
     z: state.nextZ,
     entry: false,
     meta: null,
+    ...(t.params ? { params: t.params } : {}),
     ...extra,
   };
 }
 
-function open(state: WindowsState, t: { id: string; kind: WindowKind; path: string | null; title: string; area?: Area }) {
+function open(state: WindowsState, t: { id: string; kind: WindowKind; path: string | null; title: string; area?: Area; params?: Record<string, string> }) {
   const existing = state.windows.find((w) => w.id === t.id);
   if (existing) {
     // Same folder window, other folder address: only path and title change (FR-54).
     const patch: Partial<WindowState> = { minimized: false };
     if (t.path !== null && existing.path !== t.path) Object.assign(patch, { path: t.path, title: t.title });
+    if (t.params !== undefined) patch.params = t.params;
     return _bringToFront(state, t.id, patch);
   }
   return { ...state, nextZ: state.nextZ + 1, windows: [...state.windows, newWindow(state, t)] };

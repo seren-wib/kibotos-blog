@@ -1,0 +1,48 @@
+/* Info and properties dialog (SDD 4.10.6). */
+.info-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.info-site-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.info-logo {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.info-site-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.info-site-desc {
+  margin: 4px 0 0;
+}
+
+.info-props {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.info-props > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 8px;
+}
+
+.info-props dt {
+  font-weight: 700;
+}
+
+.info-props dd {
+  margin: 0;
+  word-break: break-word;
+}

@@ -14,7 +14,7 @@ const IMAGE_REF = /\/static\/images\/[^\s)"'>]+/g;
 // Site links in a body: markdown links and href attributes that start with a locale (SDD 4.7.6).
 const SITE_LINK = /\]\((\/(?:kr|en)(?:\/[^\s)]*)?)\)|href="(\/(?:kr|en)(?:\/[^"]*)?)"/g;
 // Client window pages (SDD 5.5.1). Any one language under playground/ is a built page too.
-const CLIENT_PAGES = ['posts', 'glossary', 'about', 'rss', 'search', 'playground', 'notices'];
+const CLIENT_PAGES = ['posts', 'glossary', 'about', 'rss', 'search', 'playground', 'notices', 'privacy'];
 const PLAYGROUND_LANG = /^\/(kr|en)\/playground\/[^/]+\/$/;
 
 const legacySources = legacyRedirects().map((rule) => match(rule.source, { decode: (x: string) => x }));

@@ -1,0 +1,58 @@
+/* Privacy policy window (SDD 4.10.11). */
+.privacy-window {
+  padding: 16px;
+  line-height: 1.6;
+}
+
+.privacy-head {
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: var(--border-width) solid var(--line);
+}
+
+.privacy-head h1 {
+  margin: 0 0 6px;
+  font-size: 1.25em;
+}
+
+.privacy-updated {
+  margin: 0;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+.privacy-section {
+  margin-bottom: 16px;
+}
+
+.privacy-section h2 {
+  margin: 0 0 8px;
+  font-size: 1.05em;
+}
+
+.privacy-section p {
+  margin: 0 0 8px;
+}
+
+.privacy-table-wrap {
+  overflow-x: auto;
+  margin: 10px 0;
+}
+
+.privacy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.privacy-table th,
+.privacy-table td {
+  padding: 6px 8px;
+  border: var(--border-width) solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.privacy-table th {
+  background: var(--face);
+}

@@ -30,6 +30,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run check:strings
       - run: npm run check:assets
+      - run: npm run check:collected
 
   unit:
     runs-on: ubuntu-24.04
