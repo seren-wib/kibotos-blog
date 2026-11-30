@@ -75,14 +75,14 @@ export function WindowFrame({ window: w, title, children }: { window: WindowStat
         {!dialog && (
           <>
             <button type="button" className="window-button" data-action="minimize" aria-label={labels.minimize}
-              onClick={() => dispatch({ type: 'minimize', id: w.id })} />
+              onClick={() => dispatch({ type: 'minimize', id: w.id })}>_</button>
             <button type="button" className="window-button" data-action={w.maximized ? 'restore' : 'maximize'}
               aria-label={w.maximized ? labels.restore : labels.maximize}
-              onClick={() => dispatch({ type: 'toggleMaximize', id: w.id })} />
+              onClick={() => dispatch({ type: 'toggleMaximize', id: w.id })}>{w.maximized ? '❐' : '□'}</button>
           </>
         )}
         <button type="button" className="window-button" data-action="close" aria-label={labels.close}
-          onClick={() => dispatch({ type: 'close', id: w.id })} />
+          onClick={() => dispatch({ type: 'close', id: w.id })}>×</button>
       </div>
       <div className="window-body">
         {w.status === 'loading' ? (

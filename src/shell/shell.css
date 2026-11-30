@@ -10,17 +10,19 @@
   align-items: center;
   gap: 4px;
   padding: 0 4px;
-  background: var(--face);
   color: var(--ink);
 }
 .top-bar {
   top: 0;
   height: var(--top-bar-height);
+  background: var(--face);
   border-bottom: var(--border-width) solid var(--line);
 }
 .taskbar {
   bottom: 0;
   height: var(--taskbar-height);
+  background: var(--taskbar);
+  color: var(--title-ink);
   border-top: var(--border-width) solid var(--line);
 }
 
@@ -35,14 +37,51 @@
 .top-bar-logo img {
   image-rendering: pixelated;
 }
+.top-bar-logo span {
+  font-family: var(--font-logo);
+  font-size: 17px;
+  letter-spacing: 0.5px;
+}
+[data-theme='dark'] .top-bar-logo img {
+  filter: invert(1);
+}
 /* The search box shrinks first, down to 60 px (FR-176). */
 .top-bar-search {
   flex: 0 8 240px;
   min-width: 60px;
 }
 .top-bar-search input {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  min-height: 28px;
+  padding: 3px 8px;
+  background: var(--well);
+  color: var(--ink);
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset 2px 2px 0 var(--bevel);
+}
+.top-bar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 3px 12px;
+  background: var(--face);
+  color: var(--ink);
+  font-weight: 700;
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+}
+.top-bar-button:active {
+  background: var(--face-pressed);
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
+}
+.theme-icon {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
 }
 .top-bar-menus {
   display: flex;
@@ -61,8 +100,9 @@
   display: flex;
   flex-direction: column;
   min-width: 140px;
-  background: var(--well);
+  background: var(--face);
   border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
 }
 .dropdown-item {
   padding: 4px 8px;
@@ -85,7 +125,7 @@
 }
 .desktop-icons {
   display: grid;
-  grid-template-columns: repeat(2, 96px);
+  grid-template-columns: repeat(2, 112px);
   gap: 8px;
   padding: 16px;
 }
@@ -98,7 +138,13 @@
   border: 0;
   background: none;
   color: var(--title-ink);
-  text-shadow: 1px 1px 0 var(--line);
+  font-weight: 700;
+  text-shadow:
+    1px 1px 0 var(--line),
+    -1px 0 0 var(--line),
+    0 -1px 0 var(--line),
+    1px 0 0 var(--line),
+    0 1px 0 var(--line);
 }
 .desktop-icon-picture {
   width: 64px;
@@ -113,11 +159,39 @@
   height: 64px;
   image-rendering: pixelated;
 }
+/* The profile picture is the site logo in a white frame (mock keepwhite), not the 64px pixel sheet. */
+.desktop-icon-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 52px;
+  height: 56px;
+  margin: 4px auto;
+  background: var(--well);
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset -3px -3px 0 var(--face);
+}
+.desktop-icon-portrait img {
+  width: 36px;
+  height: 44px;
+  image-rendering: auto;
+}
+[data-theme='dark'] .desktop-icon-portrait img {
+  filter: invert(1);
+}
 .desktop-icon[aria-pressed='true'] .desktop-icon-picture {
   border-color: var(--select);
 }
+.desktop-icon-name {
+  max-width: 112px;
+  text-align: center;
+  word-break: keep-all;
+}
 .desktop-icon[aria-pressed='true'] .desktop-icon-name {
   background: var(--select);
+  text-shadow: none;
+  outline: 1px dotted var(--title-ink);
 }
 
 .taskbar-row {
@@ -137,10 +211,18 @@
   flex: 0 1 140px;
   min-width: 44px;
   overflow: hidden;
-  border: var(--border-width) solid var(--line);
-  background: var(--face);
-  color: inherit;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--taskbar-button-line);
+  border-radius: 3px;
+  background: var(--taskbar-button);
+  color: var(--title-ink);
+  font-weight: 700;
   white-space: nowrap;
+  box-shadow: inset 1px 1px 0 var(--taskbar-gloss);
+}
+.taskbar-button:hover {
+  background: var(--taskbar-button-hover);
 }
 .taskbar-label {
   display: block;
@@ -148,7 +230,8 @@
   text-overflow: ellipsis;
 }
 .taskbar-button[aria-pressed='true'] {
-  background: var(--face-pressed);
+  background: var(--taskbar-button-on);
+  box-shadow: inset 1px 1px 2px var(--taskbar-pressed-shadow);
 }
 .taskbar-menu {
   flex: none;
@@ -157,9 +240,21 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   margin-left: auto;
-  padding: 0 8px;
+}
+.tray-clock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  background: var(--tray);
+  color: var(--ink);
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
+}
+[data-theme='dark'] .tray-clock {
+  color: var(--title-ink);
 }
 
 .notice-bell-wrap {
@@ -173,18 +268,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 26px;
   padding: 0;
-  border: 0;
-  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
   color: inherit;
 }
 
 .notice-bell:hover,
 .notice-bell:focus-visible {
-  background: var(--select);
-  color: var(--title-ink);
+  background: var(--taskbar-hover);
+  border-color: var(--taskbar-hover-line);
 }
 
 .notice-bell-dot {
@@ -197,18 +293,35 @@
 }
 
 .notice-bubble {
-  position: fixed;
-  right: 8px;
-  bottom: calc(var(--taskbar-height) + 8px + var(--consent-card-height, 0px));
+  position: absolute;
+  right: -4px;
+  bottom: calc(100% + 8px + var(--consent-card-height, 0px));
   z-index: 1001;
   display: flex;
   align-items: center;
   gap: 6px;
   max-width: min(280px, calc(100vw - 16px));
   padding: 6px 8px;
-  background: var(--well);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   border: var(--border-width) solid var(--line);
+}
+.notice-bubble::after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  bottom: -10px;
+  border: 8px solid transparent;
+  border-top-color: var(--line);
+}
+.notice-bubble::before {
+  content: '';
+  position: absolute;
+  right: 11px;
+  bottom: -7px;
+  z-index: 1;
+  border: 6px solid transparent;
+  border-top-color: var(--accent);
 }
 
 .notice-bubble-body {
@@ -237,8 +350,9 @@
   bottom: var(--taskbar-height);
   left: 0;
   min-width: 200px;
-  background: var(--well);
+  background: var(--face);
   border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
 }
 .start-menu ul {
   margin: 0;
@@ -269,8 +383,9 @@
   top: 0;
   left: 100%;
   min-width: 160px;
-  background: var(--well);
+  background: var(--face);
   border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
 }
 
 /* Phone width: the 6 main menu buttons hide; menu, window buttons and tray stay (FR-20). */
@@ -364,9 +479,17 @@ html[data-boot] .boot-screen {
   padding: 2px 0;
   list-style: none;
   min-width: 180px;
-  background: var(--well);
+  background: var(--face);
   color: var(--ink);
   border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+}
+
+.menu-separator {
+  height: 0;
+  margin: 4px 6px;
+  border-top: 1px solid var(--bevel);
+  border-bottom: 1px solid var(--well);
 }
 
 .menu-row {
@@ -440,6 +563,11 @@ html[data-boot] .boot-screen {
   background: var(--face);
   color: inherit;
   border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+}
+.consent-card-actions button:active {
+  background: var(--face-pressed);
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
 }
 
 @media (max-width: 640px) {

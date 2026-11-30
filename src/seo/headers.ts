@@ -74,7 +74,14 @@ export function responseHeaders(): HeaderRule[] {
       '/fonts/:path*',
       '/static/playground/:path*',
     ]),
-    ...cache('public, max-age=86400, s-maxage=31536000', ['/static/giscus/:path*']),
+    // giscus.app loads this stylesheet from another origin, so the file needs a CORS header.
+    {
+      source: '/static/giscus/:path*',
+      headers: [
+        { key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=31536000' },
+        { key: 'Access-Control-Allow-Origin', value: '*' },
+      ],
+    },
     // The uptime check must reach the Pod, not the edge cache (SDD 4.9.3).
     ...cache('no-store', ['/healthz.txt']),
   ];

@@ -1,0 +1,69 @@
+/*!
+ * giscus theme matched to the dark window (SDD 7.6.7).
+ * Token values are copied as numbers because this file is loaded inside the giscus iframe.
+ */
+main {
+  --color-prettylights-syntax-comment: #8a93a3;
+  --color-prettylights-syntax-constant: #8ec5ff;
+  --color-prettylights-syntax-entity: #b197fc;
+  --color-prettylights-syntax-storage-modifier-import: #e6ecf5;
+  --color-prettylights-syntax-entity-tag: #69db7c;
+  --color-prettylights-syntax-keyword: #ff6b6b;
+  --color-prettylights-syntax-string: #b8e986;
+  --color-prettylights-syntax-variable: #ffe066;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #ff6b6b;
+  --color-prettylights-syntax-invalid-illegal-text: #121826;
+  --color-prettylights-syntax-invalid-illegal-bg: #ff6b6b;
+  --color-prettylights-syntax-carriage-return-text: #121826;
+  --color-prettylights-syntax-carriage-return-bg: #d9342b;
+  --color-prettylights-syntax-string-regexp: #69db7c;
+  --color-prettylights-syntax-markup-list: #ffe066;
+  --color-prettylights-syntax-markup-heading: #8ec5ff;
+  --color-prettylights-syntax-markup-italic: #e6ecf5;
+  --color-prettylights-syntax-markup-bold: #e6ecf5;
+  --color-prettylights-syntax-markup-deleted-text: #ffb8cf;
+  --color-prettylights-syntax-markup-deleted-bg: #3a1418;
+  --color-prettylights-syntax-markup-inserted-text: #69db7c;
+  --color-prettylights-syntax-markup-inserted-bg: #12301c;
+  --color-prettylights-syntax-markup-changed-text: #ffe066;
+  --color-prettylights-syntax-markup-changed-bg: #3a3010;
+  --color-prettylights-syntax-markup-ignored-text: #8a93a3;
+  --color-prettylights-syntax-markup-ignored-bg: #1e3f9e;
+  --color-prettylights-syntax-meta-diff-range: #b197fc;
+  --color-prettylights-syntax-brackethighlighter-angle: #8a93a3;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #56627e;
+  --color-prettylights-syntax-constant-other-reference-link: #8ec5ff;
+  --color-fg-default: #e6ecf5;
+  --color-fg-muted: #8a93a3;
+  --color-fg-subtle: #56627e;
+  --color-canvas-default: #121826;
+  --color-canvas-overlay: #121826;
+  --color-canvas-inset: #2e3646;
+  --color-canvas-subtle: #1e2430;
+  --color-border-default: #000814;
+  --color-border-muted: #2e3646;
+  --color-neutral-muted: rgba(230, 236, 245, 0.12);
+  --color-accent-fg: #8ec5ff;
+  --color-accent-emphasis: #4a6fd0;
+  --color-accent-muted: rgba(142, 197, 255, 0.4);
+  --color-accent-subtle: #1e2c4a;
+  --color-success-fg: #69db7c;
+  --color-attention-fg: #ffe066;
+  --color-attention-subtle: #3a3010;
+  --color-danger-fg: #ff6b6b;
+  --color-danger-subtle: #3a1418;
+  --color-primer-shadow-inset: inset 0 1px 0 rgba(0, 0, 0, 0.35);
+  --color-primer-shadow-focus: 0 0 0 3px rgba(74, 111, 208, 0.45);
+  --color-scale-gray-1: #2e3646;
+  --color-scale-blue-1: #1e3f9e;
+  --color-social-reaction-bg-hover: var(--color-scale-gray-1);
+  --color-social-reaction-bg-reacted-hover: var(--color-scale-blue-1);
+}
+
+main .pagination-loader-container {
+  background-image: url('https://github.com/images/modules/pulls/progressive-disclosure-line-dark.svg');
+}
+
+.gsc-loading-image {
+  background-image: url('https://github.githubassets.com/images/mona-loading-dark.gif');
+}

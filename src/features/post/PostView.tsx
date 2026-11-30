@@ -58,7 +58,7 @@ export async function PostView({ post }: { post: Post }) {
           </h1>
           <p className="post-info">
             <span data-field="category">{`${post.parent}/${post.category}`}</span>
-            <span className="post-level" data-field="level">
+            <span className="post-level" data-field="level" data-level={post.level ?? 'none'}>
               {levelText(post.level)}
             </span>
             <time dateTime={post.date} data-field="date">

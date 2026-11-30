@@ -121,6 +121,7 @@ export function Desktop() {
         ],
       },
       { id: 'show-desktop', label: dict.contextMenu.showDesktop, run: () => dispatch({ type: 'minimizeAll' }) },
+      { id: 'sep-view', label: '', separator: true },
       {
         id: 'theme',
         label: dict.contextMenu.theme,
@@ -141,8 +142,10 @@ export function Desktop() {
           href: otherLocalePath(pathname, l, hasTranslation),
         })),
       },
+      { id: 'sep-locale', label: '', separator: true },
       { id: 'notices', label: dict.contextMenu.notices, run: () => open('notices') },
       { id: 'rss', label: dict.contextMenu.rss, run: () => open('rss') },
+      { id: 'sep-links', label: '', separator: true },
       { id: 'about', label: dict.contextMenu.aboutSite, run: () => open('info', { subject: 'site' }) },
     ];
   }, [menu, icons, dict, openIcon, locale, open, iconOrder, dispatch, mode, setMode, pathname, hasTranslation]);

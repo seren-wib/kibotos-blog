@@ -33,7 +33,7 @@ Hand-written SVG pixel art (only `rect`, `shape-rendering="crispEdges"`, colors 
 | `public/icons/latest.svg` | 64×64 (`viewBox` 32×32) | 566 | Drawn for this repository (placeholder) | MIT | Desktop icon, latest posts (FR-2) |
 | `public/icons/glossary.svg` | 64×64 (`viewBox` 32×32) | 656 | Drawn for this repository (placeholder) | MIT | Desktop icon, glossary (FR-2) |
 | `public/icons/playground.svg` | 64×64 (`viewBox` 32×32) | 680 | Drawn for this repository (placeholder) | MIT | Desktop icon, playground (FR-2) |
-| `public/icons/profile.svg` | 64×64 (`viewBox` 32×32) | 1,499 | Drawn for this repository (placeholder) | MIT | Desktop icon, profile (FR-2) |
+| `public/icons/profile.svg` | 64×64 (`viewBox` 32×32) | 1,499 | Drawn for this repository (placeholder) | MIT | Window title icon for the profile window. The desktop icon is the framed `logo.png` (FR-2) |
 | `public/icons/folder.svg` | 64×64 (`viewBox` 32×32) | 536 | Drawn for this repository (placeholder) | MIT | Desktop icons of the 4 top categories (FR-3) |
 | `public/icons/folder-large.svg` | 48×48 (`viewBox` 24×24) | 535 | Drawn for this repository (placeholder) | MIT | Folders in the categories and folder windows (FR-49) |
 | `public/icons/file.svg` | 16×16 (`viewBox` 16×16) | 865 | Drawn for this repository (placeholder) | MIT | Posts in a category folder window (FR-50) |

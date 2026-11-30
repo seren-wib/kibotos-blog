@@ -7,6 +7,7 @@ import { GISCUS } from '../../data/site';
 import { giscusTerm } from './giscus';
 
 const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+const themeHref = (mode: 'light' | 'dark') => `${location.origin}/static/giscus/${mode}.css`;
 
 /**
  * Comment slot of a post window (SDD 4.3.7). One `@giscus/react` per window, drawn only once
@@ -50,7 +51,7 @@ export function Comments({ path, locale }: { path: string; locale: Locale }) {
           reactionsEnabled="1"
           emitMetadata="0"
           inputPosition="top"
-          theme={mode}
+          theme={themeHref(mode)}
           lang={locale === 'kr' ? 'ko' : 'en'}
           loading="lazy"
         />

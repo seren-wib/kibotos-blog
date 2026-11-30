@@ -41,6 +41,7 @@ export default async function LocaleLayout({
     // data-theme is set by the inline script before the first paint (FR-109).
     <html lang={locale === 'kr' ? 'ko' : 'en'} suppressHydrationWarning>
       <head>
+        <meta name="google-adsense-account" content="ca-pub-9188608147369332" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
         <script dangerouslySetInnerHTML={{ __html: bootInitScript() }} />
       </head>

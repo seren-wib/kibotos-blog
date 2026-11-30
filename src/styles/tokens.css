@@ -82,6 +82,21 @@
   --sky: #7eb6c2;
   --boot-bg: #000000;
   --boot-ink: #ffffff;
+
+  /* Shell chrome (SDD 7.0, 7.1, decisions 1c, 5m, 5s-1, 5t). */
+  --font-logo: 'DotGothic16', monospace;
+  --taskbar: linear-gradient(180deg, #3f8cf3 0%, #2766db 12%, #245edc 50%, #1d4fc1 88%, #1941a5 100%);
+  --taskbar-button: linear-gradient(180deg, #5a97f5 0%, #3477e8 10%, #2c66dc 50%, #2459c8 90%, #1d4db5 100%);
+  --taskbar-button-hover: linear-gradient(180deg, #6ca5fa 0%, #4688f2 10%, #3a75e6 50%, #2f68d6 90%, #2559c2 100%);
+  --taskbar-button-on: linear-gradient(180deg, #1a47a6 0%, #1e52b7 15%, #1e52b7 85%, #2a5fc4 100%);
+  --taskbar-button-line: #0c3a99;
+  --taskbar-gloss: rgba(255, 255, 255, 0.35);
+  --taskbar-pressed-shadow: rgba(0, 0, 0, 0.5);
+  --taskbar-hover: rgba(255, 255, 255, 0.18);
+  --taskbar-hover-line: rgba(255, 255, 255, 0.35);
+  --tray: #1aa0ee;
+  --notice-maintenance: #ffb8cf;
+  --notice-update: #bfe4ff;
 }
 
 [data-theme='dark'] {
@@ -119,4 +134,11 @@
 
   /* State screens */
   --sky: #102241;
+
+  --taskbar: linear-gradient(180deg, #2b448f 0%, #18306f 12%, #14295f 50%, #0e1e4a 100%);
+  --taskbar-button: linear-gradient(180deg, #3b5fb8 0%, #26479e 10%, #1f3e8e 50%, #1a357c 90%, #152c6a 100%);
+  --taskbar-button-hover: linear-gradient(180deg, #4a6fc8 0%, #2b4fa8 50%, #20408e 100%);
+  --taskbar-button-on: linear-gradient(180deg, #0f2257 0%, #13296a 50%, #1a3478 100%);
+  --taskbar-button-line: #060e2c;
+  --tray: #1b3a7a;
 }

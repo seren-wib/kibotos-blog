@@ -40,8 +40,10 @@ export function ProfileWindow() {
   return (
     <div className="profile-window">
       <header className="profile-head">
-        {/* eslint-disable-next-line @next/next/no-img-element -- pixel logo, no resizing needed */}
-        <img src="/logo.png" alt="" width={48} height={58} />
+        <span className="profile-portrait">
+          {/* eslint-disable-next-line @next/next/no-img-element -- pixel logo, no resizing needed */}
+          <img src="/logo.png" alt="" width={80} height={98} />
+        </span>
         <div>
           <p className="profile-name">{p.name}</p>
           <p className="profile-role">{p.role}</p>

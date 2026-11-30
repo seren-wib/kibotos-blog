@@ -57,6 +57,8 @@ describe('responseHeaders', () => {
       ['/kr/', undefined],
     ];
     for (const [path, value] of cases) expect(resolveHeader(rules, path, 'Cache-Control'), path).toBe(value);
+    expect(resolveHeader(rules, '/static/giscus/dark.css', 'Access-Control-Allow-Origin')).toBe('*');
+    expect(resolveHeader(rules, '/logo.png', 'Access-Control-Allow-Origin')).toBeUndefined();
   });
 });
 

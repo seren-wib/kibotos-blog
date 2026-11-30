@@ -12,9 +12,29 @@
   gap: 12px;
 }
 
-.info-logo {
+.info-logo,
+.info-icon {
   flex: none;
   image-rendering: pixelated;
+}
+[data-theme='dark'] .info-logo {
+  filter: invert(1);
+}
+.info-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.info-actions button {
+  min-width: 72px;
+  padding: 4px 12px;
+  background: var(--face);
+  color: var(--ink);
+  border: var(--border-width) solid var(--line);
+  box-shadow: inset calc(-1 * var(--bevel-width)) calc(-1 * var(--bevel-width)) 0 var(--bevel);
+}
+.info-actions button:active {
+  background: var(--face-pressed);
+  box-shadow: inset var(--bevel-width) var(--bevel-width) 0 var(--bevel);
 }
 
 .info-site-name {
