@@ -25,7 +25,7 @@ preview 환경은 두지 않는다. 새 image는 readiness probe를 통과한 Po
 | 부품 | 어디에 | 어떻게 뜨는가 |
 | --- | --- | --- |
 | 블로그 Deployment (replica 2) | seren-infra cluster의 블로그 namespace, worker node 아무 곳 | Argo CD가 seren-infra `projects/kibotos-blog/manifests/`를 적용한다. image tag는 Image Updater가 바꾼다 (4.9.8) |
-| 빌드 Job | 같은 namespace, 콘텐츠 노드(`content=kibotos-blog`) | `blog-build-poll` CronJob(5분마다) 또는 운영자의 `deploy/build.sh` (4.9.2) |
+| 빌드 Job | namespace `kibotos-blog-build`, 콘텐츠 노드(`content=kibotos-blog`) (2026-11-30 정정. 이전에는 "같은 namespace"였다) | `blog-build-poll` CronJob(5분마다) 또는 운영자의 `deploy/build.sh` (4.9.2) |
 | cache 비우기 Job | 같은 namespace | Argo CD PostSync hook (4.9.9) |
 | 콘텐츠 폴더 | 콘텐츠 노드의 디스크 | 글쓴이가 파일을 넣는다. seren-infra가 PersistentVolume으로 내주고 콘텐츠 백업 CronJob이 Google Drive로 동기화한다 (NFR-27) |
 | edge 규칙 (cache, redirect, noindex) | Cloudflare | 대시보드에서 한 번 넣는다. 값은 `deploy/cloudflare.yaml`. zone 설정은 seren-infra 기본값 (4.9.3) |

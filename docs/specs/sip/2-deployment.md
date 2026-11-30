@@ -28,7 +28,7 @@
 | clone, 콘텐츠 hash, `npm ci` 실패 (SDD 4.9.2의 1 ~ 3단계와 4단계의 `npm ci`) | 바뀌지 않는다. Job이 `Failed`다 | Job log의 오류를 고치고 다시 돌린다 |
 | 콘텐츠 검사나 빌드 실패 (NFR-6) | image를 push하지 않아 이전 image가 계속 나간다 | Job log에 적힌 파일을 고치고 `deploy/build.sh`를 다시 돌린다. 실패한 Job은 같은 입력으로 다시 돌지 않는다(`backoffLimit: 0`) |
 | image 빌드나 tag push 실패 | 같다 | Job log를 본다. GHCR 인증 오류면 push token을 새로 발급해 seren-infra의 SOPS Secret `ghcr-push`를 바꾼다 (3.2의 1) |
-| tag push 뒤 `latest-build` push만 실패 | 새 image는 나간다. Job log에 경고가 남는다 | 다음 빌드가 옛 chunk를 한 단계 덜 넣는다 (SDD 4.9.2의 6단계). 바로 한 번 더 빌드할지 정한다 |
+| tag push 뒤 `latest-build` push만 실패 | 새 image는 나간다. Job log에 경고가 남는다 | 다음 빌드가 옛 chunk를 한 단계 덜 넣는다 (SDD 4.9.2의 7단계). (2026-11-30 정정. 이전에는 6단계였다. push는 7단계다) 바로 한 번 더 빌드할지 정한다 |
 | 새 Pod의 readiness probe 실패 (FR-280) | rolling update가 멈추고 옛 Pod가 계속 받는다 (`maxUnavailable: 0`, SDD 4.9.8) | 새 Pod의 log를 본다. 바로 못 고치면 2.2의 되돌리기로 직전 tag에 둔다 |
 | PostSync의 cache 비우기 실패 (FR-277) | 블로그 Pod는 새 image이고 edge에는 옛 응답이 남는다. Argo CD sync가 실패로 보인다 | Argo CD에서 다시 sync해 hook을 다시 돌린다 (SDD 4.9.9) |
 | PostSync의 cache 채우기 실패 | 경고만 찍는다. 채우지 못한 주소는 블로그 Pod가 응답하지 못하면 점검 화면이 된다 | 다시 sync할지 정한다 |

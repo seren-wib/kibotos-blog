@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | 1 | seren-infra SIP의 cluster 설치가 끝났다: 노드, Gateway, Tunnel, Argo CD와 Image Updater, 운영 접근 경로. 서버 노출 스파이크(SDD 3.2)가 노트북에 남긴 것(시험용 `cloudflared` 서비스, 스파이크 앱, 스파이크용 Node.js)을 지우는 것도 그 SIP의 첫 단계다 (2026-11-30 옮김. 이전에는 3.2의 1이었다) | seren-infra 작업, 개발자 확인 | 안 함 |
 | 2 | 콘텐츠 노드에 label `content=kibotos-blog`가 붙어 있고, PersistentVolume `kibotos-blog-content`(`ReadOnlyMany`)가 그 노드의 콘텐츠 폴더를 가리킨다 (SDD 10.2, FR-282) | seren-infra 작업, 개발자 확인 | 안 함 |
-| 3 | 블로그 namespace의 Pod Security 설정과 manifest 정책 검사가 빌드 Job `image` container의 seccomp, AppArmor `Unconfined`를 허용하는지 본다. 허용되지 않으면 SDD 12.2의 "BuildKit rootless의 실행 조건"으로 돌아간다 | Claude, 개발자 확인 | 안 함 |
+| 3 | namespace `kibotos-blog`의 Pod Security는 `restricted`로 둔다. 빌드 Job은 namespace `kibotos-blog-build`에서 돌고, `image` container만 seccomp `Unconfined`와 AppArmor `Localhost` `rootlesskit`을 쓴다. AppArmor `Unconfined`는 허용하지 않는다. `push` container에는 그 예외가 없다 (SDD 9.4, 12.1). (2026-11-30 정정. 이전에는 블로그 namespace가 `image` container의 seccomp, AppArmor `Unconfined`를 허용하는지 보고, 허용되지 않으면 12.2로 돌아간다고 적었다. seren-infra PR #66 뒤 인프라 Lead가 확인했다. cluster에 적용하는 것은 이 행이 아니다) | seren-infra 작업, 개발자 확인 | 안 함 |
 
 ### 3.2 블로그 workload
 
