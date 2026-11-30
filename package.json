@@ -17,6 +17,8 @@
     "check:assets": "tsx scripts/check-assets.ts",
     "check:strings": "tsx scripts/check-strings.ts",
     "check:collected": "tsx scripts/check-collected.ts",
+    "check:contract": "tsx scripts/check-contract.ts",
+    "check:edge": "tsx scripts/check-edge.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit --project components",
     "test:unit": "vitest run --project unit",

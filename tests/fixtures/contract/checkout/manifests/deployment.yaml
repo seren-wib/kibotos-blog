@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blog
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: blog
+          image: example
+          ports:
+            - containerPort: 3000

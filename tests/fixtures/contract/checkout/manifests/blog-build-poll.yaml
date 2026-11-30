@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: blog-build-poll
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: poll
+              image: example
+              env:
+                - name: BUILD_ONLY_IF_CODE_CHANGED
+                  value: "1"
