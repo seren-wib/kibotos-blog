@@ -110,6 +110,22 @@ test('FR-159, FR-34 after a language change, back still closes the playground wi
   await expect(win(page)).toHaveCount(0);
 });
 
+test('FR-159, FR-34 back in the same task as a language change still closes the playground window', async ({
+  page,
+}) => {
+  await page.goto('/kr/');
+  await page.getByRole('toolbar', { name: '작업 표시줄' }).getByRole('button', { name: '메뉴', exact: true }).click();
+  await page.getByRole('menu').getByRole('menuitem', { name: '플레이그라운드', exact: true }).click();
+  await expect(page).toHaveURL(/\/kr\/playground\/$/);
+  // Back before Next.js has rendered the replaced address (WebKit on CI is often that slow).
+  await langButton(page, 'C++').evaluate((button: HTMLElement) => {
+    button.click();
+    history.back();
+  });
+  await expect(page).toHaveURL(/\/kr\/$/);
+  await expect(win(page)).toHaveCount(0);
+});
+
 test('FR-99 reset brings back the example code', async ({ page }) => {
   await page.goto('/kr/playground/javascript/');
   const content = win(page).locator('.cm-content');

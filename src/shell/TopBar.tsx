@@ -1,5 +1,5 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { type FormEvent } from 'react';
 import { useWindows } from '../windows/useWindows';
 import { LanguageMenu } from './LanguageMenu';
 import { useDictionary, useShellData } from './ShellProvider';
@@ -10,11 +10,12 @@ export function TopBar() {
   const { locale } = useShellData();
   const dict = useDictionary();
   const { open } = useWindows();
-  const [q, setQ] = useState('');
-
-  const submit = (e: FormEvent) => {
+  // The box is uncontrolled: a query typed before hydration stays in the DOM, and submit reads it
+  // from there (FR-82). A controlled value would be reset to '' when React hydrates.
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    open('search', { q: q.trim() });
+    const q = new FormData(e.currentTarget).get('q');
+    open('search', { q: typeof q === 'string' ? q.trim() : '' });
   };
 
   return (
@@ -30,8 +31,6 @@ export function TopBar() {
           name="q"
           aria-label={dict.topBar.search}
           placeholder={dict.topBar.searchPlaceholder}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
         />
       </form>
       <div className="top-bar-menus">

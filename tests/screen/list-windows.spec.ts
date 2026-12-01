@@ -141,9 +141,13 @@ test('FR-56, FR-156 a long post title stays on one line with the full title as t
   await page.goto('/kr/blog/dev/git/');
   const item = win(page, 'folder:dev').locator('[data-item="git-basics"]');
   const name = item.locator('[data-name]');
-  const line = await name.evaluate((el) => el.getBoundingClientRect().height);
-  await name.evaluate((el) => (el.textContent = '아주 긴 제목 '.repeat(20)));
-  expect(await name.evaluate((el) => el.getBoundingClientRect().height)).toBe(line);
-  expect(await name.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  // Swap and measure in one task: a React render in between would put the short title back.
+  const { line, long, overflows } = await name.evaluate((el) => {
+    const line = el.getBoundingClientRect().height;
+    el.textContent = '아주 긴 제목 '.repeat(20);
+    return { line, long: el.getBoundingClientRect().height, overflows: el.scrollWidth > el.clientWidth };
+  });
+  expect(long).toBe(line);
+  expect(overflows).toBe(true);
   await expect(item).toHaveAttribute('title', 'Git 기초');
 });
