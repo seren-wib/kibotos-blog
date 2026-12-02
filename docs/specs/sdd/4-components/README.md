@@ -5,7 +5,7 @@
 | 파일 | 부품 | FR |
 | --- | --- | --- |
 | [1-window-manager.md](1-window-manager.md) | 창 관리자 | FR-21 ~ FR-35, FR-151 ~ FR-152, FR-112 ~ FR-116 |
-| [2-shell.md](2-shell.md) | 셸 | FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-176 ~ FR-177, FR-184 ~ FR-185, FR-188 |
+| [2-shell.md](2-shell.md) | 셸 | FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-176 ~ FR-177, FR-184 ~ FR-185, FR-188, FR-288 ~ FR-291 |
 | [3-posts.md](3-posts.md) | 글 찾기와 읽기 | FR-36 ~ FR-73, FR-153 ~ FR-157, FR-173 ~ FR-174, FR-186 ~ FR-187 |
 | [4-glossary.md](4-glossary.md) | 용어사전 | FR-74 ~ FR-81 |
 | [5-search.md](5-search.md) | 검색 | FR-82 ~ FR-91 |

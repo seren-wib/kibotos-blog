@@ -175,6 +175,11 @@ SIP 초안을 설계 리뷰(Opus)와 정합성 리뷰(Sonnet)에 돌린 뒤 정�
 - 2026-11-30: zone에서 응답 본문을 고치는 기능(Rocket Loader, Automatic HTTPS Rewrites, 관리형 robots.txt)을 끄는 것을 contract 필수 값으로 둔다 (4.9.3, NFR-45). 위 "zone 설정은 seren-infra 기본값을 따르고"의 필수 값 목록에 셋을 더한다. 버린 것과 이유는 SRS 7.1에 있다. (Claude Opus 5.5 결정, 개발자 위임. 블로그 Lead)
 - 2026-11-30: `mdxComponents`는 locale을 받는 함수다 (5.4.4). 복사 버튼 글자를 서버 HTML에 넣으려면 언어가 필요하다. 표의 가로 스크롤 상자는 지금처럼 빌드 때 rehype 플러그인이 감싸고 `table` 컴포넌트를 두지 않는다. 버린 것: 버튼 글자를 브라우저에서 채우기 (JavaScript 전 HTML에 빈 버튼이 남는다), `table` 컴포넌트로 감싸기 (빌드 때 이미 감싸서 두 번 감싼다). (Claude 결정, 개발자 위임)
 
+#### 읽기 설정 (2026-12-02, SRS FR-288 ~ FR-291, NFR-46)
+
+- 2026-12-02: Noto Sans KR, IBM Plex Sans KR, 나눔고딕, 나눔명조는 `@fontsource` 패키지를 devDependencies로 넣고 `layout.tsx`에서 400·700 굵기의 CSS를 import한다. Next.js가 빌드 때 woff2·woff 파일을 `/_next/static/media/`로 복사해 같은 출처에서 내고 `immutable` 1년 cache를 붙인다 (NFR-4, NFR-10). 버린 것: woff2를 `public/fonts/`에 직접 커밋 (fontsource의 한국어 글꼴은 굵기 하나가 `unicode-range` 조각 약 120개라 네 글꼴 두 굵기면 파일 약 1,000개를 레포와 `docs/assets.md`에 손으로 두게 된다), 조각 없는 통짜 woff2 (굵기 하나가 수 MB이고 글 하나를 열 때 전부 받는다. NFR-3, NFR-46), Google Fonts (자체 호스팅 결정과 어긋난다. 위 DotGothic16 항목). 이유: 종속성(실행 image에는 들어가지 않는다. 빌드 산출물만 남는다), 유지보수성(글꼴 판을 패키지 버전 하나로 올린다). 패키지는 `--save-exact`로 고정한다. 출처와 라이선스는 `docs/assets.md`의 패키지 표에 둔다 (NFR-22). (Opus 5.5 결정, 개발자 위임)
+- 2026-12-02: 글꼴과 글자 크기 값은 `<html>`의 `data-reading-font`, `data-reading-size` 속성이고 CSS가 그 속성으로 custom property `--reading-font`, `--reading-size`를 고른다. 첫 그리기 전 값은 화면 모드와 같은 방식의 inline script가 붙인다. 버린 것: React state로 글 창 `style`에 값 넣기 (hydration 전에는 기본값으로 그려져 FR-291을 못 지킨다), 쿠키로 서버가 HTML에 값 넣기 (빌드 때 그린 HTML을 edge에 cache하는 설계와 같이 쓸 수 없고, 서버가 방문자 쿠키를 읽게 된다. NFR-13). 이유: 테스트 용이성(속성 하나를 보면 된다), 유지보수성(화면 모드와 같은 구조). (Opus 5.5 결정, 개발자 위임)
+
 ### 12.2 미결
 
 - 서버 노출 스파이크의 계정 단계 (3.2): (2026-11-29 변경) 돌렸다. 8개 중 7개가 통과했다. (2026-12-01 변경) 2026-11-29T17:21:04Z(서버 내린 뒤 22시간 19분, `probe.log` `"7 down for 22 hours"`)까지 미리 받아 둔 5개 요청이 200(HIT)(`Age` 80448 ~ 80827초, 본문 marker 1), 요청한 적 없는 글 530, `/` 3개 307을 유지했다. 24시간은 안 쟀고 시험용 VM·GCP 프로젝트는 삭제됐다. 이전에는 "6시간까지 통과하고 24시간은 안 재서 미확인이다. 다시 정하는 신호: 누군가 그 시각 뒤에 3.2의 `probe.sh`를 돌릴 때"였다.

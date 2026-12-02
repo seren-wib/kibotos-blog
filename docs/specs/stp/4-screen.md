@@ -34,7 +34,10 @@
 | `FR-26 double-clicking the title bar toggles maximize` | FR-26 | 더블클릭마다 최대화 상태가 뒤집힌다 |
 | `FR-27 closing a post window removes the window and its taskbar button` | FR-27 | 창과 그 버튼이 없다 |
 | `FR-28 clicking a window makes only that window active` | FR-28 | 클릭한 창만 활성 상태다 |
-| `FR-102 LanguageMenu lists Korean and English with a check on the current one` | FR-102 | KR 화면에서 Korean에 ✓가 있다 |
+| `FR-102, FR-103 the settings language group lists Korean and English, marks the current one and links the same screen` | FR-102, FR-103 | KR 화면에서 Korean에 ✓가 있고 English 링크가 같은 화면의 EN 주소다 (2026-12-02 변경. 이전 이름은 `FR-102 LanguageMenu lists Korean and English with a check on the current one`) |
+| `FR-288 the settings menu has language, font and size groups and stays open after a font pick` | FR-288 | 세 묶음 이름이 있고 글꼴 항목을 누른 뒤에도 메뉴가 있다 (2026-12-02 추가) |
+| `FR-289 choosing a font stores it and sets data-reading-font` | FR-289 | 나눔명조를 고르면 localStorage `reading-font`와 `<html data-reading-font>`가 `nanum-myeongjo`이고 그 항목에 ✓가 있다 (2026-12-02 추가) |
+| `FR-290 choosing a size stores it and sets data-reading-size` | FR-290 | 크게를 고르면 localStorage `reading-size`와 `<html data-reading-size>`가 `18`이다 (2026-12-02 추가) |
 | `FR-107 the theme button shows the current mode name` | FR-107 | 모드를 바꾸면 버튼 글자가 그 모드 이름이다 |
 
 #### 글 찾기
@@ -117,7 +120,7 @@
 
 | 테스트 | SRS | 기대 |
 | --- | --- | --- |
-| `FR-1 the top bar shows logo, search box, Languages and theme button` | FR-1 | 홈과 글 주소 두 곳의 상단바에 네 요소가 있다 |
+| `FR-1, FR-2, FR-8 the home screen draws the top bar, 8 desktop icons and the taskbar` | FR-1 | 홈과 글 주소 두 곳의 상단바에 로고, 검색칸, 설정 버튼, 화면 모드 버튼이 있다 (2026-12-02 변경. 이전 이름은 `FR-1 the top bar shows logo, search box, Languages and theme button`이고 설정 대신 Languages였다) |
 | `FR-3 folder icons show the fixture's post counts` | FR-3 | fixture에서 센 글 수와 아이콘의 수가 같다 |
 | `FR-7 one tap opens an icon's window at width 390` | FR-7 | 폭 390에서 탭 한 번 뒤 창이 열려 있다 |
 | `FR-20 the main menu buttons are hidden at width 390` | FR-20 | 주 메뉴 버튼 6개가 보이지 않고 메뉴 버튼은 보인다 |
@@ -177,7 +180,7 @@
 | `FR-73 giscus is requested only when the comments come into view` | FR-73 | 글 창을 열기만 해서는 giscus 요청이 없고, 댓글 위치까지 내리면 생긴다 |
 | `FR-111 giscus follows the screen mode` | FR-111 | 다크 화면에서 giscus 요청의 테마가 다크다 |
 | `FR-106 an English post shows the translation banner with the Korean link` | FR-106 | 표시 띠가 있고 링크가 같은 slug의 KR 글 주소다 |
-| `FR-186 the post column is at most 72ch and centred at width 1920` | FR-186 | 글 창을 최대화하면 본문 단 너비가 72ch 이하이고 좌우 여백 차가 1px 이하다 |
+| `FR-186 the post column reaches from the table of contents to the window edge at width 1920` | FR-186 | 기본 창과 최대화한 창 모두, 본문 단 왼쪽 끝이 목차 열 오른쪽 끝과, 오른쪽 끝이 창 스크롤 영역 오른쪽 끝과 1px 이하로 같고 좌우 안쪽 여백이 같다 (2026-12-02 변경. 이전에는 `FR-186 the post column is at most 72ch and centred at width 1920`, 72ch 이하와 좌우 여백 차 1px 이하) |
 | `FR-75 opening the glossary fetches no letter file` | FR-75 | 창을 여는 동안 글자별 용어 파일 요청이 0건이다 |
 | `FR-76 expanding a letter fetches that letter once` | FR-76 | A를 펼치면 용어 파일 요청이 1건이고 A 용어가 보인다. 응답을 늦추면 로딩 표시가 보인다 |
 | `FR-80 a term address opens the glossary at that term` | FR-80 | `/kr/glossary/#tailscale`로 들어오면 Tailscale 항목이 보인다 |
@@ -202,6 +205,10 @@
 | `FR-108 choosing Dark switches the document and the backdrop` | FR-108 | 문서에 다크 표시가 붙고 배경이 밤 장면이다 |
 | `FR-109 the chosen mode is applied from the first paint of the next visit` | FR-109 | Dark를 고른 뒤 `/_next/static/**` 요청을 전부 막고 다시 열면(JavaScript 묶음이 오지 않아 hydration이 일어나지 않는다) `<html data-theme>`이 다크다. HTML 안의 초기화 script만으로 붙었다는 뜻이다 |
 | `FR-110 System follows prefers-color-scheme` | FR-110 | System에서 기기 설정을 dark로 흉내 내면 다크 화면이다 |
+| `FR-289 a chosen font applies to the post window and not to the top bar` | FR-289 | 설정 메뉴에서 나눔명조를 고르면 글 본문 문단의 계산된 `font-family` 첫 이름이 `Nanum Myeongjo`이고 상단바는 `Galmuri11`이다. 고르기 전에는 `Noto Sans KR`이다 (2026-12-02 추가) |
+| `FR-290 a chosen size sets the post paragraph font size` | FR-290 | 고르기 전 본문 문단의 계산된 `font-size`가 `16px`이고 크게를 고르면 `18px`이다 (2026-12-02 추가) |
+| `FR-291 the chosen font and size are applied from the first paint of the next visit` | FR-291 | 나눔고딕과 아주 크게를 고른 뒤 `/_next/static/**/*.js` 요청을 막고 다시 열어도 `<html>`의 두 속성이 남고 본문 문단이 `20px`이다 (2026-12-02 추가) |
+| `NFR-46 a post in the default font requests no other reading font` | NFR-46 | 글을 열고 본문을 그린 뒤 네트워크 기록에 `noto-sans-kr` 글꼴 요청이 1개 이상, `ibm-plex-sans-kr`, `nanum-gothic`, `nanum-myeongjo` 요청이 0개다 (2026-12-02 추가) |
 | `FR-112 a window shows the loading pane while its content is pending` | FR-112 | 응답을 늦춘 상태에서 창 안에 로딩 표시와 "서버에서 받아 오고 있어요"가 보인다 |
 | `FR-113 the cursor is the hourglass while content is pending` | FR-113 | 받는 동안 문서의 cursor 값이 모래시계 커서다 |
 | `FR-114 an unknown address shows the error dialog with that address` | FR-114 | 응답이 404이고 대화상자에 그 주소와 확인, 글 목록 버튼이 보인다 |

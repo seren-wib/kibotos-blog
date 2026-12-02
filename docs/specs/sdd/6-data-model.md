@@ -124,6 +124,8 @@ cluster에는 방문자 데이터가 없다 (2026-11-30 변경. 이전에는 "�
 | 키 | 저장소 | 값 | 요구사항 |
 | --- | --- | --- | --- |
 | `theme` | localStorage | `light` \| `dark` \| `system` | FR-109 |
+| `reading-font` (2026-12-02 추가) | localStorage | `noto-sans-kr` | `ibm-plex-sans-kr` | `nanum-gothic` | `nanum-myeongjo` | `galmuri11`. 없으면 `noto-sans-kr` | FR-289, FR-291 |
+| `reading-size` (2026-12-02 추가) | localStorage | `14` | `16` | `18` | `20`. 없으면 `16` | FR-290, FR-291 |
 | `boot-seen` | sessionStorage | `1` | FR-144, FR-208 |
 | `notices-read:<locale>` | localStorage | 그 언어에서 읽은 공지 id의 JSON 배열. 지금 목록에 없는 id는 쓸 때 버린다 | FR-143, FR-200 |
 | `consent` (2026-11-29 추가) | localStorage | `{ choice: 'accepted' \| 'rejected', date: 'YYYY-MM-DD' }`. 없으면 선택 전이다 | FR-257, FR-258, FR-261 |

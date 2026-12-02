@@ -1,11 +1,11 @@
-### 4.2 셸 (FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-176 ~ FR-177, FR-184 ~ FR-185, FR-188)
+### 4.2 셸 (FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-176 ~ FR-177, FR-184 ~ FR-185, FR-188, FR-288 ~ FR-291)
 
 | 항목 | 내용 |
 | --- | --- |
-| 책임 | 모든 화면에 깔리는 바탕화면을 그린다: 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이, 커서. 바탕 장면은 따로 둔 부품을 불러 깐다. 언어 전환과 화면 모드를 맡는다. 창들이 처음부터 쓰는 데이터를 한 번 받아 내려 준다 |
-| 제공 인터페이스 | `src/app/[locale]/layout.tsx`가 그리는 화면, context `useShellData()`. FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111. 사용사례: UC-1, UC-5, UC-6 |
+| 책임 | 모든 화면에 깔리는 바탕화면을 그린다: 상단바, 바탕화면 아이콘, 작업 표시줄, 시작 메뉴, 트레이, 커서. 바탕 장면은 따로 둔 부품을 불러 깐다. 언어 전환, 읽기 설정(글꼴, 글자 크기), 화면 모드를 맡는다 (2026-12-02 변경. 읽기 설정을 더했다). 창들이 처음부터 쓰는 데이터를 한 번 받아 내려 준다 |
+| 제공 인터페이스 | `src/app/[locale]/layout.tsx`가 그리는 화면, context `useShellData()`. FR-1 ~ FR-20, FR-150, FR-102 ~ FR-111, FR-288 ~ FR-291. 사용사례: UC-1, UC-5, UC-6 |
 | 의존 | 창 관리자(창 열기, 작업 표시줄이 창 상태를 읽음), 바탕 장면, 콘텐츠 파이프라인(카테고리 트리, 글 수, 최신 글 50개, 용어 글자별 개수) |
-| 구현 모듈 | `src/app/[locale]/layout.tsx`, `src/shell/TopBar.tsx`, `Desktop.tsx`, `DesktopIcon.tsx`, `Taskbar.tsx`, `StartMenu.tsx`, `Tray.tsx`, `DropdownMenu.tsx`, `theme.ts`, `src/i18n/`, `src/styles/cursors.css` |
+| 구현 모듈 | `src/app/[locale]/layout.tsx`, `src/shell/TopBar.tsx`, `Desktop.tsx`, `DesktopIcon.tsx`, `Taskbar.tsx`, `StartMenu.tsx`, `Tray.tsx`, `DropdownMenu.tsx`, `SettingsMenu.tsx`, `reading.ts`, `useReading.ts`, `theme.ts`, `src/i18n/`, `src/styles/cursors.css` |
 
 #### 4.2.1 구성
 
@@ -28,13 +28,13 @@ type ShellData = {
 화면 구조는 다음과 같다.
 
 ```tsx
-<html lang data-theme>            // 화면 모드 표시 (FR-108)
+<html lang data-theme data-reading-font data-reading-size>  // 화면 모드 (FR-108), 글꼴과 글자 크기 (FR-289, FR-290)
   <body>
     <BootScreen />                // 부팅 화면. 기본은 숨김이고 <head>의 inline script가 보이게 한다 (4.10.5, 2026-11-29 추가)
     <Backdrop />                  // 바탕 장면: 낮·밤 그림과 Canvas. aria-hidden (NFR-15). 바탕 장면 부품
     <ShellProvider data>
       <WindowManager windowSlot={window}>
-        <TopBar />                // 로고, 검색칸, Languages, 화면 모드 (FR-1)
+        <TopBar />                // 로고, 검색칸, 설정, 화면 모드 (FR-1, FR-288)
         <Desktop />               // 아이콘 8개 (FR-2)
         {children}                // 직접 들어온 페이지의 창
         <Taskbar />               // 메뉴 버튼, 주 메뉴 버튼, 창 버튼, 트레이 (FR-8)
@@ -82,13 +82,13 @@ type ShellData = {
 
 #### 4.2.5 언어 전환 (FR-102 ~ FR-106)
 
-- 경로: 상단바 Languages 버튼 ▸ Korean, English.
+- 경로: 상단바 설정 버튼 ▸ 언어 묶음 ▸ Korean, English. 바탕화면 우클릭 메뉴의 Languages ▸도 같은 주소를 쓴다 (FR-244). (2026-12-02 변경. 이전에는 상단바 Languages 버튼이었다)
 - 입력: 지금 주소, 지금 주소의 주인인 창.
 - 처리: 다른 언어의 주소를 만든다. 주소의 첫 조각(`kr`, `en`)만 바꾼다. 지금 주소가 글 주소이고 그 창의 `meta.hasTranslation`이 false면 `/<다른 언어>/`로 간다 (FR-104). `meta`는 `RouteWindow`가 창을 등록할 때 같이 넘긴 값이다. 직접 들어온 글은 페이지가 같은 값을 넘긴다. 최신 글 50개 밖의 글도 이 값으로 정해진다 (2026-11-29 변경. 이전에는 값을 얻는 곳을 적지 않았다). 이동은 일반 링크(`<a href>`)다. 언어가 바뀌면 셸 데이터가 전부 바뀌므로 문서를 새로 받는다.
 - 응답: 지금 언어 옆에 ✓가 붙는다 (FR-102). 영어 글 창의 번역본 띠와 원문 링크는 글 찾기와 읽기 부품이 그린다 (FR-106).
 - 오류: 해당 없음.
 
-Languages와 화면 모드는 같은 `DropdownMenu` 컴포넌트를 쓴다.
+설정 메뉴와 화면 모드는 같은 `DropdownMenu` 컴포넌트를 쓴다. (2026-12-02 변경. 이전에는 Languages와 화면 모드였다)
 
 #### 4.2.6 화면 모드 (FR-107 ~ FR-111)
 
@@ -108,3 +108,13 @@ Languages와 화면 모드는 같은 `DropdownMenu` 컴포넌트를 쓴다.
 - 처리: 전역 CSS 한 파일(`src/styles/cursors.css`)이 정한다. `html`은 화살표 커서, `a`와 `button`과 `[role="button"]`은 손가락 커서(hotspot 11 0), `<html data-busy>`일 때는 모래시계 커서(hotspot 16 16)다. (2026-11-30 변경. 이전 값 8 8은 16칸 viewBox 기준이었고, hotspot은 그려지는 32px 기준이라 가운데가 16 16이다) 입력칸은 브라우저의 `text` 커서를 그대로 쓴다. 각 규칙은 뒤에 표준 커서 이름(`default`, `pointer`, `progress`)을 붙여 파일을 못 받았을 때도 동작한다.
 - 응답: 커서 그림.
 - 오류: 해당 없음.
+
+#### 4.2.8 읽기 설정 (FR-288 ~ FR-291, NFR-46) (2026-12-02 추가)
+
+- 경로: 상단바 설정 버튼 ▸ 언어, 글꼴, 글자 크기.
+- 입력: localStorage `reading-font`(`noto-sans-kr`, `ibm-plex-sans-kr`, `nanum-gothic`, `nanum-myeongjo`, `galmuri11`. 없거나 목록 밖이면 `noto-sans-kr`), localStorage `reading-size`(`14`, `16`, `18`, `20`. 없거나 목록 밖이면 `16`).
+- 처리: `SettingsMenu`가 `DropdownMenu` 안에 세 묶음(`role="group"`)을 그린다. 언어 묶음은 4.2.5의 링크다. 글꼴과 글자 크기 항목은 `menuitemradio` 버튼이고, 누르면 `useReading`이 값을 localStorage에 넣고 `<html>`의 `data-reading-font`, `data-reading-size`를 바꾼다. 메뉴는 닫지 않는다 (FR-288). 값과 CSS 사이는 `tokens.css`의 custom property 두 개다. `[data-reading-font=…]`가 `--reading-font`(글꼴 이름 목록)를, `[data-reading-size=…]`가 `--reading-size`를 덮어쓴다. 글 창(`.post`)만 이 두 값을 읽는다 (FR-289, FR-290).
+- 응답: 지금 값 앞에 ✓가 붙는다. 글 창 글자가 바로 바뀐다.
+- 오류: localStorage를 못 쓰면(차단) 그 페이지에서만 값을 들고 있고 저장하지 않는다. 화면 모드(4.2.6)와 같다.
+- 첫 화면이 기본값으로 그려졌다 바뀌지 않게 `<head>`의 inline script(`readingInitScript`)가 첫 그리기 전에 두 값을 읽어 `<html>`에 붙인다 (FR-291). 화면 모드 script처럼 빌드 때 고정된 한 덩어리다.
+- 글꼴 파일: Galmuri11은 `public/fonts/`의 파일이고 나머지 넷은 `@fontsource` 패키지(devDependencies)의 CSS를 `layout.tsx`가 import한다. Next.js가 빌드 때 그 woff2·woff 파일을 `/_next/static/media/`로 복사하므로 사이트 밖으로 나가는 글꼴 요청이 없다 (NFR-10). 패키지는 400·700 굵기 두 개만 import한다. 각 `@font-face`가 한국어 글자 범위를 나눈 `unicode-range` 조각이라 브라우저는 화면에 쓰인 글꼴의, 쓰인 글자의 조각만 받는다 (NFR-46).
