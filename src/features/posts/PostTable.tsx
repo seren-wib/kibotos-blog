@@ -2,10 +2,9 @@
 import type { MouseEvent, ReactNode } from 'react';
 import type { PostMeta } from '../../content/types';
 import { formatDate, useNow } from '../../shell/clock';
-import { useDictionary, useShellData } from '../../shell/ShellProvider';
+import { useDictionary } from '../../shell/ShellProvider';
 import { WindowLink } from '../../windows/WindowLink';
 import { FetchError } from '../states/FetchError';
-import { AiChip } from './AiChip';
 import { isNew } from './new';
 import { NewBadge } from './NewBadge';
 import './posts.css';
@@ -38,7 +37,6 @@ export function PostTable({
   /** Drawn after the table, e.g. the latest window's scroll sentinel. */
   tail?: ReactNode;
 }) {
-  const { locale } = useShellData();
   const t = useDictionary().postTable;
   const now = useNow();
   const today = now ? formatDate(now) : null;
@@ -66,7 +64,6 @@ export function PostTable({
                   {p.title}
                 </WindowLink>
                 {today && isNew(p.date, today) && <NewBadge />}
-                {p.aiGenerated && <AiChip locale={locale} />}
               </td>
               <td data-col="category" className="post-table-wide">
                 {`${p.parent}/${p.category}`}

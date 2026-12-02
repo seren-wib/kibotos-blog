@@ -86,8 +86,6 @@ export type Dictionary = {
     /** Label above the ad slot (FR-228). */
     ad: string;
   };
-  /** The "AI-generated" chip of the tables and the post window head (FR-173, FR-174, FR-187). */
-  ai: { label: string; title: string };
   /** The post table the latest and post list windows share (SDD 7.3.1, DR-7). */
   postTable: {
     title: string;

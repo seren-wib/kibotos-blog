@@ -47,11 +47,10 @@ describe('generate', () => {
     expect(json('data/glossary/names.json')).toContainEqual(['kubernetes', 'kubernetes', 'k']);
   });
 
-  it('FR-128 no feed contains an AI post', () => {
-    for (const feed of ['feed.xml', 'en/feed.xml', 'tags/git/feed.xml', 'en/tags/ai/feed.xml', 'tags/ai/feed.xml']) {
-      expect(read(feed)).not.toContain('AI notes');
-    }
-    expect(read('en/tags/ai/feed.xml')).not.toContain('<item>');
+  it('feeds include all published posts', () => {
+    expect(read('feed.xml')).toContain('AI notes');
+    expect(read('en/feed.xml')).toContain('AI notes');
+    expect(read('en/tags/ai/feed.xml')).toContain('<item>');
   });
 
   it('FR-123 sitemap.xml equals the set computed from the fixture', () => {

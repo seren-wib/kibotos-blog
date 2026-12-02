@@ -46,33 +46,6 @@
   }
 }
 
-.ai-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: var(--list-gap);
-  padding: 0 6px;
-  border: var(--border-width) solid var(--line);
-  background: var(--ai);
-  color: var(--title-ink);
-  font-size: var(--post-small-size);
-  line-height: 1.4;
-  white-space: nowrap;
-  vertical-align: middle;
-}
-
-/* The hand-drawn robot, an inline 10x10 pixel SVG (SDD 7.3.1, decision 6h). */
-.ai-chip-robot {
-  display: inline-block;
-  flex: none;
-  width: 10px;
-  height: 10px;
-  fill: var(--title-ink);
-}
-.ai-chip-robot .ai-chip-eye {
-  fill: var(--ai);
-}
-
 .level-chip {
   display: inline-block;
   min-width: 3em;

@@ -5,7 +5,6 @@ import { getNeighbors } from '../../content/posts';
 import type { Post, PostMeta } from '../../content/types';
 import { getDictionary } from '../../i18n';
 import { WindowLink } from '../../windows/WindowLink';
-import { AiChip } from '../posts/AiChip';
 import { AdSlot } from './AdSlot';
 import { Comments } from './Comments';
 import { mdxComponents } from './mdxComponents';
@@ -72,7 +71,6 @@ export async function PostView({ post }: { post: Post }) {
                 </time>
               </span>
             )}
-            {post.aiGenerated && <AiChip locale={post.locale} />}
           </p>
         </header>
         <TermPopover locale={post.locale}>

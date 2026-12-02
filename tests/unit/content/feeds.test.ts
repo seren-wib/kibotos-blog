@@ -26,24 +26,20 @@ describe('buildFeed', () => {
     expect(basics.link).toBe('https://kibotos.dev/kr/blog/dev/git/git-basics/');
     expect(basics.guid['#text'] ?? basics.guid).toBe(basics.link);
     // No build time anywhere: the newest item date (FR-162).
-    expect(rss.channel.lastBuildDate).toBe(new Date('2026-11-20T00:00:00Z').toUTCString());
+    expect(rss.channel.lastBuildDate).toBe(new Date('2026-11-28T00:00:00Z').toUTCString());
     const en = parse(buildFeed(await getPosts('en'), { locale: 'en' })).rss.channel;
     expect(en.link).toBe('https://kibotos.dev/en/');
     expect(en['atom:link']['@_href']).toBe('https://kibotos.dev/en/feed.xml');
   });
 
-  it('FR-128, DR-6 buildFeed leaves out AI posts', async () => {
+  it('buildFeed includes all published posts and filters by tag', async () => {
     const xml = buildFeed(await getPosts('kr'), { locale: 'kr' });
-    expect(xml).not.toContain('AI notes');
-    expect(parse(xml).rss.channel.item).toHaveLength(7);
-  });
-
-  it('FR-166 buildFeed returns a channel with no items for an AI-only tag', async () => {
-    const xml = buildFeed(await getPosts('en'), { locale: 'en', tag: 'ai' });
-    expect(XMLValidator.validate(xml)).toBe(true);
-    expect(xml).not.toContain('<item>');
-    expect(parse(xml).rss.channel['atom:link']['@_href']).toBe('https://kibotos.dev/en/tags/ai/feed.xml');
+    expect(xml).toContain('AI notes');
+    expect(parse(xml).rss.channel.item).toHaveLength(8);
     const git = parse(buildFeed(await getPosts('kr'), { locale: 'kr', tag: 'git' })).rss.channel;
     expect(git.item).toHaveLength(2);
+    const empty = buildFeed(await getPosts('en'), { locale: 'en', tag: 'no-such-tag' });
+    expect(XMLValidator.validate(empty)).toBe(true);
+    expect(empty).not.toContain('<item>');
   });
 });

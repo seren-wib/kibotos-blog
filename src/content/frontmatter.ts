@@ -6,7 +6,7 @@ import { ContentCheckError } from './types';
 // YAML reads an unquoted 2026-11-30 as a Date. Both forms become 'YYYY-MM-DD'.
 const day = z.preprocess((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v), z.iso.date());
 
-// The eight frontmatter values (SDD 6.1, FR-136).
+// The seven frontmatter values (SDD 6.1, FR-136).
 export const frontmatterSchema = z.object({
   title: z.string().min(1),
   date: day,
@@ -18,7 +18,6 @@ export const frontmatterSchema = z.object({
     .union([z.literal(1), z.literal(2), z.literal(3)])
     .nullish()
     .transform((v) => v ?? null),
-  aiGenerated: z.boolean().default(false),
 });
 
 export type Frontmatter = z.output<typeof frontmatterSchema>;

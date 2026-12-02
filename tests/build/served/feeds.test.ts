@@ -30,10 +30,4 @@ describe('served feeds', () => {
       expect((await get(path)).status, path).toBe(200);
     }
   });
-
-  it('FR-166 the feed of an AI-only tag is 200 with no items', async () => {
-    const response = await get('/en/tags/ai/feed.xml');
-    expect(response.status).toBe(200);
-    expect(parse(await response.text()).rss.channel.item ?? []).toHaveLength(0);
-  });
 });

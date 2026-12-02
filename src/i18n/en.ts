@@ -92,7 +92,6 @@ export const en: Dictionary = {
     comments: 'Comments',
     ad: 'Advertisement',
   },
-  ai: { label: 'AI-generated', title: 'Written by AI, reviewed by a person' },
   postTable: {
     title: 'Title',
     category: 'Category',

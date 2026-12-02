@@ -35,7 +35,7 @@ afterEach(() => {
 const bodyRows = () => screen.queryAllByRole('row').filter((r) => r.dataset.path);
 
 describe('NewBadge in PostTable', () => {
-  const todayPost = meta({ slug: 'today-post', title: 'Today Post', date: '2026-11-30', aiGenerated: true });
+  const todayPost = meta({ slug: 'today-post', title: 'Today Post', date: '2026-11-30' });
   const oldPost = meta({ slug: 'old-post', title: 'Old Post', date: '2026-11-29' });
 
   it('FR-147 shows NEW! badge only for posts published today in LatestWindow and hides it the next day', () => {
@@ -51,16 +51,14 @@ describe('NewBadge in PostTable', () => {
     expect(rows[0].querySelector('[data-new-badge]')).toBeNull();
   });
 
-  it('FR-147 renders NEW! badge after the title link and before the AI chip', () => {
+  it('FR-147 renders NEW! badge after the title link', () => {
     setup(<LatestWindow />, shellData({ latest: [todayPost], totalPosts: 1 }));
     const cell = bodyRows()[0].querySelector('[data-col="title"]')!;
     const children = [...cell.children];
     const linkIdx = children.findIndex((el) => el.tagName === 'A');
     const newIdx = children.findIndex((el) => el.hasAttribute('data-new-badge'));
-    const aiIdx = children.findIndex((el) => el.hasAttribute('data-ai-chip'));
     expect(linkIdx).toBeGreaterThanOrEqual(0);
     expect(newIdx).toBe(linkIdx + 1);
-    expect(aiIdx).toBe(newIdx + 1);
   });
 
   it('FR-147 shows NEW! badge in PostsWindow as well', async () => {

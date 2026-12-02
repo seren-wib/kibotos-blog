@@ -10,12 +10,11 @@ const feedPath = (locale: Locale, tag?: string) =>
 const rfc822 = (day: string) => new Date(`${day}T00:00:00Z`).toUTCString();
 
 // RSS 2.0 for one locale, or one tag of it when `tag` (a github-slugger tag slug) is given.
-// AI posts never go in (FR-128, DR-6); a tag with only AI posts gives a channel with no items (FR-166).
 // lastBuildDate is the newest item's date, not the build time (FR-162).
 export function buildFeed(posts: Post[], options: { locale: Locale; tag?: string }): string {
   const { locale, tag } = options;
   const items = posts
-    .filter((p) => !p.aiGenerated && (!tag || p.tags.some((t) => slug(t) === tag)))
+    .filter((p) => !tag || p.tags.some((t) => slug(t) === tag))
     .sort((a, b) => (a.date === b.date ? (a.slug < b.slug ? -1 : 1) : a.date < b.date ? 1 : -1));
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
