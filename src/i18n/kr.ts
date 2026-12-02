@@ -88,7 +88,6 @@ export const kr: Dictionary = {
     comments: '댓글',
     ad: '광고',
   },
-  ai: { label: 'AI 생성', title: '이 글은 AI가 작성하고 사람이 검토했어요' },
   postTable: {
     title: '제목',
     category: '카테고리',

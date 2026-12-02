@@ -10,13 +10,13 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
 });
 
-test('FR-36, FR-173 the latest window lists posts newest first, AI posts with the chip', async ({ page }) => {
+test('FR-36 the latest window lists posts newest first without an AI chip', async ({ page }) => {
   await page.goto('/kr/');
   const latest = rows(page, 'latest');
   await expect(latest.first()).toBeVisible();
   const dates = await latest.locator('[data-col="date"]').allTextContents();
   expect(dates).toEqual([...dates].sort().reverse());
-  await expect(latest.filter({ has: page.locator('[data-ai-chip]') })).toHaveCount(1);
+  await expect(latest.filter({ has: page.locator('[data-ai-chip]') })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/latest-window-kr.png' });
 });
 

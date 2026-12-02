@@ -54,16 +54,15 @@ describe('folder addresses', () => {
   });
 });
 
-describe('post list address and AI chip', () => {
+describe('post list address', () => {
   it('FR-42 the post list address is 200 and draws the post list window', async () => {
     const page = await html('/kr/posts/');
     expect(page).toMatch(/data-kind="posts"/);
     expect(page).toContain('카테고리 트리');
   });
 
-  it('FR-174, FR-187 only an AI post window carries the AI chip with the review note', async () => {
-    const ai = await html('/kr/blog/projects/kibotos/ai-notes/');
-    expect(ai).toMatch(/data-ai-chip="" title="이 글은 AI가 작성하고 사람이 검토했어요"|title="이 글은 AI가 작성하고 사람이 검토했어요"[^>]*data-ai-chip/);
+  it('post windows never render an AI chip even when legacy aiGenerated frontmatter is present', async () => {
+    expect(await html('/kr/blog/projects/kibotos/ai-notes/')).not.toContain('data-ai-chip');
     expect(await html('/kr/blog/dev/git/git-basics/')).not.toContain('data-ai-chip');
   });
 });

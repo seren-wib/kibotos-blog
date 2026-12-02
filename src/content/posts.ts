@@ -85,7 +85,6 @@ async function load(dir: string): Promise<Loaded> {
         lastmod: data.lastmod,
         level: study ? null : data.level,
         study,
-        aiGenerated: data.aiGenerated,
         hasTranslation: false,
         order: 0,
         locale,
@@ -148,6 +147,6 @@ export async function getNeighbors(post: Post): Promise<{ prev: PostMeta | null;
 }
 
 export function toMeta(post: Post): PostMeta {
-  const { path, slug, parent, category, title, date, lastmod, level, study, aiGenerated, hasTranslation, order } = post;
-  return { path, slug, parent, category, title, date, lastmod, level, study, aiGenerated, hasTranslation, order };
+  const { path, slug, parent, category, title, date, lastmod, level, study, hasTranslation, order } = post;
+  return { path, slug, parent, category, title, date, lastmod, level, study, hasTranslation, order };
 }

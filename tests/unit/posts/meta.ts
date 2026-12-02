@@ -13,7 +13,6 @@ export function meta(over: Partial<PostMeta> & { slug: string }): PostMeta {
     lastmod: null,
     level: null,
     study: false,
-    aiGenerated: false,
     hasTranslation: false,
     order: 0,
     ...over,

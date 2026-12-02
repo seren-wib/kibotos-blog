@@ -6,7 +6,7 @@ const { parseFrontmatter } = await import('../../../src/content/frontmatter');
 const { ContentCheckError } = await import('../../../src/content/types');
 
 describe('parseFrontmatter', () => {
-  it('FR-136 parseFrontmatter reads the eight frontmatter values', () => {
+  it('FR-136 parseFrontmatter reads the seven frontmatter values and ignores legacy aiGenerated', () => {
     const raw = [
       '---',
       'title: Title',
@@ -30,7 +30,6 @@ describe('parseFrontmatter', () => {
       summary: 'Summary.',
       draft: false,
       level: 2,
-      aiGenerated: true,
     });
     expect(body.trim()).toBe('Body.');
     expect(parseFrontmatter('---\ntitle: T\ndate: 2026-01-01\n---\n', 'b.mdx').data).toEqual({
@@ -41,7 +40,6 @@ describe('parseFrontmatter', () => {
       summary: '',
       draft: false,
       level: null,
-      aiGenerated: false,
     });
   });
 

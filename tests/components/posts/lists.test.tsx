@@ -1,11 +1,10 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', async () => (await import('../features/nav')).navigationMock());
 
 import type { PostMeta } from '../../../src/content/types';
 import { LatestWindow } from '../../../src/features/latest/LatestWindow';
-import { AiChip } from '../../../src/features/posts/AiChip';
 import { PostsWindow } from '../../../src/features/posts/PostsWindow';
 import { _resetPosts } from '../../../src/features/posts/postsStore';
 import { getDictionary } from '../../../src/i18n';
@@ -15,7 +14,7 @@ import { intersect, nav, probe, setup, shellData, stubMedia, stubObserver } from
 const kr = getDictionary('kr');
 const en = getDictionary('en');
 
-/** n posts, newest first, the first one written by AI, levels 1, 2, 3, none in turn. */
+/** n posts, newest first, levels 1, 2, 3, none in turn. */
 const many = (n: number): PostMeta[] =>
   Array.from({ length: n }, (_, i) =>
     meta({
@@ -23,7 +22,6 @@ const many = (n: number): PostMeta[] =>
       title: `post ${i}`,
       date: `2026-${String(12 - Math.floor(i / 28)).padStart(2, '0')}-${String(28 - (i % 28)).padStart(2, '0')}`,
       level: ([1, 2, 3, null] as const)[i % 4],
-      aiGenerated: i === 0,
     }),
   );
 
@@ -44,20 +42,6 @@ afterEach(() => {
 });
 
 const bodyRows = () => screen.queryAllByRole('row').filter((r) => r.dataset.path);
-
-describe('AiChip', () => {
-  it('FR-173, FR-187 says AI 생성 with the review note as its title (kr)', () => {
-    render(<AiChip locale="kr" />);
-    const chip = screen.getByText('AI 생성').closest('[data-ai-chip]')!;
-    expect(chip.getAttribute('title')).toBe('이 글은 AI가 작성하고 사람이 검토했어요');
-  });
-
-  it('FR-173, FR-187 says AI-generated with the review note as its title (en)', () => {
-    render(<AiChip locale="en" />);
-    const chip = screen.getByText('AI-generated').closest('[data-ai-chip]')!;
-    expect(chip.getAttribute('title')).toBe('Written by AI, reviewed by a person');
-  });
-});
 
 describe('LatestWindow', () => {
   it('FR-36 shows the posts newest first with title, category, level and date columns', () => {
@@ -122,12 +106,6 @@ describe('LatestWindow', () => {
     expect(nav.router.push).toHaveBeenCalledWith(post.path);
   });
 
-  it('FR-173 only AI posts carry the AI chip, inside the title cell', () => {
-    setup(<LatestWindow />, shellData({ latest: many(3), totalPosts: 3 }));
-    const chips = bodyRows().map((r) => r.querySelector('[data-col="title"] [data-ai-chip]'));
-    expect(chips.map(Boolean)).toEqual([true, false, false]);
-  });
-
   it('DR-7 the level column shows Lv chips and a dash for no level', () => {
     setup(<LatestWindow />, shellData({ latest: many(4), totalPosts: 4 }));
     const levels = bodyRows().map((r) => r.querySelector('[data-col="level"]')!.textContent);
@@ -146,7 +124,7 @@ describe('LatestWindow', () => {
 describe('PostsWindow', () => {
   const posts = [
     meta({ slug: 'git-basics', title: 'Git 기초', date: '2026-11-20', level: 1, order: 0 }),
-    meta({ slug: 'git-rebase', title: 'Rebase', date: '2026-11-22', level: 2, order: 1, aiGenerated: true }),
+    meta({ slug: 'git-rebase', title: 'Rebase', date: '2026-11-22', level: 2, order: 1 }),
     meta({ slug: 'shell-tips', category: 'linux', date: '2026-11-10', level: 2 }),
     meta({ slug: 'ch10-heap', parent: 'cs-fundamentals', category: 'data-structures', date: '2026-11-25', study: true, order: 2 }),
     meta({ slug: 'ch2-list', parent: 'cs-fundamentals', category: 'data-structures', date: '2026-11-15', study: true, order: 1 }),
@@ -226,13 +204,11 @@ describe('PostsWindow', () => {
     expect(screen.getByText(kr.postsWindow.noMatch)).toBeTruthy();
   });
 
-  it('FR-47, FR-173 rows open the post window and only the AI post carries the chip', async () => {
+  it('FR-47 rows open the post window', async () => {
     respond(posts);
     setup(<PostsWindow />);
     await loaded();
-    expect(bodyRows().filter((r) => r.querySelector('[data-ai-chip]'))).toHaveLength(1);
     const rebase = bodyRows().find((r) => r.dataset.path?.includes('git-rebase'))!;
-    expect(rebase.querySelector('[data-ai-chip]')).toBeTruthy();
     fireEvent.click(rebase.querySelector('[data-col="level"]')!);
     expect(probe.state.windows.map((w) => w.id)).toContain('post:/kr/blog/dev/git/git-rebase/');
   });

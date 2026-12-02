@@ -22,7 +22,6 @@ const post: Post = {
   lastmod: '2026-11-20',
   level: 2,
   study: false,
-  aiGenerated: false,
   hasTranslation: true,
   order: 0,
   locale: 'kr',

@@ -17,7 +17,6 @@ export type PostMeta = {
   lastmod: string | null;
   level: 1 | 2 | 3 | null;
   study: boolean;
-  aiGenerated: boolean;
   hasTranslation: boolean;
   order: number;
 };

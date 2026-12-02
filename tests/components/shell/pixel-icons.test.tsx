@@ -1,6 +1,5 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AiChip } from '../../../src/features/posts/AiChip';
 import { DesktopIcon } from '../../../src/shell/DesktopIcon';
 
 afterEach(cleanup);
@@ -41,17 +40,5 @@ describe('DesktopIcon picture', () => {
 
   it.each(['dev', 'cs-fund', 'side-pr', 'hackathon'])('FR-3 the top category %s draws the folder picture', (id) => {
     expect(picture(id)!.getAttribute('src')).toBe('/icons/folder.svg');
-  });
-});
-
-describe('AiChip robot', () => {
-  it('FR-173, FR-174 the chip draws the robot as an inline pixel SVG', () => {
-    const { container } = render(<AiChip locale="kr" />);
-    const robot = container.querySelector('[data-ai-chip] svg.ai-chip-robot')!;
-    expect(robot).toBeTruthy();
-    expect(robot.getAttribute('aria-hidden')).toBe('true');
-    expect(robot.getAttribute('viewBox')).toBe('0 0 10 10');
-    expect(robot.getAttribute('shape-rendering')).toBe('crispEdges');
-    expect(robot.querySelectorAll('rect.ai-chip-eye')).toHaveLength(2);
   });
 });
