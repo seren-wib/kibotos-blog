@@ -117,6 +117,21 @@
   background: var(--select);
   color: var(--title-ink);
 }
+/* Settings menu groups: a bold name, then its items, a rule between groups (SDD 7.1.6). */
+.dropdown-group {
+  display: flex;
+  flex-direction: column;
+}
+.dropdown-group + .dropdown-group {
+  border-top: 1px solid var(--bevel);
+}
+.dropdown-group-label {
+  padding: 4px 8px 2px;
+  font-weight: 700;
+}
+.dropdown-list:has(.dropdown-group) {
+  min-width: 180px;
+}
 
 /* The desktop covers the whole area between the bars; windows are its siblings (SDD 4.2.1). */
 .desktop {

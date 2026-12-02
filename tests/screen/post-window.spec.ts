@@ -109,3 +109,86 @@ test('FR-106 an English post shows the translation band', async ({ page }) => {
   await expect(band).toContainText('Translated from Korean');
   await expect(band.getByRole('link')).toHaveAttribute('href', BASICS);
 });
+
+// STP 4.2, the reading settings and the body column (FR-186, FR-288 ~ FR-291, NFR-46).
+const paragraph = (page: import('@playwright/test').Page) => windows(page).first().locator('.post-body > p').first();
+const style = (loc: import('@playwright/test').Locator, prop: 'fontFamily' | 'fontSize') =>
+  loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
+const pick = async (page: import('@playwright/test').Page, item: string) => {
+  const menu = page.getByRole('menu', { name: '설정' });
+  if (!(await menu.isVisible())) await page.getByRole('button', { name: '설정' }).click();
+  await menu.getByRole('menuitemradio', { name: item, exact: true }).click();
+};
+
+test('FR-186 the post column reaches from the table of contents to the window edge at width 1920', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(BASICS);
+  const w = windows(page).first();
+  const measure = () =>
+    w.evaluate((el) => {
+      const rect = (s: string) => el.querySelector(s)!.getBoundingClientRect();
+      const main = el.querySelector('.post-main')!;
+      const cs = getComputedStyle(main);
+      return {
+        gapLeft: main.getBoundingClientRect().left - rect('.post-toc').right,
+        gapRight: rect('.post').right - main.getBoundingClientRect().right,
+        scrollRight: el.querySelector('.window-body')!.getBoundingClientRect().left + el.querySelector('.window-body')!.clientWidth - rect('.post').right,
+        padding: [cs.paddingLeft, cs.paddingRight],
+        width: main.getBoundingClientRect().width,
+      };
+    });
+  for (const maximized of ['true', 'false']) {
+    await expect(w).toHaveAttribute('data-maximized', maximized);
+    const m = await measure();
+    expect(Math.abs(m.gapLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.gapRight)).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.scrollRight)).toBeLessThanOrEqual(1);
+    expect(m.padding[0]).toBe(m.padding[1]);
+    if (maximized === 'true') {
+      expect(m.width).toBeGreaterThan(1400);
+      await page.screenshot({ path: 'test-results/post-wide-1920.png' });
+      await w.locator('.window-title').dblclick();
+    }
+  }
+});
+
+test('FR-289 a chosen font applies to the post window and not to the top bar', async ({ page }) => {
+  await page.goto(BASICS);
+  expect(await style(paragraph(page), 'fontFamily')).toMatch(/^"?Noto Sans KR/);
+  await pick(page, '나눔명조');
+  expect(await style(paragraph(page), 'fontFamily')).toMatch(/^"?Nanum Myeongjo/);
+  expect(await style(page.locator('.top-bar'), 'fontFamily')).toMatch(/^"?Galmuri11/);
+  await expect(page.getByRole('menu', { name: '설정' })).toBeVisible();
+});
+
+test('FR-290 a chosen size sets the post paragraph font size', async ({ page }) => {
+  await page.goto(BASICS);
+  expect(await style(paragraph(page), 'fontSize')).toBe('16px');
+  await pick(page, '크게 18px');
+  expect(await style(paragraph(page), 'fontSize')).toBe('18px');
+});
+
+test('FR-291 the chosen font and size are applied from the first paint of the next visit', async ({ page }) => {
+  await page.goto(BASICS);
+  await pick(page, '나눔고딕');
+  await pick(page, '아주 크게 20px');
+  // No JavaScript bundle: what is on the page came from the inline script and CSS alone.
+  await page.route('**/_next/static/**/*.js', (route) => route.abort());
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-reading-font', 'nanum-gothic');
+  await expect(page.locator('html')).toHaveAttribute('data-reading-size', '20');
+  expect(await style(paragraph(page), 'fontSize')).toBe('20px');
+  expect(await style(paragraph(page), 'fontFamily')).toMatch(/^"?Nanum Gothic/);
+});
+
+test('NFR-46 a post in the default font requests no other reading font', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', (r) => {
+    if (/\.woff2?(\?|$)/.test(r.url())) fonts.push(r.url());
+  });
+  await page.goto(BASICS);
+  await expect(paragraph(page)).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(fonts.filter((u) => u.includes('noto-sans-kr')).length).toBeGreaterThan(0);
+  expect(fonts.filter((u) => /ibm-plex-sans-kr|nanum-gothic|nanum-myeongjo/.test(u))).toEqual([]);
+});

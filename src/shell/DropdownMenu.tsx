@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-/** A button and the list under it. Languages and the display mode share it (FR-102, FR-107). */
+/** A button and the list under it. Settings and the display mode share it (FR-107, FR-288). */
 export function DropdownMenu({
   label,
   button,

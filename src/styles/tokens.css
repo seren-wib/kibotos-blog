@@ -24,9 +24,7 @@
   --taskbar-height: 36px;
 
   /* Post window (SDD 7.6) */
-  --post-column: 72ch;
   --post-toc-width: 220px;
-  --post-title-size: 24px;
   --post-small-size: 12px;
   --post-gap: 24px;
   --post-gap-small: 8px;
@@ -142,3 +140,18 @@
   --taskbar-button-line: #060e2c;
   --tray: #1b3a7a;
 }
+
+/* Reading settings of the post window (SDD 4.2.8, FR-289, FR-290). The inline script in <head> sets the
+   attributes before the first paint; with none, the defaults below apply. */
+:root {
+  --reading-font: 'Noto Sans KR', sans-serif;
+  --reading-size: 16px;
+  --reading-mono: ui-monospace, Consolas, monospace;
+}
+:root[data-reading-font='ibm-plex-sans-kr'] { --reading-font: 'IBM Plex Sans KR', sans-serif; }
+:root[data-reading-font='nanum-gothic'] { --reading-font: 'Nanum Gothic', sans-serif; }
+:root[data-reading-font='nanum-myeongjo'] { --reading-font: 'Nanum Myeongjo', serif; }
+:root[data-reading-font='galmuri11'] { --reading-font: Galmuri11, Gulim, sans-serif; }
+:root[data-reading-size='14'] { --reading-size: 14px; }
+:root[data-reading-size='18'] { --reading-size: 18px; }
+:root[data-reading-size='20'] { --reading-size: 20px; }

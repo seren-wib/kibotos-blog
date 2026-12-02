@@ -7,6 +7,7 @@
 | `ShellData` | 셸이 처음 받는 데이터 (4.2.1) | FR-3, FR-36, FR-74, FR-92 |
 | `FeedRef` | `{ id, label, url, locale, tag? }` | FR-92 |
 | `ThemeMode` | `'light' \| 'dark' \| 'system'` | FR-107 |
+| `ReadingFont`, `ReadingSize` | 설정 메뉴의 글꼴 id와 글자 크기(px 문자열) (2026-12-02 추가) | FR-289, FR-290 |
 | `Dictionary` | 화면 문자열 사전의 모양. `kr.ts`와 `en.ts`가 이 타입을 만족한다 | FR-105 |
 
 #### 5.3.2 `theme.ts`
@@ -78,9 +79,10 @@
 | 컴포넌트 | 책임 | 요구사항 |
 | --- | --- | --- |
 | `ShellProvider` | `ShellData`와 사전을 context로 내려 준다 | FR-3, FR-105 |
-| `TopBar` | 로고, 검색칸, Languages, 화면 모드 | FR-1, FR-82 |
-| `DropdownMenu` | 버튼과 내려오는 목록. Languages와 화면 모드가 같이 쓴다 | FR-102, FR-107, FR-108 |
-| `LanguageMenu` | Korean, English와 ✓ | FR-102 ~ FR-104 |
+| `TopBar` | 로고, 검색칸, 설정, 화면 모드 (2026-12-02 변경. 이전에는 설정 자리에 Languages) | FR-1, FR-82 |
+| `DropdownMenu` | 버튼과 내려오는 목록. 설정 메뉴와 화면 모드가 같이 쓴다 (2026-12-02 변경) | FR-102, FR-107, FR-108, FR-288 |
+| `SettingsMenu` | 설정 버튼과 언어, 글꼴, 글자 크기 세 묶음. 글꼴과 크기를 골라도 닫지 않는다 (2026-12-02 추가) | FR-288 ~ FR-290 |
+| `LanguageItems` | 설정 메뉴의 언어 묶음: Korean, English와 ✓. 일반 링크 (2026-12-02 변경. 이전에는 상단바 버튼을 가진 `LanguageMenu`였다) | FR-102 ~ FR-104 |
 | `ThemeMenu` | Light, Dark, System. 현재 모드의 14×14 inline SVG 아이콘(`ThemeIcon`: sun, moon, monitor) 표시 (2026-12-01 보강, PR #105) | FR-107, FR-108 |
 | `Desktop` | 아이콘 격자와 빈 곳 클릭 | FR-2, FR-5 |
 | `DesktopIcon` | 아이콘 하나. 선택 표시, 더블클릭과 탭 | FR-3, FR-4, FR-6, FR-7 |
@@ -132,3 +134,23 @@
 - `_stars`: seed에서 별 150개의 자리, 주기, 위상을 뽑는다
 - `_meteorTimes`: seed에서 별똥별 시작 시각의 열을 만든다
 - `_prng`: 고정 seed 난수
+
+#### 5.3.8 `reading.ts`, `useReading.ts` (2026-12-02 추가)
+
+##### READING_FONTS, READING_SIZES
+
+- 시그니처: `READING_FONTS: readonly ReadingFont[]` (`noto-sans-kr`, `ibm-plex-sans-kr`, `nanum-gothic`, `nanum-myeongjo`, `galmuri11`), `READING_SIZES: readonly ReadingSize[]` (`14`, `16`, `18`, `20`), `DEFAULT_READING: { font: 'noto-sans-kr', size: '16' }`
+- 반환·예외: 설정 메뉴의 순서와 기본값. 첫 값이 메뉴 첫 줄이다.
+- 요구사항: FR-289, FR-290
+
+##### readingInitScript
+
+- 시그니처: `readingInitScript(): string`
+- 반환·예외: `<head>`에 넣는 inline script 문자열. localStorage `reading-font`, `reading-size`를 읽어 목록에 있는 값이면 첫 그리기 전에 `<html>`의 `data-reading-font`, `data-reading-size`로 붙인다. 목록 밖이거나 저장소가 막히면 아무것도 붙이지 않고 CSS 기본값이 쓰인다. 빌드마다 같은 문자열이다.
+- 요구사항: FR-291
+
+##### useReading
+
+- 시그니처: `useReading(): { font: ReadingFont; size: ReadingSize; setFont(font: ReadingFont): void; setSize(size: ReadingSize): void }`
+- 반환·예외: 지금 값과 바꾸는 함수. 바꾸면 localStorage와 `<html>`의 두 속성을 같이 바꾼다. 저장소가 막히면 그 페이지의 메모리에만 둔다.
+- 요구사항: FR-289, FR-290, FR-291

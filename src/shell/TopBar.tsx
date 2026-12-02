@@ -1,11 +1,11 @@
 'use client';
 import { type FormEvent } from 'react';
 import { useWindows } from '../windows/useWindows';
-import { LanguageMenu } from './LanguageMenu';
+import { SettingsMenu } from './SettingsMenu';
 import { useDictionary, useShellData } from './ShellProvider';
 import { ThemeMenu } from './ThemeMenu';
 
-/** Logo, post search, Languages and display mode. One line at any width (FR-1, FR-82, FR-176). */
+/** Logo, post search, Settings and display mode. One line at any width (FR-1, FR-82, FR-176, FR-288). */
 export function TopBar() {
   const { locale } = useShellData();
   const dict = useDictionary();
@@ -34,7 +34,7 @@ export function TopBar() {
         />
       </form>
       <div className="top-bar-menus">
-        <LanguageMenu />
+        <SettingsMenu />
         <ThemeMenu />
       </div>
     </header>

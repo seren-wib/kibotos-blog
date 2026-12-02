@@ -1,27 +1,28 @@
 /* Post window (SDD 7.6). Colors and sizes come from tokens.css only. */
 
-/* Two columns: the table of contents column and the body area. The column stays centred
-   in the body area when the window is maximized (FR-186). */
+/* Two columns: the table of contents column and the body area. The body column fills the whole body
+   area, from the contents column to the window edge (FR-186). Font and size come from the reading
+   settings (FR-289, FR-290). */
 .post {
   display: grid;
   grid-template-columns: var(--post-toc-width) minmax(0, 1fr);
   min-height: 100%;
   background: var(--well);
   color: var(--ink);
+  font-family: var(--reading-font);
 }
 
 .post-main {
   grid-column: 2;
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--post-column);
-  margin-inline: auto;
   padding: var(--post-gap);
+  font-size: var(--reading-size);
 }
 
 .post-title {
   margin: 0;
-  font-size: var(--post-title-size);
+  font-size: 1.5em;
 }
 
 .post-info {
@@ -124,14 +125,14 @@
   padding: 4px var(--post-gap-small);
   background: var(--heading-band);
   border-inline-start: 4px solid var(--heading-band-edge);
-  font-size: 20px;
+  font-size: 1.25em;
 }
 
 .post-body h3 {
   margin: var(--post-gap) 0 var(--post-gap-small);
   padding-bottom: 2px;
   border-bottom: 1px solid var(--rule);
-  font-size: 17px;
+  font-size: 1.0625em;
 }
 
 .post-body a {
@@ -185,13 +186,19 @@
 }
 
 /* Code blocks: dark well, file name tab above, copy button (FR-62, FR-63, FR-157). */
+/* Code keeps a monospace font whatever the reading font is, so columns line up (FR-289). */
+.post-body pre,
+.post-body code {
+  font-family: var(--reading-mono);
+}
+
 .post-body .remark-code-title {
   display: inline-block;
   margin-top: var(--post-gap);
   padding: 2px var(--post-gap-small);
   background: var(--code-tab);
   color: var(--code-ink);
-  font-family: ui-monospace, monospace;
+  font-family: var(--reading-mono);
   font-size: var(--post-small-size);
   border-radius: var(--post-radius) var(--post-radius) 0 0;
 }
@@ -211,7 +218,7 @@
   overflow-x: auto;
   background: var(--code-bg);
   color: var(--code-ink);
-  font-size: var(--post-code-size);
+  font-size: 0.875em;
   line-height: 1.5;
 }
 
@@ -344,23 +351,11 @@
   display: none;
 }
 
-/* Desktop maximize grows the reading column (decision 6e-2). Phone windows are always maximized. */
+/* Desktop maximize gives the body more room around it; sizes stay the reading setting (FR-186, FR-290).
+   Phone windows are always maximized. */
 @media (min-width: 641px) {
   .window[data-maximized='true'] .post-main {
-    max-width: 110ch;
-    padding: 32px 56px;
-    font-size: 16px;
-  }
-  .window[data-maximized='true'] .post-title {
-    font-size: 30px;
-  }
-  .window[data-maximized='true'] .post-body h2,
-  .window[data-maximized='true'] .post-body h3 {
-    font-size: 16px;
-  }
-  .window[data-maximized='true'] .post-body pre,
-  .window[data-maximized='true'] .post-body code {
-    font-size: 14px;
+    padding: 32px;
   }
 }
 

@@ -54,6 +54,15 @@ Third-party, served from node_modules: the KaTeX math fonts (FR-64). They are no
 | --- | --- | --- | --- |
 | `KaTeX_*.woff2`, `KaTeX_*.woff`, `KaTeX_*.ttf` | 20 each, 259,792 + 303,116 + 513,664 | npm [`katex`](https://www.npmjs.com/package/katex/v/0.16.47) 0.16.47, `dist/fonts/`, content unchanged (the build adds a hash to each name). | MIT, Copyright (c) 2013-2020 Khan Academy and other contributors. The package has one `LICENSE` for code and fonts and no separate font license (checked 2026-11-30). Text in [`MIT-katex.txt`](../public/fonts/MIT-katex.txt) (1,107 bytes), a copy of the package `LICENSE`, so the notice is served with the fonts. |
 
+Reading fonts, served from node_modules (2026-12-02, FR-289, NFR-46). Same route as KaTeX: `src/app/[locale]/layout.tsx` imports each package's `400.css` and `700.css`, and the build serves the files they name under `/_next/static/media/` (hash added to each name, content unchanged). Each `@font-face` is one `unicode-range` slice, so a browser downloads only the slices of the chosen font that the page uses. Counts and bytes are the woff2 files the two stylesheets name (the build also copies a woff twin of each), measured 2026-12-02.
+
+| Files | Count, bytes (400 + 700) | Source | License |
+| --- | --- | --- | --- |
+| `noto-sans-kr-*-{400,700}-normal.woff2` | 124 + 124, 1,867,732 + 1,905,412 | npm [`@fontsource/noto-sans-kr`](https://www.npmjs.com/package/@fontsource/noto-sans-kr/v/5.3.1) 5.3.1, `files/` | SIL Open Font License 1.1. The package `LICENSE` names "Google Inc." as the holder. Text in [`OFL-noto-sans-kr.txt`](../public/fonts/OFL-noto-sans-kr.txt), a copy of the package `LICENSE`. |
+| `ibm-plex-sans-kr-*-{400,700}-normal.woff2` | 94 + 94, 1,124,248 + 1,131,540 | npm [`@fontsource/ibm-plex-sans-kr`](https://www.npmjs.com/package/@fontsource/ibm-plex-sans-kr/v/5.3.0) 5.3.0, `files/` | SIL Open Font License 1.1, Copyright 2018 IBM Corp. Text in [`OFL-ibm-plex-sans-kr.txt`](../public/fonts/OFL-ibm-plex-sans-kr.txt), a copy of the package `LICENSE`. |
+| `nanum-gothic-*-{400,700}-normal.woff2` | 92 + 92, 1,508,476 + 1,536,880 | npm [`@fontsource/nanum-gothic`](https://www.npmjs.com/package/@fontsource/nanum-gothic/v/5.3.0) 5.3.0, `files/` | SIL Open Font License 1.1, Copyright © 2010 NHN Corporation, designed by Sandoll Communications Inc. Text in [`OFL-nanum-gothic.txt`](../public/fonts/OFL-nanum-gothic.txt), a copy of the package `LICENSE`. |
+| `nanum-myeongjo-*-{400,700}-normal.woff2` | 92 + 92, 1,847,504 + 2,003,308 | npm [`@fontsource/nanum-myeongjo`](https://www.npmjs.com/package/@fontsource/nanum-myeongjo/v/5.3.0) 5.3.0, `files/` | SIL Open Font License 1.1, Copyright © 2010 NHN Corporation, designed by FONTRIX. Text in [`OFL-nanum-myeongjo.txt`](../public/fonts/OFL-nanum-myeongjo.txt), a copy of the package `LICENSE`. |
+
 The DotGothic16 file covers this `unicode-range` (from the package `400.css`): `U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD`.
 
 ## SHA-256
