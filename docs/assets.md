@@ -16,6 +16,8 @@ The pictures, the logo and the cursors are under the repository [LICENSE](../LIC
 | `public/favicon-32x32.png` | 32×32 | 853 | Copied from `public/static/favicons/favicon-32x32.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog) (FR-169). | MIT |
 | `public/apple-touch-icon.png` | 180×180 | 7,393 | Copied from `public/static/favicons/apple-touch-icon.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog) (FR-169). | MIT |
 | `public/android-chrome-96x96.png` | 96×96 | 3,318 | Copied from `public/static/favicons/android-chrome-96x96.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog) (FR-169). | MIT |
+| `public/icon-192.png` | 192×192, white background | 9,795 | Generated from `public/logo.png` for browser shortcuts and web manifest (FR-169). | MIT |
+| `public/icon-512.png` | 512×512, white background | 25,768 | Generated from `public/logo.png` for browser shortcuts and web manifest (FR-169). | MIT |
 
 ## Cursors
 
@@ -82,6 +84,8 @@ The DotGothic16 file covers this `unicode-range` (from the package `400.css`): `
 | `public/favicon-32x32.png` | `6714874b707d47703b1f7295b02a12125be334547ac434381127ea0d7834350f` |
 | `public/apple-touch-icon.png` | `971646be78665ff25f1a69923e9d6cef86d2e6ae83b944da0fa90e27d16fe3d3` |
 | `public/android-chrome-96x96.png` | `2c4a611a0aae94adbf4a73e1530ac0194b18558aeb9c33871350de331f53d264` |
+| `public/icon-192.png` | `9f555c73d9441d15e778b6f30ec896bd157e2cda04b641b56b42a8dcd8deb302` |
+| `public/icon-512.png` | `1839bb83ad292e4c051deacd827bea08f343de0795fc112146083794f7cb5ef6` |
 | `public/cursors/arrow.svg` | `355a3093f587e6b9551e9263e478f891639a72e46a14430f2e5444d5e196867a` |
 | `public/cursors/hand.svg` | `8d314ea2f0e9d74fa9dccfbca78087fa8fb7d336e2228d5e7eb336864293e56c` |
 | `public/cursors/hourglass.svg` | `b5f3cd02ab2dd998eaa5af4610e8346cf20bdf0be1e37ba542d1fad75a287af5` |
