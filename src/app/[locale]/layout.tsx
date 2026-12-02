@@ -13,8 +13,18 @@ import { Ga4 } from '@/shell/Ga4';
 import { ShellProvider } from '@/shell/ShellProvider';
 import { ShellWindows } from '@/shell/ShellWindows';
 import { Taskbar } from '@/shell/Taskbar';
+import { readingInitScript } from '@/shell/reading';
 import { themeInitScript } from '@/shell/theme';
 import { TopBar } from '@/shell/TopBar';
+// Reading fonts of the settings menu, bundled under /_next/static/media (SDD 4.2.8, FR-289, NFR-46).
+import '@fontsource/noto-sans-kr/400.css';
+import '@fontsource/noto-sans-kr/700.css';
+import '@fontsource/ibm-plex-sans-kr/400.css';
+import '@fontsource/ibm-plex-sans-kr/700.css';
+import '@fontsource/nanum-gothic/400.css';
+import '@fontsource/nanum-gothic/700.css';
+import '@fontsource/nanum-myeongjo/400.css';
+import '@fontsource/nanum-myeongjo/700.css';
 import '@/styles/globals.css';
 
 export const dynamicParams = false;
@@ -38,11 +48,12 @@ export default async function LocaleLayout({
   const { locale } = await params;
   const data = await getShellData(locale as Locale);
   return (
-    // data-theme is set by the inline script before the first paint (FR-109).
+    // data-theme and the reading attributes are set by inline scripts before the first paint (FR-109, FR-291).
     <html lang={locale === 'kr' ? 'ko' : 'en'} suppressHydrationWarning>
       <head>
         <meta name="google-adsense-account" content="ca-pub-9188608147369332" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: readingInitScript() }} />
         <script dangerouslySetInnerHTML={{ __html: bootInitScript() }} />
       </head>
       <body>

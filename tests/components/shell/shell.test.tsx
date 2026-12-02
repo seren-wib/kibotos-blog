@@ -213,7 +213,7 @@ describe('TopBar and menus', () => {
     expect(ids()).toContain('search');
     expect(screen.getByRole('button', { name: kr.topBar.settings })).toBeTruthy();
     expect(screen.getByRole('button', { name: new RegExp(kr.topBar.theme) })).toBeTruthy();
-    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(within(screen.getByRole('banner')).getAllByRole('button')).toHaveLength(2);
   });
 
   const group = (name: string) => within(screen.getByRole('group', { name }));

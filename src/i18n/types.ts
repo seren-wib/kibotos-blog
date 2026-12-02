@@ -1,3 +1,5 @@
+import type { ReadingFont, ReadingSize } from '../shell/reading';
+
 /** The shape of the screen-string dictionaries. `kr.ts` and `en.ts` both satisfy it (SDD 5.3.1, FR-105). */
 export type Dictionary = {
   /** Window titles (`windowSpec(kind).titleKey` is `window.<kind>`) and the frame buttons. */
@@ -26,10 +28,17 @@ export type Dictionary = {
     home: string;
     search: string;
     searchPlaceholder: string;
-    languages: string;
+    settings: string;
     theme: string;
   };
   language: { kr: string; en: string };
+  settings: {
+    language: string;
+    font: string;
+    size: string;
+    fonts: Record<ReadingFont, string>;
+    sizes: Record<ReadingSize, string>;
+  };
   theme: { light: string; dark: string; system: string };
   desktop: { latest: string; glossary: string; playground: string; profile: string };
   taskbar: {
