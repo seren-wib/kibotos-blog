@@ -6,6 +6,8 @@ test('FR-1, FR-2, FR-8 the home screen draws the top bar, 8 desktop icons and th
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/kr/');
   await expect(page.locator('.top-bar')).toBeVisible();
+  await expect(page.locator('.top-bar').getByRole('button', { name: '설정' })).toBeVisible();
+  await expect(page.locator('.top-bar').getByRole('button', { name: /화면 모드/ })).toBeVisible();
   await expect(page.locator('.desktop-icon')).toHaveCount(8);
   await expect(page.getByRole('toolbar', { name: '작업 표시줄' })).toBeVisible();
   await expect(page.locator('.tray time').first()).toHaveText(/^\d{4}-\d{2}-\d{2}$/);

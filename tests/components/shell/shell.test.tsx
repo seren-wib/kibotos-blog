@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({
 
 import { getDictionary } from '../../../src/i18n';
 import { Desktop } from '../../../src/shell/Desktop';
-import { LanguageMenu } from '../../../src/shell/LanguageMenu';
+import { SettingsMenu } from '../../../src/shell/SettingsMenu';
 import { ShellProvider } from '../../../src/shell/ShellProvider';
 import { StartMenu } from '../../../src/shell/StartMenu';
 import { Taskbar } from '../../../src/shell/Taskbar';
@@ -80,6 +80,8 @@ beforeEach(() => {
   })) as unknown as typeof window.matchMedia;
   localStorage.clear();
   document.documentElement.removeAttribute('data-theme');
+  document.documentElement.removeAttribute('data-reading-font');
+  document.documentElement.removeAttribute('data-reading-size');
 });
 afterEach(() => {
   cleanup();
@@ -202,29 +204,71 @@ describe('Tray', () => {
 });
 
 describe('TopBar and menus', () => {
-  it('FR-1, FR-82 has the logo link, a search form that opens the search window, and both menus', () => {
+  it('FR-1, FR-82 has the logo link, a search form that opens the search window, settings and the mode menu', () => {
     setup(<TopBar />);
     expect(screen.getByRole('link', { name: kr.topBar.home }).getAttribute('href')).toBe('/kr/');
     const box = screen.getByRole('searchbox', { name: kr.topBar.search });
     fireEvent.change(box, { target: { value: 'git' } });
     fireEvent.submit(box.closest('form')!);
     expect(ids()).toContain('search');
-    expect(screen.getByRole('button', { name: kr.topBar.languages })).toBeTruthy();
+    expect(screen.getByRole('button', { name: kr.topBar.settings })).toBeTruthy();
+    expect(screen.getByRole('button', { name: new RegExp(kr.topBar.theme) })).toBeTruthy();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 
-  it('FR-102, FR-103 Languages lists Korean and English, marks the current one and links the same screen', () => {
-    setup(<LanguageMenu />, '/kr/glossary/');
-    fireEvent.click(screen.getByRole('button', { name: kr.topBar.languages }));
-    const items = screen.getAllByRole('menuitemradio');
+  const group = (name: string) => within(screen.getByRole('group', { name }));
+  const openSettings = () => fireEvent.click(screen.getByRole('button', { name: kr.topBar.settings }));
+
+  it('FR-102, FR-103 the settings language group lists Korean and English, marks the current one and links the same screen', () => {
+    setup(<SettingsMenu />, '/kr/glossary/');
+    openSettings();
+    const items = group(kr.settings.language).getAllByRole('menuitemradio');
     expect(items.map((i) => i.textContent)).toEqual(['✓ Korean', 'English']);
     expect(items[1].getAttribute('href')).toBe('/en/glossary/');
   });
 
   it('FR-104 a post with no translation links the home of the other language', () => {
-    setup(<LanguageMenu />, '/kr/blog/dev/git/x/');
+    setup(<SettingsMenu />, '/kr/blog/dev/git/x/');
     act(() => probe.state.windows.length); // the route window registers with no meta yet
-    fireEvent.click(screen.getByRole('button', { name: kr.topBar.languages }));
-    expect(screen.getAllByRole('menuitemradio')[1].getAttribute('href')).toBe('/en/');
+    openSettings();
+    expect(group(kr.settings.language).getAllByRole('menuitemradio')[1].getAttribute('href')).toBe('/en/');
+  });
+
+  it('FR-288 the settings menu has language, font and size groups and stays open after a font pick', () => {
+    setup(<SettingsMenu />);
+    openSettings();
+    expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual([
+      kr.settings.language,
+      kr.settings.font,
+      kr.settings.size,
+    ]);
+    fireEvent.click(group(kr.settings.font).getByRole('menuitemradio', { name: kr.settings.fonts['nanum-gothic'] }));
+    fireEvent.click(group(kr.settings.size).getByRole('menuitemradio', { name: kr.settings.sizes['18'] }));
+    expect(screen.getByRole('menu', { name: kr.topBar.settings })).toBeTruthy();
+  });
+
+  it('FR-289 choosing a font stores it and sets data-reading-font', () => {
+    setup(<SettingsMenu />);
+    openSettings();
+    const fonts = group(kr.settings.font).getAllByRole('menuitemradio');
+    expect(fonts.map((f) => f.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false', 'false']);
+    fireEvent.click(group(kr.settings.font).getByRole('menuitemradio', { name: kr.settings.fonts['nanum-myeongjo'] }));
+    expect(localStorage.getItem('reading-font')).toBe('nanum-myeongjo');
+    expect(document.documentElement.dataset.readingFont).toBe('nanum-myeongjo');
+    expect(group(kr.settings.font).getByRole('menuitemradio', { checked: true }).textContent).toBe(
+      `✓ ${kr.settings.fonts['nanum-myeongjo']}`,
+    );
+  });
+
+  it('FR-290 choosing a size stores it and sets data-reading-size', () => {
+    setup(<SettingsMenu />);
+    openSettings();
+    expect(group(kr.settings.size).getByRole('menuitemradio', { checked: true }).textContent).toBe(
+      `✓ ${kr.settings.sizes['16']}`,
+    );
+    fireEvent.click(group(kr.settings.size).getByRole('menuitemradio', { name: kr.settings.sizes['18'] }));
+    expect(localStorage.getItem('reading-size')).toBe('18');
+    expect(document.documentElement.dataset.readingSize).toBe('18');
   });
 
   it('FR-107, FR-108 choosing a mode stores it and sets data-theme', () => {
