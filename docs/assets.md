@@ -11,6 +11,11 @@ The pictures, the logo and the cursors are under the repository [LICENSE](../LIC
 | `public/scene/day.png` | 160×90 | 19,559 | Provided by the repository owner. | MIT |
 | `public/scene/night.png` | 160×90 | 17,408 | Provided by the repository owner. | MIT |
 | `public/logo.png` | 794×967, transparent background | 10,671 | Provided by the repository owner. Copied from `public/static/images/logo.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog). Source of the favicon (FR-169). | MIT |
+| `public/favicon.ico` | multi-size ICO | 2,704 | Copied from `public/static/favicons/favicon.ico` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog) (FR-169). | MIT |
+| `public/favicon-16x16.png` | 16×16 | 364 | Copied from `public/static/favicons/favicon-16x16.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog) (FR-169). | MIT |
+| `public/favicon-32x32.png` | 32×32 | 853 | Copied from `public/static/favicons/favicon-32x32.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog) (FR-169). | MIT |
+| `public/apple-touch-icon.png` | 180×180 | 7,393 | Copied from `public/static/favicons/apple-touch-icon.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog) (FR-169). | MIT |
+| `public/android-chrome-96x96.png` | 96×96 | 3,318 | Copied from `public/static/favicons/android-chrome-96x96.png` of [seren-wib/vercel-blog](https://github.com/seren-wib/vercel-blog) (FR-169). | MIT |
 
 ## Cursors
 
@@ -72,6 +77,11 @@ The DotGothic16 file covers this `unicode-range` (from the package `400.css`): `
 | `public/scene/day.png` | `c4ef88b129b0a91c96d38d46be35997dff0bbbe761830ee2a0ff3ab4bf44e169` |
 | `public/scene/night.png` | `935e37527159c9c811cd998f4d2b53ed249af0e935e9b534d6733d2316fd37f0` |
 | `public/logo.png` | `8e0c02b0a02fc5f52d8d7eb3fedcba58c168bb4286a346980b0099287d4520e6` |
+| `public/favicon.ico` | `067a46784d36a788ac3b6c7655b4c468f1e16a1d5eeac776e08e38b2ec846ba1` |
+| `public/favicon-16x16.png` | `2b8835a411b36f82c143983dbfea0be844ca61084afe3615041680ab6c12ac4a` |
+| `public/favicon-32x32.png` | `6714874b707d47703b1f7295b02a12125be334547ac434381127ea0d7834350f` |
+| `public/apple-touch-icon.png` | `971646be78665ff25f1a69923e9d6cef86d2e6ae83b944da0fa90e27d16fe3d3` |
+| `public/android-chrome-96x96.png` | `2c4a611a0aae94adbf4a73e1530ac0194b18558aeb9c33871350de331f53d264` |
 | `public/cursors/arrow.svg` | `355a3093f587e6b9551e9263e478f891639a72e46a14430f2e5444d5e196867a` |
 | `public/cursors/hand.svg` | `8d314ea2f0e9d74fa9dccfbca78087fa8fb7d336e2228d5e7eb336864293e56c` |
 | `public/cursors/hourglass.svg` | `b5f3cd02ab2dd998eaa5af4610e8346cf20bdf0be1e37ba542d1fad75a287af5` |

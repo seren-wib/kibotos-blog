@@ -12,7 +12,7 @@ ns=${BUILD_NAMESPACE:-kibotos-blog-build}
 app_ns=${APP_NAMESPACE:-kibotos-blog}
 argo_ns=${ARGO_NAMESPACE:-argocd}
 app=${ARGO_APP:-kibotos-blog}
-deploy=${BLOG_DEPLOYMENT:-kibotos-blog}
+deploy=${BLOG_DEPLOYMENT:-blog}
 name="blog-build-$(date -u +%Y%m%d%H%M%S)"
 
 kubectl -n "$ns" create job --from=cronjob/blog-build "$name"
