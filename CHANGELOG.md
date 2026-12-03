@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/seren-wib/kibotos-blog/compare/v1.1.0...v1.2.0) (2026-12-03)
+
+
+### Features
+
+* **playground:** visualize insertion sort and the ch7 searches ([e118593](https://github.com/seren-wib/kibotos-blog/commit/e118593a9047e6511c15bf34b9875712481a3716))
+* visualize insertion sort and searches in posts ([d66ff83](https://github.com/seren-wib/kibotos-blog/commit/d66ff8301c6a1ea446ffd9a9d38c5e0b3a4b0173))
+
 ## [1.1.0](https://github.com/seren-wib/kibotos-blog/compare/v1.0.0...v1.1.0) (2026-12-02)
 
 
