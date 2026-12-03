@@ -92,14 +92,28 @@ int main() {
  * Programs of the SortVisualizer post embed (FR-67). Each sorts the array that replaces `__INPUT__`
  * and prints the step trace the embed animates, one line per step:
  * `INIT v0 v1 ...` the input, `PHASE build|sort` a new stage, `CMP i j` compared a[i] and a[j],
- * `SWAP i j` swapped them, `SORTED i` a[i] is in its final place, `DONE v0 v1 ...` the result.
+ * `SWAP i j` swapped them, `SET i v` wrote v into a[i], `SORTED i` a[i] is in its final place,
+ * `DONE v0 v1 ...` the result. A search replaces `__TARGET__` too and prints `TARGET x`,
+ * `RANGE low high` (the candidates left), `CMP i i` (a[i] against x) and `RESULT index` (-1: not found).
  */
 export const SORT_LANGS = ['c', 'python', 'javascript'] as const;
 export type SortLang = (typeof SORT_LANGS)[number];
 
-export const sortPrograms: Record<'heap-sort', { name: string; code: Record<SortLang, string> }> = {
+type VisualizerProgram = {
+  name: string;
+  kind: 'sort' | 'search';
+  /** The input must be in ascending order. */
+  ascending: boolean;
+  start: { input: number[]; target?: number };
+  code: Record<SortLang, string>;
+};
+
+export const sortPrograms: Record<'heap-sort' | 'insertion-sort' | 'sequential-search' | 'sorted-sequential-search' | 'binary-search', VisualizerProgram> = {
   'heap-sort': {
     name: 'Heap Sort',
+    kind: 'sort',
+    ascending: false,
+    start: { input: [5, 2, 8, 1, 9, 3, 7, 4, 6] },
     code: {
       c: `#include <stdio.h>
 
@@ -227,6 +241,295 @@ for (let end = a.length - 1; end > 0; end--) {
 }
 console.log('SORTED', 0);
 console.log('DONE', ...a);
+`,
+    },
+  },
+  'insertion-sort': {
+    name: 'Insertion Sort',
+    kind: 'sort',
+    ascending: false,
+    start: { input: [5, 2, 8, 1, 9, 3, 7, 4, 6] },
+    code: {
+      c: `#include <stdio.h>
+
+static int a[] = {__INPUT__};
+static int n = sizeof a / sizeof a[0];
+
+static void print_array(const char *tag) {
+    printf("%s", tag);
+    for (int i = 0; i < n; i++) printf(" %d", a[i]);
+    printf("\\n");
+}
+
+int main(void) {
+    print_array("INIT");
+    for (int i = 1; i < n; i++) {
+        int key = a[i];
+        int j = i - 1;
+        printf("PHASE key = %d\\n", key);
+        while (j >= 0) {
+            printf("CMP %d %d\\n", j, j + 1);
+            if (a[j] <= key) break;
+            a[j + 1] = a[j];        /* shift right */
+            printf("SET %d %d\\n", j + 1, a[j]);
+            j--;
+        }
+        a[j + 1] = key;             /* insert */
+        printf("SET %d %d\\n", j + 1, key);
+    }
+    for (int i = 0; i < n; i++) printf("SORTED %d\\n", i);
+    print_array("DONE");
+    return 0;
+}
+`,
+      python: `a = [__INPUT__]
+print("INIT", *a)
+for i in range(1, len(a)):
+    key = a[i]
+    j = i - 1
+    print("PHASE key =", key)
+    while j >= 0:
+        print("CMP", j, j + 1)
+        if a[j] <= key:
+            break
+        a[j + 1] = a[j]  # shift right
+        print("SET", j + 1, a[j])
+        j -= 1
+    a[j + 1] = key  # insert
+    print("SET", j + 1, key)
+for i in range(len(a)):
+    print("SORTED", i)
+print("DONE", *a)
+`,
+      javascript: `const a = [__INPUT__];
+console.log('INIT', ...a);
+for (let i = 1; i < a.length; i++) {
+  const key = a[i];
+  let j = i - 1;
+  console.log('PHASE key =', key);
+  while (j >= 0) {
+    console.log('CMP', j, j + 1);
+    if (a[j] <= key) break;
+    a[j + 1] = a[j]; // shift right
+    console.log('SET', j + 1, a[j]);
+    j--;
+  }
+  a[j + 1] = key; // insert
+  console.log('SET', j + 1, key);
+}
+for (let i = 0; i < a.length; i++) console.log('SORTED', i);
+console.log('DONE', ...a);
+`,
+    },
+  },
+  'sequential-search': {
+    name: 'Sequential Search',
+    kind: 'search',
+    ascending: false,
+    start: { input: [5, 2, 8, 1, 9, 3, 7, 4, 6], target: 7 },
+    code: {
+      c: `#include <stdio.h>
+
+static int a[] = {__INPUT__};
+static int n = sizeof a / sizeof a[0];
+
+static void print_array(const char *tag) {
+    printf("%s", tag);
+    for (int i = 0; i < n; i++) printf(" %d", a[i]);
+    printf("\\n");
+}
+
+static int search(int x) {
+    for (int i = 0; i < n; i++) {
+        printf("RANGE %d %d\\n", i, n - 1);
+        printf("CMP %d %d\\n", i, i);
+        if (a[i] == x) return i;
+    }
+    return -1;
+}
+
+int main(void) {
+    int x = __TARGET__;
+    print_array("INIT");
+    printf("TARGET %d\\n", x);
+    printf("RESULT %d\\n", search(x));
+    return 0;
+}
+`,
+      python: `def search(a, x):
+    for i in range(len(a)):
+        print("RANGE", i, len(a) - 1)
+        print("CMP", i, i)
+        if a[i] == x:
+            return i
+    return -1
+
+
+a = [__INPUT__]
+x = __TARGET__
+print("INIT", *a)
+print("TARGET", x)
+print("RESULT", search(a, x))
+`,
+      javascript: `const a = [__INPUT__];
+const x = __TARGET__;
+
+function search() {
+  for (let i = 0; i < a.length; i++) {
+    console.log('RANGE', i, a.length - 1);
+    console.log('CMP', i, i);
+    if (a[i] === x) return i;
+  }
+  return -1;
+}
+
+console.log('INIT', ...a);
+console.log('TARGET', x);
+console.log('RESULT', search());
+`,
+    },
+  },
+  'sorted-sequential-search': {
+    name: 'Sequential Search (sorted)',
+    kind: 'search',
+    ascending: true,
+    start: { input: [1, 3, 6, 8, 9], target: 2 },
+    code: {
+      c: `#include <stdio.h>
+
+static int a[] = {__INPUT__};
+static int n = sizeof a / sizeof a[0];
+
+static void print_array(const char *tag) {
+    printf("%s", tag);
+    for (int i = 0; i < n; i++) printf(" %d", a[i]);
+    printf("\\n");
+}
+
+static int search(int x) {
+    for (int i = 0; i < n; i++) {
+        printf("RANGE %d %d\\n", i, n - 1);
+        printf("CMP %d %d\\n", i, i);
+        if (a[i] == x) return i;
+        if (a[i] > x) return -1;   /* the rest are larger */
+    }
+    return -1;
+}
+
+int main(void) {
+    int x = __TARGET__;
+    print_array("INIT");
+    printf("TARGET %d\\n", x);
+    printf("RESULT %d\\n", search(x));
+    return 0;
+}
+`,
+      python: `def search(a, x):
+    for i in range(len(a)):
+        print("RANGE", i, len(a) - 1)
+        print("CMP", i, i)
+        if a[i] == x:
+            return i
+        if a[i] > x:  # the rest are larger
+            return -1
+    return -1
+
+
+a = [__INPUT__]
+x = __TARGET__
+print("INIT", *a)
+print("TARGET", x)
+print("RESULT", search(a, x))
+`,
+      javascript: `const a = [__INPUT__];
+const x = __TARGET__;
+
+function search() {
+  for (let i = 0; i < a.length; i++) {
+    console.log('RANGE', i, a.length - 1);
+    console.log('CMP', i, i);
+    if (a[i] === x) return i;
+    if (a[i] > x) return -1; // the rest are larger
+  }
+  return -1;
+}
+
+console.log('INIT', ...a);
+console.log('TARGET', x);
+console.log('RESULT', search());
+`,
+    },
+  },
+  'binary-search': {
+    name: 'Binary Search',
+    kind: 'search',
+    ascending: true,
+    start: { input: [1, 3, 6, 8, 9], target: 2 },
+    code: {
+      c: `#include <stdio.h>
+
+static int a[] = {__INPUT__};
+static int n = sizeof a / sizeof a[0];
+
+static void print_array(const char *tag) {
+    printf("%s", tag);
+    for (int i = 0; i < n; i++) printf(" %d", a[i]);
+    printf("\\n");
+}
+
+static int search(int low, int high, int x) {
+    if (low > high) return -1;
+    int mid = (low + high) / 2;
+    printf("RANGE %d %d\\n", low, high);
+    printf("CMP %d %d\\n", mid, mid);
+    if (a[mid] == x) return mid;
+    if (x < a[mid]) return search(low, mid - 1, x);
+    return search(mid + 1, high, x);
+}
+
+int main(void) {
+    int x = __TARGET__;
+    print_array("INIT");
+    printf("TARGET %d\\n", x);
+    printf("RESULT %d\\n", search(0, n - 1, x));
+    return 0;
+}
+`,
+      python: `def search(a, low, high, x):
+    if low > high:
+        return -1
+    mid = (low + high) // 2
+    print("RANGE", low, high)
+    print("CMP", mid, mid)
+    if a[mid] == x:
+        return mid
+    if x < a[mid]:
+        return search(a, low, mid - 1, x)
+    return search(a, mid + 1, high, x)
+
+
+a = [__INPUT__]
+x = __TARGET__
+print("INIT", *a)
+print("TARGET", x)
+print("RESULT", search(a, 0, len(a) - 1, x))
+`,
+      javascript: `const a = [__INPUT__];
+const x = __TARGET__;
+
+function search(low, high) {
+  if (low > high) return -1;
+  const mid = Math.floor((low + high) / 2);
+  console.log('RANGE', low, high);
+  console.log('CMP', mid, mid);
+  if (a[mid] === x) return mid;
+  if (x < a[mid]) return search(low, mid - 1);
+  return search(mid + 1, high);
+}
+
+console.log('INIT', ...a);
+console.log('TARGET', x);
+console.log('RESULT', search(0, a.length - 1));
 `,
     },
   },

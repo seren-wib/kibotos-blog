@@ -8,28 +8,40 @@ import { useRun } from './useRun';
 import './playground.css';
 
 const FRAME_MS = 140;
-// The server and the first browser render draw the same bars; "new array" shuffles after that.
-const START = [5, 2, 8, 1, 9, 3, 7, 4, 6];
-const ALIASES: Record<string, SortAlgorithm> = { heap: 'heap-sort', 'heap-sort': 'heap-sort' };
+const ALIASES: Record<string, SortAlgorithm> = { heap: 'heap-sort' };
 
-const randomArray = () => Array.from({ length: 9 }, () => 1 + Math.floor(Math.random() * 20));
+const random = (max: number) => 1 + Math.floor(Math.random() * max);
 
-function barState(frame: Frame, k: number): string {
+/** A new array and, for a search, a target that is usually in it and sometimes not. */
+function randomData(id: SortAlgorithm) {
+  const { ascending, kind } = sortPrograms[id];
+  const input = Array.from({ length: 9 }, () => random(20));
+  if (ascending) input.sort((a, b) => a - b);
+  const target = kind === 'search' ? (Math.random() < 0.7 ? input[random(9) - 1] : random(20)) : 0;
+  return { input, target };
+}
+
+function barState(frame: Frame, k: number, search: boolean): string {
+  if (frame.found === k) return 'sorted';
+  if (frame.range && (k < frame.range[0] || k > frame.range[1])) return 'out';
   const h = frame.highlight;
   if (h && h.kind !== 'sorted' && (h.i === k || h.j === k)) return h.kind;
-  return frame.sorted[k] ? 'sorted' : 'heap';
+  return frame.sorted[k] ? 'sorted' : search ? 'range' : 'heap';
 }
 
 /**
  * Sort visualizer inside a post (FR-67, SDD 7.6): runs the algorithm's program in C (Compiler
  * Explorer), Python (Pyodide) or JavaScript on the same runners as the playground window, then
- * animates the printed step trace as bars. `algorithm` is `heap` or `heap-sort`.
+ * animates the printed step trace as bars. `algorithm` is a key of `sortPrograms`, or `heap`.
  */
 export function SortVisualizer({ algorithm = 'heap-sort' }: { algorithm?: string }) {
   const t = useDictionary().playground;
-  const id = ALIASES[algorithm] ?? 'heap-sort';
+  const id = ALIASES[algorithm] ?? (algorithm in sortPrograms ? (algorithm as SortAlgorithm) : 'heap-sort');
+  const { kind, start: initial } = sortPrograms[id];
+  const search = kind === 'search';
   const [lang, setLang] = useState<SortLang>('c');
-  const [input, setInput] = useState(START);
+  // The server and the first browser render draw the same bars; "new array" shuffles after that.
+  const [{ input, target }, setData] = useState({ input: initial.input, target: initial.target ?? 0 });
   const [trace, setTrace] = useState<Trace | null>(null);
   const [index, setIndex] = useState(0);
   const { state, run, clear, busy } = useRun();
@@ -48,24 +60,30 @@ export function SortVisualizer({ algorithm = 'heap-sort' }: { algorithm?: string
   const start = async () => {
     setTrace(null);
     setIndex(0);
-    const result = await run(lang, programFor(id, lang, input));
+    const result = await run(lang, programFor(id, lang, input, target));
     if (result) setTrace(parseTrace(result.stdout));
   };
-  const reset = (next: { lang?: SortLang; input?: number[] }) => {
+  const reset = (next: { lang?: SortLang; data?: { input: number[]; target: number } }) => {
     clear();
     setTrace(null);
     setIndex(0);
     if (next.lang) setLang(next.lang);
-    if (next.input) setInput(next.input);
+    if (next.data) setData(next.data);
   };
 
   const phase = frame.phase === 'build' || frame.phase === 'sort' ? t.phases[frame.phase] : frame.phase;
+  // [bar colour, label]
+  const legend = search
+    ? ([['range', 'range'], ['compare', 'compare'], ['sorted', 'found'], ['out', 'out']] as const)
+    : id === 'heap-sort'
+      ? ([['heap', 'heap'], ['compare', 'compare'], ['swap', 'swap'], ['sorted', 'sorted']] as const)
+      : ([['heap', 'array'], ['compare', 'compare'], ['swap', 'shift'], ['sorted', 'sorted']] as const);
   const failed = state.status === 'error' || (state.status === 'done' && state.result.stderr);
 
   return (
     <div className="sort-visualizer">
       <div className="embed-title">
-        {t.sortTitle} · {sortPrograms[id].name}
+        {search ? t.searchTitle : t.sortTitle} · {sortPrograms[id].name}
       </div>
       <div className="embed-body">
         <div className="playground-bar">
@@ -80,7 +98,7 @@ export function SortVisualizer({ algorithm = 'heap-sort' }: { algorithm?: string
             <button type="button" className="playground-button" disabled={busy} onClick={() => void start()}>
               {t.run}
             </button>
-            <button type="button" className="playground-button" disabled={busy} onClick={() => reset({ input: randomArray() })}>
+            <button type="button" className="playground-button" disabled={busy} onClick={() => reset({ data: randomData(id) })}>
               {t.shuffle}
             </button>
           </div>
@@ -88,18 +106,20 @@ export function SortVisualizer({ algorithm = 'heap-sort' }: { algorithm?: string
         {lang === 'c' && <p className="playground-notice">{t.notice}</p>}
         <div className="sort-bars" data-frame={index} aria-hidden="true">
           {frame.values.map((v, k) => (
-            <span key={k} data-bar={barState(frame, k)} style={{ height: `${(v / max) * 100}%` }}>
+            <span key={k} data-bar={barState(frame, k, search)} style={{ height: `${(v / max) * 100}%` }}>
               {v}
             </span>
           ))}
         </div>
         <p className="sort-caption" aria-live="polite">
+          {search && `x = ${target} · `}
           {frames.length > 0 ? `${t.step(index + 1, frames.length)}${phase ? ` · ${phase}` : ''}` : frame.values.join(' ')}
+          {trace && trace.found !== null && index === frames.length - 1 && ` · return ${trace.found}`}
         </p>
         <ul className="sort-legend">
-          {(['heap', 'compare', 'swap', 'sorted'] as const).map((k) => (
+          {legend.map(([k, label]) => (
             <li key={k} data-legend={k}>
-              {t.legend[k]}
+              {t.legend[label]}
             </li>
           ))}
         </ul>
@@ -117,7 +137,7 @@ export function SortVisualizer({ algorithm = 'heap-sort' }: { algorithm?: string
         )}
         <details className="sort-code">
           <summary>{t.code}</summary>
-          <pre>{programFor(id, lang, input)}</pre>
+          <pre>{programFor(id, lang, input, target)}</pre>
         </details>
       </div>
     </div>

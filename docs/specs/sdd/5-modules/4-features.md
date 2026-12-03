@@ -156,7 +156,7 @@
 ##### parseTrace (2026-11-30 추가)
 
 - 시그니처: `parseTrace(stdout: string): Trace` (`trace.ts`)
-- 반환·예외: `SortVisualizer` 프로그램이 찍은 단계(`INIT`, `PHASE`, `CMP`, `SWAP`, `SORTED`, `DONE`)를 다시 돌린 화면 프레임과 문제 목록 (`noInit`, `range`, `noDone`, `mismatch`, `unsorted`).
+- 반환·예외: `SortVisualizer` 프로그램이 찍은 단계(`INIT`, `PHASE`, `CMP`, `SWAP`, `SET`, `SORTED`, `DONE`, 탐색은 `TARGET`, `RANGE`, `RESULT`)를 다시 돌린 화면 프레임과 문제 목록 (`noInit`, `range`, `noDone`, `mismatch`, `unsorted`, `wrongResult`).
 - 요구사항: FR-67 (Claude Opus 5.5 결정, 2026-11-30)
 
 | 컴포넌트 | 책임 | 요구사항 |

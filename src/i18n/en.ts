@@ -174,10 +174,11 @@ export const en: Dictionary = {
     htmlResult: 'HTML result',
     sqlTitle: 'SQL practice',
     sortTitle: 'Sort visualizer',
+    searchTitle: 'Search visualizer',
     shuffle: 'New array',
     step: (n, total) => `Step ${n} of ${total}`,
     phases: { build: 'Build the max-heap', sort: 'Move the max to the end' },
-    legend: { heap: 'Heap', compare: 'Compare', swap: 'Swap', sorted: 'In place' },
+    legend: { heap: 'Heap', compare: 'Compare', swap: 'Swap', sorted: 'In place', array: 'Array', shift: 'Shift', range: 'Candidate', found: 'Found', out: 'Excluded' },
     code: 'Code',
     problems: {
       noInit: 'The program printed no INIT line, so there is nothing to draw',
@@ -185,6 +186,7 @@ export const en: Dictionary = {
       noDone: 'The program ended without a DONE line',
       mismatch: 'DONE does not match the array rebuilt from the SWAP steps',
       unsorted: 'DONE is not in ascending order',
+      wrongResult: 'RESULT does not match where the target is in the array',
     },
   },
   rss: {
