@@ -61,7 +61,7 @@ type Runner = (code: string, signal: AbortSignal) => Promise<RunResult>;
   - SQL도 Python처럼 Web Worker에서 돈다. 10초 제한에 걸리면 worker를 끝내고 다음 실행이 새로 띄운다. 메인 스레드에서 돌리면 끝나지 않는 재귀 CTE를 멈출 수 없다.
   - JavaScript는 `srcdoc`에 코드를 inline module script로 넣는다. `srcdoc`은 페이지 CSP를 물려받고 CSP에 `'unsafe-eval'`이 없어서 `eval`, `new Function`을 쓸 수 없다. HTML 결과 `iframe`은 `sandbox="allow-scripts"`이다 (`allow-same-origin` 없이 opaque origin).
   - 언어를 바꿀 때 주소는 `history.replaceState`로 바꾸고 창 상태의 path도 `open` action으로 같이 바꾼다. 그래서 뒤로 가기가 그 창을 닫는다 (FR-34).
-  - `SortVisualizer`는 C, Python, JavaScript 셋으로 돈다. `algorithm`은 `heap-sort`이고 `heap`도 받는다. `SqlPlayground`는 옛 글의 `lang` prop을 무시하고 셸의 언어를 쓴다.
+  - `SortVisualizer`는 C, Python, JavaScript 셋으로 돈다. `algorithm`은 `heap-sort`(`heap`도 받는다), `insertion-sort`, `sequential-search`, `sorted-sequential-search`, `binary-search`이다 (2026-12-03 변경. 이전에는 `heap-sort` 하나였다). `SqlPlayground`는 옛 글의 `lang` prop을 무시하고 셸의 언어를 쓴다.
 
 #### 4.6.5 시퀀스
 

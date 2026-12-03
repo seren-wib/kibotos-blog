@@ -161,13 +161,14 @@ export type Dictionary = {
     htmlResult: string;
     sqlTitle: string;
     sortTitle: string;
+    searchTitle: string;
     shuffle: string;
     step: (n: number, total: number) => string;
     phases: { build: string; sort: string };
-    legend: { heap: string; compare: string; swap: string; sorted: string };
+    legend: { heap: string; compare: string; swap: string; sorted: string; array: string; shift: string; range: string; found: string; out: string };
     /** The program shown under the sort visualizer, and why its trace cannot be drawn. */
     code: string;
-    problems: { noInit: string; range: string; noDone: string; mismatch: string; unsorted: string };
+    problems: { noInit: string; range: string; noDone: string; mismatch: string; unsorted: string; wrongResult: string };
   };
   /** The RSS window (SDD 7.9). `all` names a full feed by its language, `tag` a tag feed. */
   rss: {

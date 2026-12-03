@@ -170,10 +170,11 @@ export const kr: Dictionary = {
     htmlResult: 'HTML 결과',
     sqlTitle: 'SQL 실습',
     sortTitle: '정렬 시각화',
+    searchTitle: '탐색 시각화',
     shuffle: '새 배열',
     step: (n, total) => `${n} / ${total} 단계`,
     phases: { build: '최대 힙 만들기', sort: '가장 큰 값을 끝으로' },
-    legend: { heap: '힙', compare: '비교', swap: '교환', sorted: '제자리' },
+    legend: { heap: '힙', compare: '비교', swap: '교환', sorted: '제자리', array: '배열', shift: '이동', range: '후보', found: '찾음', out: '제외' },
     code: '코드',
     problems: {
       noInit: 'INIT 줄이 없어서 그릴 것이 없어요',
@@ -181,6 +182,7 @@ export const kr: Dictionary = {
       noDone: 'DONE 줄 없이 끝났어요',
       mismatch: 'DONE이 SWAP 단계로 만든 배열과 달라요',
       unsorted: 'DONE이 오름차순이 아니에요',
+      wrongResult: 'RESULT가 배열에서 찾을 값의 위치와 달라요',
     },
   },
   rss: {

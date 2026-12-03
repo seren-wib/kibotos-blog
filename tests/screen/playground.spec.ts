@@ -215,7 +215,7 @@ test('FR-67 SortVisualizer and SqlPlayground render inside a post and run', asyn
   await sql.getByRole('button', { name: '실행' }).click();
   await expect(sql.locator('.playground-output')).toContainText('level | posts', { timeout: 30_000 });
 
-  const sort = page.locator('.sort-visualizer');
+  const sort = page.locator('.sort-visualizer').first();
   await expect(sort).toBeVisible();
   await sort.getByRole('button', { name: 'JavaScript', exact: true }).click();
   await sort.getByRole('button', { name: '실행' }).click();
@@ -224,4 +224,21 @@ test('FR-67 SortVisualizer and SqlPlayground render inside a post and run', asyn
   await expect(sort.locator('[data-frame]')).toHaveAttribute('data-frame', /^[1-9]/, { timeout: 15_000 });
   await sql.scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/post-embeds-kr.png' });
+});
+
+test('FR-67 insertion sort and the searches run in JavaScript and Python inside a post', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('/kr/blog/cs-fundamentals/data-structures/ch10-heap/');
+  const embeds = page.locator('.sort-visualizer');
+  await expect(embeds).toHaveCount(5);
+  for (let n = 1; n < 5; n++) {
+    const embed = embeds.nth(n);
+    // C goes to Compiler Explorer, so the test leaves it out (NFR-12).
+    for (const lang of ['JavaScript', 'Python']) {
+      await embed.getByRole('button', { name: lang, exact: true }).click();
+      await embed.getByRole('button', { name: '실행' }).click();
+      await expect(embed.locator('[data-frame]'), `${n} ${lang}`).toHaveAttribute('data-frame', /^[1-9]/, { timeout: 60_000 });
+      await expect(embed.locator('.sort-problems'), `${n} ${lang}`).toHaveCount(0);
+    }
+  }
 });
