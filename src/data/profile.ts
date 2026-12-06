@@ -30,7 +30,6 @@ export const profile: Record<Locale, Profile> = {
     intro: [
       '충북대학교 소프트웨어학부 3학년이에요. 요즘은 직접 구성한 인프라에서 서비스를 운영하는 일과, 반복 작업을 AI 에이전트가 맡는 작업 흐름을 만드는 데 관심이 많아요.',
       '만든 것과 기여한 오픈소스, 그리고 만든 과정은 이 블로그에 정리해 두었어요.',
-      '2027년 9월까지 학교 홍보대사로 활동해요. 2027년 7월부터 백엔드·AI 인턴, 2028년 2월 졸업 후 신입 포지션을 찾고 있어요.',
       'AI 에이전트 세팅, 자동화 스크립트, 개발 환경 구성 같은 원격 파트타임 일도 받아요. LinkedIn이나 이메일로 연락 주세요.',
     ],
     interests: [
@@ -50,7 +49,6 @@ export const profile: Record<Locale, Profile> = {
     intro: [
       "I'm a third-year Software major at Chungbuk National University in Korea. Lately I'm into running services on infrastructure I set up myself, and building workflows where AI agents take over repetitive work.",
       "What I've built and contributed to, and how I built it, is on this blog, in Korean and English.",
-      "I'm a student ambassador for my university until September 2027. From July 2027 I'm open to backend and AI internships, and to new-grad roles after I graduate in February 2028.",
       'I also take remote part-time work: AI agent setup, automation scripts and dev environments. Reach me on LinkedIn or by email.',
     ],
     interests: [
