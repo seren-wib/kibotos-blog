@@ -195,6 +195,7 @@ export type Dictionary = {
     linkedin: string;
     email: string;
     rss: string;
+    portfolio: string;
   };
   /** The notices window, tray bell and bubble (SDD 4.10.3, 4.10.4). */
   notices: {

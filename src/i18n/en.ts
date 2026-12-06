@@ -212,6 +212,7 @@ export const en: Dictionary = {
     linkedin: 'LinkedIn',
     email: 'Email',
     rss: 'RSS',
+    portfolio: 'Portfolio',
   },
   notices: {
     bell: 'Notices',

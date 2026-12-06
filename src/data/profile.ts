@@ -11,14 +11,16 @@ export type Profile = {
   intro: string[];
   interests: { title: string; text: string }[];
   skills: string[];
-  /** Contact tab links (FR-96). `email` is the bare address; `rss` is this language's full feed. */
-  contact: { github: string; linkedin: string; email: string; rss: string };
+  /** Contact tab links (FR-96). `email` is the bare address; `rss` is this language's full feed; `portfolio` is a path on this site. */
+  contact: { github: string; linkedin: string; email: string; rss: string; portfolio: string };
 };
 
 const LINKS = {
   github: 'https://github.com/seren-wib',
   linkedin: 'https://www.linkedin.com/in/seren-wib/',
   email: 'smeteor0213@gmail.com',
+  // Only a Korean portfolio post exists, so both languages point to it.
+  portfolio: '/kr/blog/portfolio/projects/portfolio/',
 };
 
 const SKILLS = ['AI Agents', 'Back-End Web Development', 'Cloud Computing', 'DevOps'];

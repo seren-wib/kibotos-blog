@@ -10,7 +10,7 @@ type Tab = (typeof TABS)[number];
 /**
  * Profile window (SDD 4.6.3, 7.10): a tab dialog of four tabs. Only the chosen tab's panel is
  * drawn (FR-95). The tabs are `button`s in a `tablist`; the arrow keys move between them (NFR-14).
- * The contact tab links GitHub, LinkedIn, email and this language's full feed (FR-96).
+ * The contact tab links GitHub, LinkedIn, email, this language's full feed and the portfolio (FR-96).
  */
 export function ProfileWindow() {
   const { locale } = useShellData();
@@ -35,6 +35,7 @@ export function ProfileWindow() {
     { key: 'linkedin', label: t.linkedin, href: p.contact.linkedin, text: p.contact.linkedin.replace(/^https:\/\//, '') },
     { key: 'email', label: t.email, href: `mailto:${p.contact.email}`, text: p.contact.email },
     { key: 'rss', label: t.rss, href: p.contact.rss, text: p.contact.rss },
+    { key: 'portfolio', label: t.portfolio, href: p.contact.portfolio, text: p.contact.portfolio },
   ];
 
   return (
