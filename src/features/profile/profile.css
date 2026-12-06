@@ -45,8 +45,7 @@
 .profile-tabrow {
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 2px;
   margin-bottom: calc(-1 * var(--list-gap));
 }
 .profile-tabs {
@@ -54,11 +53,12 @@
   gap: 2px;
 }
 .profile-portfolio {
-  align-self: center;
-  padding: 0 4px;
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
-.profile-tabs [role='tab'] {
+.profile-tabs [role='tab'],
+.profile-portfolio {
   position: relative;
   height: var(--list-row);
   padding: 0 12px;
