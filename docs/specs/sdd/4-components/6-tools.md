@@ -26,7 +26,7 @@
 - 처리: 탭 네 개 중 고른 탭의 내용만 그린다 (FR-95). 탭은 `role="tablist"`와 `button`이다 (NFR-14). 왼쪽·오른쪽 화살표, Home, End로 탭을 옮긴다. 탭 위에 로고(`public/logo.png`), 이름(GitHub ID), 한 줄 소속을 그린다 (Claude 결정, 2026-11-30).
 - 내용 출처: 옛 블로그의 작성자 페이지(`data/authors`, seren-wib/profile-sync가 쓴다)의 공개 내용을 옮긴다. 이름은 실명 대신 GitHub ID를 쓰고, 방문자에게 보이는 글자이므로 "노트북"은 쓰지 않는다 (DR-9) (Claude 결정, 2026-11-30).
 - `src/data/profile.ts`는 한국어 내용이 들어 있어 `scripts/check-strings.ts`의 검사 제외 목록에 한 줄로 들어간다. 글과 같은 콘텐츠이지 화면 문자열이 아니다 (NFR-32, 4.2) (Claude 결정, 2026-11-30).
-- 응답: 연락 탭은 GitHub, LinkedIn, 이메일, RSS, 포트폴리오 링크 다섯 개다 (FR-96). 이메일은 `mailto:`, RSS는 그 언어의 전체 피드 주소(`/feed.xml`, `/en/feed.xml`)다 (Claude 결정, 2026-11-30). 포트폴리오는 두 언어 모두 한국어 글 `/kr/blog/portfolio/projects/portfolio/`를 가리킨다. 영어 글이 아직 없다 (Claude 결정, 2026-12-06).
+- 응답: 연락 탭은 GitHub, LinkedIn, 이메일, RSS, 포트폴리오 링크 다섯 개다 (FR-96). 이메일은 `mailto:`, RSS는 그 언어의 전체 피드 주소(`/feed.xml`, `/en/feed.xml`)다 (Claude 결정, 2026-11-30). 포트폴리오는 두 언어 모두 한국어 글 `/kr/blog/portfolio/projects/portfolio/`를 가리킨다. 영어 글이 아직 없다 (Claude 결정, 2026-12-06). 같은 링크가 탭 줄 끝에도 탭과 같은 모양으로 있다. 연락 탭까지 눌러야 보이면 방문자가 못 찾아서(유성 지시, 2026-12-06), `tablist` 밖에 둔 `<a>`로 그려 탭 수(FR-95)는 그대로 넷이다 (Claude 결정, 2026-12-07).
 - 오류: 해당 없음.
 - 프로필 내용은 콘텐츠 폴더가 아니라 레포에 둔다. 글과 달리 형식이 정해진 짧은 데이터이고 화면 구조(탭)와 같이 바뀐다.
 

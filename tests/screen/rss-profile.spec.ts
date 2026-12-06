@@ -61,6 +61,15 @@ test('FR-101, FR-95 entering /kr/about/ opens the profile window and a tab shows
   await expect(profile.getByRole('tabpanel')).toContainText('DevOps');
 });
 
+test('FR-96 the tab row shows the portfolio link before any tab is clicked', async ({ page }) => {
+  await page.goto('/kr/about/');
+  const profile = win(page, 'profile');
+  const link = profile.getByRole('link', { name: '포트폴리오' }).first();
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', '/kr/blog/portfolio/projects/portfolio/');
+  await page.screenshot({ path: 'test-results/profile-window-kr-portfolio.png' });
+});
+
 test('FR-96 the contact tab links GitHub, LinkedIn, email, RSS and the portfolio', async ({ page }) => {
   await page.goto('/en/about/');
   const profile = win(page, 'profile');
