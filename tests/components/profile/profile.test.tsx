@@ -65,6 +65,21 @@ describe('ProfileWindow', () => {
     expect(profile.en.contact.portfolio).toBe('/kr/blog/portfolio/projects/portfolio/');
   });
 
+  it('FR-96 the tab row links the portfolio on every tab, outside the tablist', () => {
+    setup(<ProfileWindow />, shellData(), '/kr/about/');
+    const link = screen.getByRole('link', { name: kr.profile.portfolio });
+    expect(link.getAttribute('href')).toBe(profile.kr.contact.portfolio);
+    expect(within(screen.getByRole('tablist')).queryByRole('link')).toBeNull();
+    expect(within(panel()).queryByRole('link')).toBeNull();
+    fireEvent.click(tab(kr.profile.skills));
+    expect(screen.getByRole('link', { name: kr.profile.portfolio })).toBe(link);
+  });
+
+  it('FR-96 the English tab row names the portfolio link in English', () => {
+    setup(<ProfileWindow />, shellData({ locale: 'en' }), '/en/about/');
+    expect(screen.getByRole('link', { name: en.profile.portfolio }).getAttribute('href')).toBe(profile.en.contact.portfolio);
+  });
+
   it('FR-95 the English window draws the English profile', () => {
     setup(<ProfileWindow />, shellData({ locale: 'en' }), '/en/about/');
     expect(tab(en.profile.intro).getAttribute('aria-selected')).toBe('true');
