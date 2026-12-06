@@ -10,6 +10,7 @@ type Tab = (typeof TABS)[number];
 /**
  * Profile window (SDD 4.6.3, 7.10): a tab dialog of four tabs. Only the chosen tab's panel is
  * drawn (FR-95). The tabs are `button`s in a `tablist`; the arrow keys move between them (NFR-14).
+ * A link to the portfolio sits in the tab row, outside the `tablist`, so every tab shows it and the window keeps four tabs (FR-96).
  * The contact tab links GitHub, LinkedIn, email, this language's full feed and the portfolio (FR-96).
  */
 export function ProfileWindow() {
@@ -50,25 +51,30 @@ export function ProfileWindow() {
           <p className="profile-role">{p.role}</p>
         </div>
       </header>
-      <div className="profile-tabs" role="tablist" aria-label={t.tabs}>
-        {TABS.map((key) => (
-          <button
-            key={key}
-            ref={(el) => {
-              buttons.current[key] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`${id}-${key}`}
-            aria-selected={tab === key}
-            aria-controls={`${id}-panel`}
-            tabIndex={tab === key ? 0 : -1}
-            onClick={() => setTab(key)}
-            onKeyDown={onKeyDown}
-          >
-            {t[key]}
-          </button>
-        ))}
+      <div className="profile-tabrow">
+        <div className="profile-tabs" role="tablist" aria-label={t.tabs}>
+          {TABS.map((key) => (
+            <button
+              key={key}
+              ref={(el) => {
+                buttons.current[key] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-${key}`}
+              aria-selected={tab === key}
+              aria-controls={`${id}-panel`}
+              tabIndex={tab === key ? 0 : -1}
+              onClick={() => setTab(key)}
+              onKeyDown={onKeyDown}
+            >
+              {t[key]}
+            </button>
+          ))}
+        </div>
+        <a className="profile-portfolio" href={p.contact.portfolio}>
+          {t.portfolio}
+        </a>
       </div>
       <div className="profile-panel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} tabIndex={0}>
         {tab === 'intro' && p.intro.map((text) => <p key={text}>{text}</p>)}

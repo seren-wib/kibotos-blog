@@ -42,10 +42,21 @@
   color: var(--ink-sub);
 }
 
+.profile-tabrow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: calc(-1 * var(--list-gap));
+}
 .profile-tabs {
   display: flex;
   gap: 2px;
-  margin-bottom: calc(-1 * var(--list-gap));
+}
+.profile-portfolio {
+  align-self: center;
+  padding: 0 4px;
+  color: var(--ink);
 }
 .profile-tabs [role='tab'] {
   position: relative;
