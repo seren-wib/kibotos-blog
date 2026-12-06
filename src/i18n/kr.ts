@@ -208,6 +208,7 @@ export const kr: Dictionary = {
     linkedin: 'LinkedIn',
     email: '이메일',
     rss: 'RSS',
+    portfolio: '포트폴리오',
   },
   notices: {
     bell: '공지사항',

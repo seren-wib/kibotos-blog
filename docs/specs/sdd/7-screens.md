@@ -348,7 +348,7 @@ giscus iframe. 스크롤이 이 자리에 닿을 때 불러온다. 테마는 화
 
 #### 7.10.2 SCR-10-02 연락 탭 (FR-96)
 
-GitHub, LinkedIn, 이메일, RSS 링크가 있다.
+GitHub, LinkedIn, 이메일, RSS, 포트폴리오 링크가 있다.
 
 ### 7.11 SCR-11 플레이그라운드 창 (FR-97 ~ FR-100, FR-159, FR-161)
 

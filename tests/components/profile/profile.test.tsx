@@ -48,7 +48,7 @@ describe('ProfileWindow', () => {
     expect(tab(kr.profile.contact).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('FR-96 the contact tab has the GitHub, LinkedIn, email and RSS links of the profile data', () => {
+  it('FR-96 the contact tab has the GitHub, LinkedIn, email, RSS and portfolio links of the profile data', () => {
     setup(<ProfileWindow />, shellData(), '/kr/about/');
     fireEvent.click(tab(kr.profile.contact));
     const links = within(panel()).getAllByRole('link');
@@ -57,9 +57,12 @@ describe('ProfileWindow', () => {
       profile.kr.contact.linkedin,
       `mailto:${profile.kr.contact.email}`,
       profile.kr.contact.rss,
+      profile.kr.contact.portfolio,
     ]);
     expect(profile.kr.contact.rss).toBe('/feed.xml');
     expect(profile.en.contact.rss).toBe('/en/feed.xml');
+    expect(profile.kr.contact.portfolio).toBe('/kr/blog/portfolio/projects/portfolio/');
+    expect(profile.en.contact.portfolio).toBe('/kr/blog/portfolio/projects/portfolio/');
   });
 
   it('FR-95 the English window draws the English profile', () => {

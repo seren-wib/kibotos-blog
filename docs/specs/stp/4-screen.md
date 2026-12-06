@@ -89,7 +89,7 @@
 | `FR-92 RssWindow lists the full feeds of both locales and the tag feeds of the current one` | FR-92 | 목록의 주소가 준 피드 주소와 같다. 그 주소가 200인지는 3절(FR-126, FR-127)이 본다 |
 | `FR-94 RssWindow previews the recent items of the chosen feed` | FR-94 | 미리보기의 글이 가짜 피드의 최근 항목과 같다 |
 | `FR-95 ProfileWindow shows only the content of the chosen tab` | FR-95 | 탭 네 개가 있고 누른 탭의 내용만 보인다 |
-| `FR-96 the contact tab links GitHub, LinkedIn, email and RSS` | FR-96 | 링크 네 개가 있고 주소가 설정값과 같다 |
+| `FR-96 the contact tab links GitHub, LinkedIn, email, RSS and the portfolio` | FR-96 | 링크 다섯 개가 있고 주소가 설정값과 같다 |
 | `FR-97 PlaygroundWindow offers six languages and swaps the example code` | FR-97 | 언어 목록이 6개이고, 언어를 바꾸면 편집기 예시 코드가 그 언어 것이다 |
 | `FR-99 reset restores the example code` | FR-99 | 코드를 고친 뒤 초기화하면 예시 코드와 같다 |
 | `FR-161 the Compiler Explorer notice shows for C and not for Python` | FR-161 | C를 고르면 안내 문구가 보이고 Python을 고르면 보이지 않는다 |
