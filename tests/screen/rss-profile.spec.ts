@@ -61,16 +61,17 @@ test('FR-101, FR-95 entering /kr/about/ opens the profile window and a tab shows
   await expect(profile.getByRole('tabpanel')).toContainText('DevOps');
 });
 
-test('FR-96 the contact tab links GitHub, LinkedIn, email and RSS', async ({ page }) => {
+test('FR-96 the contact tab links GitHub, LinkedIn, email, RSS and the portfolio', async ({ page }) => {
   await page.goto('/en/about/');
   const profile = win(page, 'profile');
   await profile.getByRole('tab', { name: 'Contact' }).click();
   const hrefs = await profile.getByRole('tabpanel').getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toHaveLength(4);
+  expect(hrefs).toHaveLength(5);
   expect(hrefs[0]).toMatch(/^https:\/\/github\.com\//);
   expect(hrefs[1]).toMatch(/^https:\/\/www\.linkedin\.com\//);
   expect(hrefs[2]).toMatch(/^mailto:/);
   expect(hrefs[3]).toBe('/en/feed.xml');
+  expect(hrefs[4]).toBe('/kr/blog/portfolio/projects/portfolio/');
   await page.screenshot({ path: 'test-results/profile-window-en-contact.png' });
 });
 
