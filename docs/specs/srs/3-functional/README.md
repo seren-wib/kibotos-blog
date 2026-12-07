@@ -5,7 +5,7 @@ FR 하나에 기능 하나를 적는다. 검증은 테스트가 확인하는 관
 | 파일 | 영역 | ID 범위 |
 | --- | --- | --- |
 | [1-shell.md](1-shell.md) | 셸 (상단바, 아이콘, 작업 표시줄, 시작 메뉴, 바탕 장면, 커서) | FR-1 ~ FR-20, FR-150, FR-176 ~ FR-185 |
-| [2-windows.md](2-windows.md) | 창 관리자 | FR-21 ~ FR-35, FR-151 ~ FR-152 |
+| [2-windows.md](2-windows.md) | 창 관리자 | FR-21 ~ FR-35, FR-151 ~ FR-152, FR-292 |
 | [3-posts.md](3-posts.md) | 글 찾기와 읽기 | FR-36 ~ FR-73, FR-153 ~ FR-157, FR-173 ~ FR-174, FR-186 ~ FR-187 |
 | [4-glossary.md](4-glossary.md) | 용어사전 | FR-74 ~ FR-81 |
 | [5-search.md](5-search.md) | 검색 | FR-82 ~ FR-91 |

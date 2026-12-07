@@ -144,6 +144,8 @@
 | `FR-22 dragging the title bar moves the window` | FR-22 | (100, 50)만큼 끌면 창 위치가 같은 만큼 바뀐다 |
 | `FR-24 maximize fills the area between top bar and taskbar` | FR-24 | 창 크기가 바탕화면 영역과 같다 |
 | `FR-25 maximize again restores position and size` | FR-25 | 최대화 전 위치·크기와 같다 |
+| `FR-292 a maximized post window covers the top bar and taskbar at desktop width` | FR-292 | 폭 1280에서 글 주소로 들어오면 상단바와 작업 표시줄이 숨고 글 창의 상자가 viewport(0, 0, 1280, 800)와 같다. 복원하면 두 막대가 보이고, 다시 최대화한 뒤 최소화해도 두 막대가 보인다 (2026-12-07 추가) |
+| `FR-292 the bars stay at phone width` | FR-292 | 폭 390에서 글 주소로 들어오면 상단바와 작업 표시줄이 보인다 (2026-12-07 추가) |
 | `FR-29 home opens with three windows` | FR-29 | 홈 첫 화면에 창이 3개이고 이름이 목록과 같다 |
 | `FR-30 home opens with no window at width 390` | FR-30 | 보이는 창이 0개다 |
 | `FR-31 windows open maximized at width 390` | FR-31 | 연 창의 크기가 바탕화면 영역과 같다 |
