@@ -55,6 +55,10 @@ test('FR-64 math shows once: the MathML copy is hidden and the HTML copy is draw
 });
 
 test('FR-60, FR-61 a contents click scrolls the window and the section read is highlighted', async ({ page }) => {
+  // The short fixture post must scroll far enough to bring its last heading into the reading band.
+  // A maximized post window fills the viewport (FR-292), so keep the window body as tall as it was
+  // between the bars of a 1280x720 viewport.
+  await page.setViewportSize({ width: 1280, height: 652 });
   await page.goto(BASICS);
   const toc = page.getByRole('navigation', { name: '목차' });
   await toc.getByRole('link', { name: '2. branch' }).click();
@@ -124,6 +128,9 @@ const style = (loc: import('@playwright/test').Locator, prop: 'fontFamily' | 'fo
   loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
 const pick = async (page: import('@playwright/test').Page, item: string) => {
   const menu = page.getByRole('menu', { name: '설정' });
+  // A maximized post window covers the top bar (FR-292); restore it to reach the Settings button.
+  const restore = windows(page).first().getByRole('button', { name: '이전 크기로' });
+  if (await restore.isVisible()) await restore.click();
   if (!(await menu.isVisible())) await page.getByRole('button', { name: '설정' }).click();
   await menu.getByRole('menuitemradio', { name: item, exact: true }).click();
 };
@@ -199,4 +206,33 @@ test('NFR-46 a post in the default font requests no other reading font', async (
   await page.evaluate(() => document.fonts.ready);
   expect(fonts.filter((u) => u.includes('noto-sans-kr')).length).toBeGreaterThan(0);
   expect(fonts.filter((u) => /ibm-plex-sans-kr|nanum-gothic|nanum-myeongjo/.test(u))).toEqual([]);
+});
+
+// STP 4.2, FR-292: a maximized post window in front covers the top bar and taskbar at desktop width.
+test('FR-292 a maximized post window covers the top bar and taskbar at desktop width', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${BASE}/ch2-list/`);
+  const w = windows(page).first();
+  await expect(w).toHaveAttribute('data-maximized', 'true');
+  await expect(page.locator('.top-bar')).toBeHidden();
+  await expect(page.locator('.taskbar')).toBeHidden();
+  expect(await w.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 800 });
+
+  await w.getByRole('button', { name: '이전 크기로' }).click();
+  await expect(page.locator('.top-bar')).toBeVisible();
+  await expect(page.locator('.taskbar')).toBeVisible();
+
+  await w.getByRole('button', { name: '최대화' }).click();
+  await expect(page.locator('.taskbar')).toBeHidden();
+  await w.getByRole('button', { name: '최소화' }).click();
+  await expect(page.locator('.top-bar')).toBeVisible();
+  await expect(page.locator('.taskbar')).toBeVisible();
+});
+
+test('FR-292 the bars stay at phone width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/ch2-list/`);
+  await expect(windows(page).first()).toHaveAttribute('data-maximized', 'true');
+  await expect(page.locator('.top-bar')).toBeVisible();
+  await expect(page.locator('.taskbar')).toBeVisible();
 });

@@ -7,7 +7,7 @@ Drive 폴더: 내 드라이브/projects-docs/kibotos-blog
 | 문서 | 폴더 | Google Docs | ID 범위 |
 | --- | --- | --- | --- |
 | 프로젝트 계획서 (SPMP) | [spmp/](spmp/README.md) | [Docs](https://docs.google.com/document/d/1m9eR4DhTkcXC1gjzsPs-suaxfHR0Sb60t4S62uwZ-is/edit) | |
-| 요구사항 명세서 (SRS) | [srs/](srs/README.md) | [Docs](https://docs.google.com/document/d/1D5EEoFr6ZUjY8jRJk0_8EtbeXLbSW8P_okpRbuqF598/edit) | DR-1 ~ DR-17, FR-1 ~ FR-291, NFR-1 ~ NFR-46, UC-1 ~ UC-15 (2026-12-02 변경. 이전에는 FR-287, NFR-45까지. 2026-11-30 변경. 그 전에는 FR-271, NFR-38까지. 삭제됐거나 seren-infra로 옮긴 ID는 STP 1.5에 있다) |
+| 요구사항 명세서 (SRS) | [srs/](srs/README.md) | [Docs](https://docs.google.com/document/d/1D5EEoFr6ZUjY8jRJk0_8EtbeXLbSW8P_okpRbuqF598/edit) | DR-1 ~ DR-17, FR-1 ~ FR-292, NFR-1 ~ NFR-46, UC-1 ~ UC-15 (2026-12-07 변경. 이전에는 FR-291까지. 2026-12-02 변경. 이전에는 FR-287, NFR-45까지. 2026-11-30 변경. 그 전에는 FR-271, NFR-38까지. 삭제됐거나 seren-infra로 옮긴 ID는 STP 1.5에 있다) |
 | 설계 명세서 (SDD) | [sdd/](sdd/README.md) | [Docs](https://docs.google.com/document/d/1CYnQbXI76uFgWS78zEQe4WORBfv0TXeOI2Ect4DWRdk/edit) | SCR-01 ~ SCR-20 |
 | 테스트 계획서 (STP) | [stp/](stp/README.md) | [Docs](https://docs.google.com/document/d/1I7U5xtAFeGdcPRjb9XBt7a6Dtrs7OIq6B3KqWQfnKGU/edit) | |
 | 설치 계획서 (SIP) | [sip/](sip/README.md) | [Docs](https://docs.google.com/document/d/1r9tPsLscWNZ7CCRKhlawuGNTiRt9_s6_bfpEFPW1_YA/edit) | |

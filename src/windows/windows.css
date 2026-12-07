@@ -132,3 +132,17 @@ html[data-busy] * {
     bottom: calc(var(--taskbar-height, 0px) + var(--consent-card-height, 0px));
   }
 }
+
+/* A maximized post window in front covers the top bar and taskbar, so only its title bar stays
+   (FR-292). The frame attributes alone decide it, so the server HTML of a post address starts
+   that way too. Phone width keeps the bars: windows there are always maximized (FR-31). */
+@media (min-width: 641px) {
+  :root:has(.window[data-kind='post'][data-maximized='true'][data-active='true']:not([hidden])) {
+    --top-bar-height: 0px;
+    --taskbar-height: 0px;
+  }
+
+  :root:has(.window[data-kind='post'][data-maximized='true'][data-active='true']:not([hidden])) :is(.top-bar, .taskbar) {
+    display: none;
+  }
+}
