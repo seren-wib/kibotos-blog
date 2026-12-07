@@ -64,12 +64,20 @@ test('FR-60, FR-61 a contents click scrolls the window and the section read is h
   expect(await body(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 });
 
-test('FR-65 a wide table scrolls inside its box, not the window body', async ({ page }) => {
+test('FR-65 a wide table wraps its cells to fit the window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 700 });
   await page.goto(BASICS);
   const box = page.locator('.table-scroll').first();
-  expect(await box.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   expect(await body(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  // The long cell wraps instead of widening its column.
+  const cell = box.locator('td', { hasText: '길게 적은 설명 칸' }).first();
+  const lines = await cell.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  });
+  expect(lines).toBeGreaterThan(1);
 });
 
 test('FR-63 the copy button puts the code on the clipboard', async ({ page }) => {
