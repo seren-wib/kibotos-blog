@@ -173,7 +173,7 @@
 | `FR-61 the table of contents highlights the current section` | FR-61 | 둘째 섹션까지 내리면 둘째 항목만 강조된다 |
 | `FR-62, FR-64 code and math are drawn with highlighting and KaTeX` | FR-62, FR-64 | 코드 블록에 강조 토큰이, 수식 자리에 KaTeX 마크업이 있다 |
 | `FR-63 the copy button puts the code on the clipboard` | FR-63 | 기록된 클립보드 값이 코드와 같다 |
-| `FR-65 a wide table scrolls inside itself` | FR-65 | 넓은 표가 있어도 창 본문에 가로 스크롤이 생기지 않는다 |
+| `FR-65 a wide table wraps its cells to fit the window` | FR-65 | 폭 800에서 칸 6개짜리 fixture 표의 상자와 창 본문 모두 `scrollWidth`가 `clientWidth` 이하이고, 칸 글자가 두 줄 이상이다 (2026-12-07 변경. 이전에는 `FR-65 a wide table scrolls inside itself`, 표 상자 안에서 가로 스크롤) |
 | `FR-67 SortVisualizer and SqlPlayground render inside a post` | FR-67 | 두 컴포넌트가 화면에 그려진다 |
 | `FR-68 term links show a dotted underline` | FR-68 | 용어 링크의 밑줄 계산값이 점선이다 |
 | `FR-71 a post shows previous and next in chapter order` | FR-71 | 카테고리 첫 글에는 이전이 없고 가운데 글의 이전·다음이 장 순서와 같다 |
