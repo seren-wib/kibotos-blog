@@ -55,6 +55,10 @@ test('FR-64 math shows once: the MathML copy is hidden and the HTML copy is draw
 });
 
 test('FR-60, FR-61 a contents click scrolls the window and the section read is highlighted', async ({ page }) => {
+  // The short fixture post must scroll far enough to bring its last heading into the reading band.
+  // A maximized post window fills the viewport (FR-292), so keep the window body as tall as it was
+  // between the bars of a 1280x720 viewport.
+  await page.setViewportSize({ width: 1280, height: 652 });
   await page.goto(BASICS);
   const toc = page.getByRole('navigation', { name: '목차' });
   await toc.getByRole('link', { name: '2. branch' }).click();
