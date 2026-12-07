@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.1.1](https://github.com/seren-wib/kibotos-blog/compare/v1.1.0...v1.1.1) (2026-12-07)
+
+
+### Features
+
+* **playground:** visualize insertion sort and the ch7 searches ([e118593](https://github.com/seren-wib/kibotos-blog/commit/e118593a9047e6511c15bf34b9875712481a3716))
+* **profile:** add the portfolio link to the contact tab ([ec4bd6e](https://github.com/seren-wib/kibotos-blog/commit/ec4bd6e32cebc558c7c4b499341edc133c86fac7))
+* **profile:** add the portfolio link to the contact tab ([1b1f7b7](https://github.com/seren-wib/kibotos-blog/commit/1b1f7b7018c1b257aa4bdcda85b80a77c492433c)), closes [#128](https://github.com/seren-wib/kibotos-blog/issues/128)
+* **profile:** draw the portfolio link like a tab at the end of the tab row ([b1f2be7](https://github.com/seren-wib/kibotos-blog/commit/b1f2be7925428a6e106278921aa236f0dcfbbd78))
+* **profile:** show the portfolio link in the tab row ([d2e7e9b](https://github.com/seren-wib/kibotos-blog/commit/d2e7e9bf1f3367cc16737691d5e1501400f5472a))
+* **profile:** show the portfolio link in the tab row ([29b9330](https://github.com/seren-wib/kibotos-blog/commit/29b93309e291c7ab1ecc3622ab0208b2316b5dc5)), closes [#130](https://github.com/seren-wib/kibotos-blog/issues/130)
+* visualize insertion sort and searches in posts ([d66ff83](https://github.com/seren-wib/kibotos-blog/commit/d66ff8301c6a1ea446ffd9a9d38c5e0b3a4b0173))
+* **windows:** let a maximized post window cover the top bar and taskbar ([3c5e1c0](https://github.com/seren-wib/kibotos-blog/commit/3c5e1c0229a4bad768926e193df812305d065712))
+* **windows:** let a maximized post window cover the top bar and taskbar ([b5fc32b](https://github.com/seren-wib/kibotos-blog/commit/b5fc32b7d9c6b06fefd71e8e25a2cf5451f40777))
+
+
+### Bug Fixes
+
+* **post:** wrap table cells instead of scrolling the table sideways ([651adb1](https://github.com/seren-wib/kibotos-blog/commit/651adb13d7967a384f4d7d3bbf12ea8f83f9d09d))
+* **post:** wrap table cells instead of scrolling the table sideways ([c1f3ef2](https://github.com/seren-wib/kibotos-blog/commit/c1f3ef2eab253c23314e72dd6797e316082b226e))
+* **profile:** size the portfolio tab link like the tabs ([cebe088](https://github.com/seren-wib/kibotos-blog/commit/cebe08846a6f85db5728fae4a1ee5cebf2fafc1c))
+* **profile:** size the portfolio tab link like the tabs ([5429182](https://github.com/seren-wib/kibotos-blog/commit/5429182b3fa9525316dcf15a2f7a31775bae5876))
+
+
+### Miscellaneous Chores
+
+* release 1.1.1 ([5ab8546](https://github.com/seren-wib/kibotos-blog/commit/5ab854638aa28e13f62f3f7c89a0d67f2b41da64))
+
 ## [1.1.0](https://github.com/seren-wib/kibotos-blog/compare/v1.0.0...v1.1.0) (2026-12-02)
 
 
