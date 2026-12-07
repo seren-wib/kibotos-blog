@@ -167,7 +167,8 @@
   font-size: 0.9em;
 }
 
-/* Wide tables scroll inside their box, never the window body (FR-65). */
+/* Table cells wrap to fit the window. Only a table that still does not fit (an unbreakable long
+   word) scrolls inside its box, never the window body (FR-65). */
 .post-body .table-scroll {
   max-width: 100%;
   overflow-x: auto;
@@ -182,7 +183,9 @@
 .post-body td {
   padding: 4px var(--post-gap-small);
   border: 1px solid var(--rule);
-  white-space: nowrap;
+  /* Korean breaks between words, not inside them; a word longer than its column breaks anywhere. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* Code blocks: dark well, file name tab above, copy button (FR-62, FR-63, FR-157). */
